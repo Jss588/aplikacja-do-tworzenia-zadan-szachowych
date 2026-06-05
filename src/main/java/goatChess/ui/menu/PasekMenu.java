@@ -2,6 +2,7 @@ package goatChess.ui.menu;
 
 import javax.swing.*;
 import goatChess.Gra;
+import goatChess.data.MoveInfo;
 import goatChess.engine.StockfishClient;
 
 public class PasekMenu extends JMenuBar {
@@ -35,11 +36,20 @@ public class PasekMenu extends JMenuBar {
             try {
                 stockfish.startEngine();
                 stockfish.setMultiPV(2);
-                String[] moves = stockfish.getBestMoves(currentFen, 10);
+                MoveInfo[] moves = stockfish.getBestMoves(currentFen, 10);
                 if (moves != null) {
                     System.out.println("Najlepszy ruch: " + moves[0]);
                     System.out.println("Drugi najlepszy ruch: " + moves[1]);
                 }
+                new JDialog(parentGra, "Najlepsze posunięcia", true) {{
+                    ((JComponent) getContentPane()).setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+                    setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS));
+                    add(new JLabel("Najlepszy ruch: " + moves[0]));
+                    add(new JLabel("Drugi najlepszy ruch: " + moves[1]));
+                    pack();
+                    setLocationRelativeTo(parentGra);
+                    setVisible(true);
+                }};
             } catch (Exception exception) {
                 System.out.println("An error occurred while communicating with Stockfish. Make sure the Stockfish engine is running and accessible.");
                 exception.printStackTrace();

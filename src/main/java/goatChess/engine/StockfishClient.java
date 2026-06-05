@@ -1,15 +1,22 @@
 package goatChess.engine;
 
+import goatChess.data.MoveInfo;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.io.*;
-import java.util.Arrays;
+
+@Getter
+@Setter
 
 public class StockfishClient {
     private Process engineProcess;
     private BufferedReader reader;
     private BufferedWriter writer;
+    private String enginePath = System.getenv("STOCKFISH_PATH");
 
     public void startEngine() throws IOException {
-        startEngine("C:/Users/milos/Downloads/stockfish-windows-x86-64-avx2/stockfish/stockfish-windows-x86-64-avx2.exe");
+        startEngine(enginePath);
     }
 
     public void startEngine(String path) throws IOException {
@@ -22,42 +29,49 @@ public class StockfishClient {
         sendCommand("isready");
     }
 
-    public String[] getBestMoves(String fen, int depth) throws IOException {
+    public MoveInfo[] getBestMoves(String fen, int depth) throws IOException {
         sendCommand("position fen " + fen);
         sendCommand("go depth " + depth);
 
-        String best = null;
-        String secondBest = null;
+        MoveInfo best = null;
+        MoveInfo secondBest = null;
 
         String line;
         while ((line = reader.readLine()) != null) {
             if (line.contains("multipv")) {
-                String move = extractMove(line);
+                MoveInfo move = parseLine(line);
                 if (line.contains("multipv 1")) best = move;
                 if (line.contains("multipv 2")) secondBest = move;
             }
 
             if (line.startsWith("bestmove")) {
-                return new String[]{best, secondBest};
+                return new MoveInfo[]{best, secondBest};
             }
         }
         return null;
     }
 
-    private String extractMove(String line) {
+    private MoveInfo parseLine(String line) {
         try {
             int pvIndex = line.lastIndexOf(" pv ");
+            if (pvIndex == -1) return null;
 
-            if (pvIndex != -1) {
-                String movesPart = line.substring(pvIndex + 4).trim();
+            String movesPart = line.substring(pvIndex + 4).trim();
+            String move = movesPart.split(" ")[0];
 
-                String[] parts = movesPart.split(" ");
-                return parts[0];
+            String score = "0";
+            if (line.contains("score cp ")) {
+                int scoreIndex = line.indexOf("score cp ") + 9;
+                score = line.substring(scoreIndex).split(" ")[0];
+            } else if (line.contains("score mate ")) {
+                int mateIndex = line.indexOf("score mate ") + 11;
+                score = "Mate " + line.substring(mateIndex).split(" ")[0];
             }
+
+            return new MoveInfo(move, score);
         } catch (Exception e) {
             return null;
         }
-        return null;
     }
 
     private void sendCommand(String command) throws IOException {
