@@ -3,6 +3,9 @@ package goatChess;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import goatChess.ui.BoardPanel;
+import goatChess.ui.menu.PasekMenu;
+import lombok.Getter;
+import lombok.Setter;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -12,16 +15,22 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+@Getter
+@Setter
+
 public class Gra extends JFrame {
     public static final int TILE_SIZE = 80;
     public static final Map<Piece, Image> pieceImages = new HashMap<>();
-    private final Board board = new Board();
+    public static final Board board = new Board();
+    private BoardPanel boardPanel;
 
     public Gra() {
         super("Goat Chess");
+        this.setJMenuBar(new PasekMenu(this));
         try {
             loadPiecesImages();
-            add(new BoardPanel(board));
+            this.boardPanel = new BoardPanel(board);
+            add(boardPanel);
         } catch (IOException e) {
             e.printStackTrace();
         }
