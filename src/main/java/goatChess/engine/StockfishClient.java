@@ -1,5 +1,7 @@
 package goatChess.engine;
 
+import com.github.bhlangonijr.chesslib.Square;
+import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.MoveInfo;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,26 +31,60 @@ public class StockfishClient {
         sendCommand("isready");
     }
 
-    public MoveInfo[] getBestMoves(String fen, int depth) throws IOException {
+    public MoveInfo[] getBestMoves(String fen, int depth, int numberOfMoves) throws IOException {
+        sendCommand("ucinewgame");
+        String multiPVCommand = "setoption name MultiPV value " + numberOfMoves;
+        sendCommand(multiPVCommand);
         sendCommand("position fen " + fen);
         sendCommand("go depth " + depth);
 
-        MoveInfo best = null;
-        MoveInfo secondBest = null;
-
+        MoveInfo[] moves = new MoveInfo[5];
         String line;
         while ((line = reader.readLine()) != null) {
             if (line.contains("multipv")) {
                 MoveInfo move = parseLine(line);
-                if (line.contains("multipv 1")) best = move;
-                if (line.contains("multipv 2")) secondBest = move;
+                int mpv = Integer.parseInt(line.split("multipv ")[1].split(" ")[0]);
+                if (mpv >= 1 && mpv <= 5) moves[mpv - 1] = move;
             }
+            if (line.startsWith("bestmove")) break;
+        }
+        return moves;
+    }
 
+    public MoveInfo getBestMove(String fen, int depth) throws IOException {
+        sendCommand("position fen " + fen);
+        sendCommand("go depth " + depth);
+
+        String line;
+        while ((line = reader.readLine()) != null) {
             if (line.startsWith("bestmove")) {
-                return new MoveInfo[]{best, secondBest};
+                String moveStr = line.split(" ")[1];
+                if (moveStr.equals("(none)")) {
+                    System.err.println("Stockfish nie znalazł ruchu dla FEN: " + fen);
+                    return null;
+                }
+                return new MoveInfo(moveStr, 0);
             }
         }
         return null;
+    }
+
+    public Move getBestMoveSquare(String fen, int depth) {
+        MoveInfo bestMove = null;
+        try {
+            bestMove = getBestMove(fen, depth);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        if (bestMove == null || bestMove.move() == null || bestMove.move().length() < 4) {
+            return null;
+        }
+
+        String from = bestMove.move().substring(0, 2).toUpperCase();
+        String to = bestMove.move().substring(2, 4).toUpperCase();
+
+        return new Move(Square.fromValue(from), Square.fromValue(to));
     }
 
     private MoveInfo parseLine(String line) {
@@ -64,11 +100,11 @@ public class StockfishClient {
                 int scoreIndex = line.indexOf("score cp ") + 9;
                 score = line.substring(scoreIndex).split(" ")[0];
             } else if (line.contains("score mate ")) {
-                int mateIndex = line.indexOf("score mate ") + 11;
-                score = "Mate " + line.substring(mateIndex).split(" ")[0];
+                return new MoveInfo(move, Integer.MAX_VALUE);
             }
+            return new MoveInfo(move, Integer.parseInt(score));
 
-            return new MoveInfo(move, score);
+
         } catch (Exception e) {
             return null;
         }

@@ -2,6 +2,9 @@ package goatChess;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
+import goatChess.engine.FenWorker;
+import goatChess.engine.RandomFenGenerator;
+import goatChess.engine.StockfishClient;
 import goatChess.ui.BoardPanel;
 import goatChess.ui.menu.PasekMenu;
 import lombok.Getter;
@@ -11,25 +14,32 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
 @Getter
 @Setter
-
 public class Gra extends JFrame {
     public static final Map<Piece, Image> pieceImages = new HashMap<>();
-    public static final Board board = new Board();
+    public Board board;
     private BoardPanel boardPanel;
+    public static StockfishClient stockfish = new StockfishClient();
     public static final int TILE_SIZE = 80;
     public static final int BOARD_SIZE = 8;
 
+    public static StockfishClient[] fenGenerators = new StockfishClient[8];
+
     public Gra() {
         super("Goat Chess");
-        Board board = new Board();
-        this.setJMenuBar(new PasekMenu(this));
+        this.board = new Board();
+        this.setJMenuBar(new PasekMenu(this, board));
         try {
+            //generateMultipleFens();
+
+
+            stockfish.startEngine();
             loadPiecesImages();
             this.boardPanel = new BoardPanel(board);
             add(boardPanel);
@@ -40,6 +50,14 @@ public class Gra extends JFrame {
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
+    }
+
+    private static void generateMultipleFens() throws IOException {
+        for(int i = 0; i < 8; i++) {
+            fenGenerators[i] = new StockfishClient();
+            fenGenerators[i].startEngine();
+            new FenWorker(fenGenerators[i], 1000).execute();
+        }
     }
 
     public static void main(String[] args) {
@@ -56,5 +74,17 @@ public class Gra extends JFrame {
             pieceImages.put(pieceEnums[i], ImageIO.read(Objects.requireNonNull(
                     Gra.class.getResourceAsStream("/alt_images/" + pieces[i] + ".png"))));
         }
+    }
+
+    public void loadNewGame(String fen) {
+        this.board.loadFromFen(fen);
+
+        this.boardPanel.setSelectedSquare(null);
+        this.boardPanel.setCheckSquare(null);
+        this.boardPanel.setBestMoves(null);
+
+        this.boardPanel.updateBestMovesAsync(fen);
+
+        this.boardPanel.repaint();
     }
 }
