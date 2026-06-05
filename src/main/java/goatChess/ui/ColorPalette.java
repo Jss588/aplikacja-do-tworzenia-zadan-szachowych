@@ -1,10 +1,21 @@
 package goatChess.ui;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.awt.Color;
 
+
+@Getter
+@Setter
 public class ColorPalette {
-    public static final Color BACKGROUND = new Color(31, 31, 44);
-    public static final Color CLICKED_SQUARE = new Color(0, 255, 255);
-    public static final Color LIGHT_SQUARE = Color.WHITE;
-    public static final Color DARK_SQUARE = Color.GRAY;
+    public static final Color LIGHT_SQUARE_COLOR = new Color(240, 217, 181);
+    public static final Color DARK_SQUARE_COLOR = new Color(181, 136, 99);
+    public static final Color SELECTED_SQUARE_COLOR = new Color(255, 194, 20, 158);
+    public static final Color MOVE_DOT_COLOR = new Color(78, 78, 78, 128);
+    public static final Color CHECK_SQUARE_COLOR = new Color(255, 57, 57);
+
+    public static Color getSquareColor(int row, int col) {
+        return (row + col) % 2 == 0 ? LIGHT_SQUARE_COLOR : DARK_SQUARE_COLOR;
+    }
 }
