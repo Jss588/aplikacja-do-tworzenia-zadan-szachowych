@@ -22,17 +22,13 @@ public class Gra extends JFrame {
     public static final Map<Piece, Image> pieceImages = new HashMap<>();
     public static final Board board = new Board();
     private BoardPanel boardPanel;
-
-    public Gra() {
-        super("Goat Chess");
-        this.setJMenuBar(new PasekMenu(this));
-
     public static final int TILE_SIZE = 80;
     public static final int BOARD_SIZE = 8;
 
     public Gra() {
         super("Goat Chess");
         Board board = new Board();
+        this.setJMenuBar(new PasekMenu(this));
         try {
             loadPiecesImages();
             this.boardPanel = new BoardPanel(board);
