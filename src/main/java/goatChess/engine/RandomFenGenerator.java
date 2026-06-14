@@ -72,11 +72,9 @@ public class RandomFenGenerator {
     }
 
     public static String generateRandomValidFen(StockfishClient stockfish) {
-        int attempts = 0;
-        while (attempts < MAX_ATTEMPTS) {
+        while (true) {
             String fen = generateRandomFen();
             Board board = new Board();
-            attempts++;
             try {
                 board.loadFromFen(fen);
 
@@ -105,7 +103,6 @@ public class RandomFenGenerator {
                 continue;
             }
         }
-        return "Failed to generate valid FEN after " + MAX_ATTEMPTS + " attempts.";
     }
 
     private static boolean isAPuzzle(StockfishClient stockfish, String fen) {

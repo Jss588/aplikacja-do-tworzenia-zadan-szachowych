@@ -36,7 +36,7 @@ public class Gra extends JFrame {
         this.board = new Board();
         this.setJMenuBar(new PasekMenu(this, board));
         try {
-            //generateMultipleFens();
+            generateMultipleFens();
 
 
             stockfish.startEngine();

@@ -47,7 +47,7 @@ public class BoardPanel extends JPanel {
     public BoardPanel(Board board) {
         this.board = board;
         board.loadFromFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
-        board.loadFromFen(RandomFenGenerator.loadFenFromFile());
+        //board.loadFromFen(RandomFenGenerator.loadFenFromFile());
         updateBestMovesAsync(board.getFen());
 
         setPreferredSize(new Dimension(BOARD_SIZE * TILE_SIZE, BOARD_SIZE * TILE_SIZE));
