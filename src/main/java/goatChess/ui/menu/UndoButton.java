@@ -13,7 +13,7 @@ public class UndoButton extends JButton {
             if (!board.getBackup().isEmpty()) {
                 board.undoMove();
 
-                parent.getBoardPanel().setCheckSquare(null);
+                parent.getBoardPanel().getState().setCheckSquare(null);
 
                 parent.getBoardPanel().repaint();
             } else {

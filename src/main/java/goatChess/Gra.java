@@ -3,9 +3,8 @@ package goatChess;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import goatChess.engine.FenWorker;
-import goatChess.engine.RandomFenGenerator;
 import goatChess.engine.StockfishClient;
-import goatChess.ui.BoardPanel;
+import goatChess.ui.Board.BoardPanel;
 import goatChess.ui.menu.PasekMenu;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +13,6 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -36,7 +34,7 @@ public class Gra extends JFrame {
         this.board = new Board();
         this.setJMenuBar(new PasekMenu(this, board));
         try {
-            generateMultipleFens();
+            //generateMultipleFens();
 
 
             stockfish.startEngine();
@@ -77,11 +75,11 @@ public class Gra extends JFrame {
     }
 
     public void loadNewGame(String fen) {
-        this.board.loadFromFen(fen);
+        this.boardPanel.getState().setSelectedSquare(null);
+        this.boardPanel.getState().setCheckSquare(null);
+        this.boardPanel.getState().setBestMoves(null);
 
-        this.boardPanel.setSelectedSquare(null);
-        this.boardPanel.setCheckSquare(null);
-        this.boardPanel.setBestMoves(null);
+        this.board.loadFromFen(fen);
 
         this.boardPanel.updateBestMovesAsync(fen);
 
