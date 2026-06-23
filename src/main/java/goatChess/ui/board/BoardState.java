@@ -1,4 +1,4 @@
-package goatChess.ui.Board;
+package goatChess.ui.board;
 
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;

@@ -4,7 +4,7 @@ import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import goatChess.engine.FenWorker;
 import goatChess.engine.StockfishClient;
-import goatChess.ui.Board.BoardPanel;
+import goatChess.ui.board.BoardPanel;
 import goatChess.ui.menu.PasekMenu;
 import lombok.Getter;
 import lombok.Setter;
@@ -79,7 +79,7 @@ public class Gra extends JFrame {
         this.boardPanel.getState().setCheckSquare(null);
         this.boardPanel.getState().setBestMoves(null);
 
-        this.board.loadFromFen(fen);
+        this.boardPanel.loadFromFenAndUpdate(fen);
 
         this.boardPanel.updateBestMovesAsync(fen);
 

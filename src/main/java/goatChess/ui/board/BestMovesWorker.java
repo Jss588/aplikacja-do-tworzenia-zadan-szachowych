@@ -1,4 +1,4 @@
-package goatChess.ui.Board;
+package goatChess.ui.board;
 
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
@@ -16,11 +16,13 @@ import java.util.function.Consumer;
 public class BestMovesWorker extends SwingWorker<List<Move>, Void> {
     private final String fenToAnalyze;
     private final int numberOfBestMoves;
+    private final int engineDepth;
     private final Consumer<List<Move>> onDoneCallback;
 
-    public BestMovesWorker(String fenToAnalyze, int numberOfBestMoves, Consumer<List<Move>> onDoneCallback) {
+    public BestMovesWorker(String fenToAnalyze, int numberOfBestMoves, int engineDepth, Consumer<List<Move>> onDoneCallback) {
         this.fenToAnalyze = fenToAnalyze;
         this.numberOfBestMoves = numberOfBestMoves;
+        this.engineDepth = engineDepth;
         this.onDoneCallback = onDoneCallback;
     }
 
@@ -28,7 +30,7 @@ public class BestMovesWorker extends SwingWorker<List<Move>, Void> {
     protected List<Move> doInBackground() {
         MoveInfo[] infos = null;
         try {
-            infos = Gra.stockfish.getBestMoves(fenToAnalyze, 18, numberOfBestMoves);
+            infos = Gra.stockfish.getBestMoves(fenToAnalyze, engineDepth, numberOfBestMoves);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

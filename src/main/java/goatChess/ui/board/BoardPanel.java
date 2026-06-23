@@ -1,10 +1,7 @@
-package goatChess.ui.Board;
+package goatChess.ui.board;
 
 import com.github.bhlangonijr.chesslib.*;
 import com.github.bhlangonijr.chesslib.move.Move;
-import goatChess.Gra;
-import goatChess.data.MoveInfo;
-import goatChess.ui.Board.BestMovesWorker;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,7 +10,6 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
-import java.io.IOException;
 import java.util.*;
 import java.util.List;
 
@@ -34,13 +30,14 @@ public class BoardPanel extends JPanel {
     static final int MOVE_DOT_DISPLACEMENT = TILE_SIZE * 3 / 8;
     static final int MOVE_DOT_SIZE = TILE_SIZE / 4;
     public static final int PIECE_MOVE_DISPLACEMENT = TILE_SIZE / 2;
-    public static final int NUMBER_OF_BEST_MOVES = 5;
+    private int NUMBER_OF_BEST_MOVES = 5;
+    private int ENGINE_DEPTH = 18;
 
     public BoardPanel(Board board) {
         this.board = board;
         this.controller = new BoardController(board, this, state);
 
-        board.loadFromFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+        loadFromFenAndUpdate("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
         updateBestMovesAsync(board.getFen());
 
         setPreferredSize(new Dimension(BOARD_SIZE * TILE_SIZE, BOARD_SIZE * TILE_SIZE));
@@ -74,7 +71,6 @@ public class BoardPanel extends JPanel {
                     Square toSquare = getSquareAt(e.getX(), e.getY());
                     if (toSquare != Square.NONE && toSquare != state.getFromSquare()) {
                         controller.tryMove(state.getFromSquare(), toSquare);
-                        state.setBestMoves(null);
                         updateBestMovesAsync(board.getFen());
                         state.setSelectedSquare(null);
                         System.out.println("Move made: " + state.getFromSquare() + " to " + toSquare);
@@ -127,12 +123,23 @@ public class BoardPanel extends JPanel {
                 .toList();
     }
 
+    public void loadFromFenAndUpdate(String fen){
+        board.loadFromFen(fen);
+        if (board.isKingAttacked()) {
+            state.setCheckSquare(board.getKingSquare(board.getSideToMove()));
+        } else {
+            state.setCheckSquare(null);
+        }
+    }
+
     public void updateBestMovesAsync(String fenToAnalyze) {
         if (currentWorker != null && !currentWorker.isDone()) {
             currentWorker.cancel(true);
         }
 
-        currentWorker = new BestMovesWorker(fenToAnalyze, NUMBER_OF_BEST_MOVES, moves -> {
+        state.setBestMoves(new ArrayList<>());
+
+        currentWorker = new BestMovesWorker(fenToAnalyze, NUMBER_OF_BEST_MOVES, ENGINE_DEPTH, moves -> {
             state.setBestMoves(moves);
             repaint();
         });
