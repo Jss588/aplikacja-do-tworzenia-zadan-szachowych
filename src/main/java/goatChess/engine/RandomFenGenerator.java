@@ -1,21 +1,12 @@
 package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Board;
-import goatChess.Gra;
+import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.MoveInfo;
+import goatChess.data.Puzzle;
+import goatChess.data.PuzzleType;
 
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.Reader;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.List;
-import java.util.Objects;
 import java.util.Random;
-
-import static goatChess.Gra.stockfish;
 
 public class RandomFenGenerator {
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
@@ -23,7 +14,6 @@ public class RandomFenGenerator {
     public static final int MINIMUM_PUZZLE_MOVES = 4;
     private static Boolean blackKingPlaced = false;
     private static Boolean whiteKingPlaced = false;
-    private static final int MAX_ATTEMPTS = 1000;
     private static final int MAX_PIECES = 32;
     private static final float PIECE_PLACEMENT_PROBABILITY = 0.4f;
 
@@ -71,7 +61,7 @@ public class RandomFenGenerator {
         return fen.toString();
     }
 
-    public static String generateRandomValidFen(StockfishClient stockfish) {
+    public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
         while (true) {
             String fen = generateRandomFen();
             Board board = new Board();
@@ -94,18 +84,19 @@ public class RandomFenGenerator {
                 if (sideToMoveChecked && !hasLegalMoves) continue;
                 if (!sideToMoveChecked && !hasLegalMoves) continue;
 
-                if (isAPuzzle(stockfish, fen)) continue;
+                Move correctMove = isAPuzzle(stockfish, fen);
+
+                if (correctMove == null) continue;
                 if (board.legalMoves().size() < MINIMUM_PUZZLE_MOVES) continue;
                 //System.out.println("Generated FEN: " + fen);
-                return fen;
+                return new Puzzle(fen, correctMove, PuzzleType.RANDOM,1000);
 
-            } catch (Exception e) {
-                continue;
+            } catch (Exception ignored) {
             }
         }
     }
 
-    private static boolean isAPuzzle(StockfishClient stockfish, String fen) {
+    private static Move isAPuzzle(StockfishClient stockfish, String fen) {
         MoveInfo bestMove = null;
         MoveInfo secondBestMove = null;
         try {
@@ -113,14 +104,14 @@ public class RandomFenGenerator {
             if (moves != null && moves[0] != null && moves[1] != null) {
                 if (moves[0].score() == Integer.MAX_VALUE && moves[1].score() == Integer.MAX_VALUE) {
                     //System.out.println("Generated FEN leads to a checkmate. Regenerating...");
-                    return true;
+                    return null;
                 }
                 if ((Math.abs(moves[0].score() - moves[1].score()) < 100 || // Różnica mniejsza niż 1 pionek
                         Math.abs(((float)(moves[0].score()))/((float)moves[1].score())) < 1.5 ) || // Różnica mniejsza niż 2-krotność drugiego ruchu
                         Math.abs(moves[1].score()) > 200  // Drugi ruch jest zbyt silny, co sugeruje, że pozycja jest zbytnio nierównoważona
                 ) {
                     //System.out.println("Generated FEN is not a puzzle Regenerating...");
-                    return true;
+                    return null;
                 }
                 bestMove = moves[0];
                 secondBestMove = moves[1];
@@ -128,40 +119,16 @@ public class RandomFenGenerator {
 
         } catch (Exception exception) {
             //System.out.println("An error occurred while communicating with Stockfish. Make sure the Stockfish engine is running and accessible.");
+            //noinspection CallToPrintStackTrace
             exception.printStackTrace();
         }
         if (bestMove == null || secondBestMove == null) {
             //System.out.println("Failed to get best moves from Stockfish. Regenerating...");
-            return true;
+            return null;
         }
 
         //System.out.println("Najlepszy ruch: " + bestMove);
         //System.out.println("Drugi najlepszy ruch: " + secondBestMove);
-        return false;
-    }
-
-    public static String loadFenFromFile(){
-        return loadFenFromFile("generated_fens.txt");
-    }
-
-    public static String loadFenFromFile(String filename) {
-        try {
-            Path path = Paths.get(filename);
-            List<String> lines = Files.readAllLines(path);
-
-            if (lines.isEmpty() || Objects.equals(lines.get(0), "Failed to generate valid FEN after 1000 attempts.")) {
-                return generateRandomValidFen(stockfish);
-            }
-            String firstFen = lines.get(0).trim();
-            lines.remove(0);
-            Files.write(path, lines);
-            System.out.println("Wczytuje FEN: " + firstFen);
-
-            return firstFen;
-
-        } catch (IOException e) {
-            //System.err.println("Błąd podczas operacji na pliku: " + filename);
-            return generateRandomValidFen(stockfish);
-        }
+        return bestMove.move();
     }
 }

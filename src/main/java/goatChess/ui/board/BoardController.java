@@ -35,8 +35,26 @@ public class BoardController {
 
         List<Move> legalMoves = board.legalMoves();
         if (legalMoves.contains(move)) {
-            board.doMove(move);
+            if (state.getCorrectMove() != null) {
+                if (move.equals(state.getCorrectMove())) {
+                    board.doMove(move);
+                    updateGameState();
+                    JOptionPane.showMessageDialog(panel, "Brawo! To jest poprawny ruch!", "Zadanie rozwiązane", JOptionPane.INFORMATION_MESSAGE);
+                    state.setCorrectMove(null);
+                } else {
+                    JOptionPane.showMessageDialog(panel, "Niestety to nie jest najlepszy ruch. Spróbuj ponownie!", "Zły ruch", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+            } else {
+                board.doMove(move);
+                updateGameState();
+            }
         }
+
+        panel.updateBestMovesAsync(board.getFen());
+    }
+
+    private void updateGameState() {
         if (board.isKingAttacked()) {
             state.setCheckSquare(board.getKingSquare(board.getSideToMove()));
         } else {
@@ -47,7 +65,5 @@ public class BoardController {
         } else if (board.isStaleMate()) {
             JOptionPane.showMessageDialog(panel, "Stalemate! It's a draw!");
         }
-
-        panel.updateBestMovesAsync(board.getFen());
     }
 }

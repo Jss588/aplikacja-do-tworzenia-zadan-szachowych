@@ -51,49 +51,18 @@ public class StockfishClient {
         return moves;
     }
 
-    public MoveInfo getBestMove(String fen, int depth) throws IOException {
-        sendCommand("position fen " + fen);
-        sendCommand("go depth " + depth);
-
-        String line;
-        while ((line = reader.readLine()) != null) {
-            if (line.startsWith("bestmove")) {
-                String moveStr = line.split(" ")[1];
-                if (moveStr.equals("(none)")) {
-                    System.err.println("Stockfish nie znalazł ruchu dla FEN: " + fen);
-                    return null;
-                }
-                return new MoveInfo(moveStr, 0);
-            }
-        }
-        return null;
-    }
-
-    public Move getBestMoveSquare(String fen, int depth) {
-        MoveInfo bestMove = null;
-        try {
-            bestMove = getBestMove(fen, depth);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        if (bestMove == null || bestMove.move() == null || bestMove.move().length() < 4) {
-            return null;
-        }
-
-        String from = bestMove.move().substring(0, 2).toUpperCase();
-        String to = bestMove.move().substring(2, 4).toUpperCase();
-
-        return new Move(Square.fromValue(from), Square.fromValue(to));
-    }
-
     private MoveInfo parseLine(String line) {
         try {
             int pvIndex = line.lastIndexOf(" pv ");
             if (pvIndex == -1) return null;
 
             String movesPart = line.substring(pvIndex + 4).trim();
-            String move = movesPart.split(" ")[0];
+            String moveStr = movesPart.split(" ")[0];
+
+            Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
+            Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
+
+            Move move = new Move(from, to);
 
             String score = "0";
             if (line.contains("score cp ")) {

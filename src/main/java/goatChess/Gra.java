@@ -2,7 +2,10 @@ package goatChess;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
-import goatChess.engine.FenWorker;
+import com.github.bhlangonijr.chesslib.Square;
+import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.data.Puzzle;
+import goatChess.engine.PuzzleWorker;
 import goatChess.engine.StockfishClient;
 import goatChess.ui.board.BoardPanel;
 import goatChess.ui.menu.PasekMenu;
@@ -27,19 +30,23 @@ public class Gra extends JFrame {
     public static final int TILE_SIZE = 80;
     public static final int BOARD_SIZE = 8;
 
-    public static StockfishClient[] fenGenerators = new StockfishClient[8];
+    public static StockfishClient[] puzzleStockfish = new StockfishClient[8];
 
     public Gra() {
         super("Goat Chess");
         this.board = new Board();
         this.setJMenuBar(new PasekMenu(this, board));
         try {
-            //generateMultipleFens();
+            generateMultiplePuzzles();
 
 
             stockfish.startEngine();
             loadPiecesImages();
             this.boardPanel = new BoardPanel(board);
+            String puzzleFen = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4";
+            Move solution = new Move(Square.H5, Square.F7);
+
+            this.loadPuzzle(puzzleFen, solution);
             add(boardPanel);
         } catch (IOException e) {
             //noinspection CallToPrintStackTrace
@@ -50,11 +57,11 @@ public class Gra extends JFrame {
         setVisible(true);
     }
 
-    private static void generateMultipleFens() throws IOException {
+    private static void generateMultiplePuzzles() throws IOException {
         for(int i = 0; i < 8; i++) {
-            fenGenerators[i] = new StockfishClient();
-            fenGenerators[i].startEngine();
-            new FenWorker(fenGenerators[i], 1000).execute();
+            puzzleStockfish[i] = new StockfishClient();
+            puzzleStockfish[i].startEngine();
+            new PuzzleWorker(puzzleStockfish[i], 1000).execute();
         }
     }
 
@@ -81,6 +88,23 @@ public class Gra extends JFrame {
 
         this.boardPanel.loadFromFenAndUpdate(fen);
 
+        this.boardPanel.updateBestMovesAsync(fen);
+
+        this.boardPanel.repaint();
+    }
+
+    public void loadPuzzle(Puzzle puzzle){
+        loadPuzzle(puzzle.FEN(),puzzle.bestMove());
+    }
+
+    public void loadPuzzle(String fen, Move correctMove) {
+        this.boardPanel.getState().setSelectedSquare(null);
+        this.boardPanel.getState().setCheckSquare(null);
+        this.boardPanel.getState().setBestMoves(null);
+
+        this.boardPanel.getState().setCorrectMove(correctMove);
+
+        this.boardPanel.loadFromFenAndUpdate(fen);
         this.boardPanel.updateBestMovesAsync(fen);
 
         this.boardPanel.repaint();

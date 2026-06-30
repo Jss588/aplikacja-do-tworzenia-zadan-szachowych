@@ -1,0 +1,91 @@
+package goatChess.io;
+
+import com.github.bhlangonijr.chesslib.Square;
+import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.Gra;
+import goatChess.data.Puzzle;
+import goatChess.data.PuzzleType;
+import goatChess.engine.RandomFenGenerator;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
+
+public class CsvParser {
+    private static final String GENERATED_PUZZLE_CSV = "generated_puzzles.csv";
+
+    public static void saveToFile(Puzzle puzzle){
+        saveToFile(puzzle, GENERATED_PUZZLE_CSV);
+    }
+
+    public static void saveToFile(Puzzle puzzle, String filename) {
+        try {
+            Path path = Paths.get(filename);
+
+            String csvLine = String.format("%s;%s;%s;%d",
+                    puzzle.FEN(),
+                    puzzle.bestMove().toString(),
+                    puzzle.puzzleType().name(),
+                    puzzle.estimatedELORating()
+            );
+
+            Files.writeString(
+                    path,
+                    csvLine + System.lineSeparator(),
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND
+            );
+        } catch (IOException e) {
+            System.err.println("Błąd podczas zapisu CSV do pliku: " + e.getMessage());
+        }
+    }
+
+    public static Puzzle loadPuzzleFromFile(){
+        return loadPuzzleFromFile(GENERATED_PUZZLE_CSV);
+    }
+
+    public static Puzzle loadPuzzleFromFile(String filename) {
+        try {
+            Path path = Paths.get(filename);
+
+            if (!Files.exists(path)) {
+                return RandomFenGenerator.generateRandomValidFen(Gra.stockfish);
+            }
+
+            List<String> lines = Files.readAllLines(path);
+
+            if (lines.isEmpty()) {
+                return RandomFenGenerator.generateRandomValidFen(Gra.stockfish);
+            }
+
+            String firstLine = lines.get(0).trim();
+
+            lines.remove(0);
+            Files.write(path, lines);
+
+            return parsePuzzleCsv(firstLine);
+
+        } catch (Exception e) {
+            System.err.println("Problem z wczytaniem CSV. Generuję losowe zadanie... Opis błędu: " + e.getMessage());
+            return RandomFenGenerator.generateRandomValidFen(Gra.stockfish);
+        }
+    }
+
+    private static Puzzle parsePuzzleCsv(String csvLine) {
+        String[] parts = csvLine.split(";");
+
+        String fen = parts[0];
+        String moveStr = parts[1];
+        PuzzleType type = PuzzleType.valueOf(parts[2]);
+        Integer elo = Integer.parseInt(parts[3]);
+
+        Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
+        Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
+
+        Move bestMove = new Move(from, to);
+        return new Puzzle(fen, bestMove, type, elo);
+    }
+}

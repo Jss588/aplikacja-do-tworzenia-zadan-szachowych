@@ -41,10 +41,8 @@ public class BestMovesWorker extends SwingWorker<List<Move>, Void> {
 
         return Arrays.stream(infos)
                 .filter(Objects::nonNull)
-                .map(m -> new Move(
-                        Square.fromValue(m.move().substring(0, 2).toUpperCase()),
-                        Square.fromValue(m.move().substring(2, 4).toUpperCase())
-                ))
+                .map(MoveInfo::move)
+                .filter(Objects::nonNull)
                 .collect(java.util.stream.Collectors.toList());
     }
 

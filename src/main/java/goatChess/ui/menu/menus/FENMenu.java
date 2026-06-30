@@ -2,7 +2,7 @@ package goatChess.ui.menu.menus;
 
 import com.github.bhlangonijr.chesslib.Board;
 import goatChess.Gra;
-import goatChess.engine.RandomFenGenerator;
+import goatChess.io.CsvParser;
 
 import javax.swing.*;
 
@@ -10,7 +10,7 @@ public class FENMenu extends JMenu {
     public FENMenu(Gra parent, Board board){
         super("FEN");
         JMenuItem loadFEN = new JMenuItem("Wczytaj pozycję FEN");
-        JMenuItem saveFEN = new JMenuItem("Pokaż pozycję FEN");
+        JMenuItem showFEN = new JMenuItem("Pokaż pozycję FEN");
         JMenuItem generateRandomFen = new JMenuItem("Wygeneruj losową pozycję");
 
         loadFEN.addActionListener(e -> {
@@ -24,17 +24,16 @@ public class FENMenu extends JMenu {
                 }
             }
         });
-        saveFEN.addActionListener(e -> {
+        showFEN.addActionListener(e -> {
             String fen = board.getFen();
             JOptionPane.showMessageDialog(parent, "Pozycja FEN:\n" + fen, "Zapisz FEN", JOptionPane.INFORMATION_MESSAGE);
         });
         generateRandomFen.addActionListener(e -> {
-            String newFen = RandomFenGenerator.loadFenFromFile();
-            parent.loadNewGame(newFen);
+            parent.loadPuzzle(CsvParser.loadPuzzleFromFile());
         });
 
         add(generateRandomFen);
         add(loadFEN);
-        add(saveFEN);
+        add(showFEN);
     }
 }

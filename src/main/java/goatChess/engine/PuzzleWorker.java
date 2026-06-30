@@ -1,29 +1,32 @@
 package goatChess.engine;
 
+import goatChess.data.Puzzle;
+import goatChess.io.CsvParser;
+
 import javax.swing.SwingWorker;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FenWorker extends SwingWorker<List<String>, String> {
+public class PuzzleWorker extends SwingWorker<List<Puzzle>, String> {
     private final StockfishClient stockfish;
     private final int numberOfFens;
 
-    public FenWorker(StockfishClient stockfish, int numberOfFens) {
+    public PuzzleWorker(StockfishClient stockfish, int numberOfFens) {
         this.stockfish = stockfish;
         this.numberOfFens = numberOfFens;
     }
 
     @Override
-    protected List<String> doInBackground() throws Exception {
-        List<String> generatedFens = new ArrayList<>();
+    protected List<Puzzle> doInBackground() throws Exception {
+        List<Puzzle> generatedFens = new ArrayList<>();
 
         for (int i = 0; i < numberOfFens; i++) {
-            String fen = RandomFenGenerator.generateRandomValidFen(stockfish);
-            generatedFens.add(fen);
+            Puzzle puzzle = RandomFenGenerator.generateRandomValidFen(stockfish);
+            generatedFens.add(puzzle);
 
-            saveToFile(fen, "generated_fens.txt");
+            CsvParser.saveToFile(puzzle);
 
             System.out.println("Wygenerowano " + (i + 1) + "/" + numberOfFens);
         }
@@ -42,7 +45,7 @@ public class FenWorker extends SwingWorker<List<String>, String> {
     @Override
     protected void done() {
         try {
-            List<String> result = get();
+            List<Puzzle> result = get();
             System.out.println("Zakończono generowanie " + result.size() + " FEN-ów.");
         } catch (Exception e) {
             e.printStackTrace();

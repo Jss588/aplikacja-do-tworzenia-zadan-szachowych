@@ -14,10 +14,7 @@ public enum PuzzleType {
     PIN("Związanie", "Ograniczenie ruchu bierki, która zasłania ważniejszą figurę."),
     SKEWER("Szpila", "Atak na cenną figurę, która musi uciekać, odsłaniając słabszą bierkę za nią."),
     DISCOVERED_ATTACK("Atak z odsłony", "Ruch jedną bierką otwiera linię ataku dla innej figury."),
-
     DEFLECTION("Odciągnięcie", "Zmuszenie figury obronnej do opuszczenia kluczowego pola."),
-    DESTRUCTION("Zniszczenie obrony", "Ofiara mająca na celu eliminację kluczowego obrońcy."),
-    INTERFERENCE("Przesłona", "Wtrącenie bierki w celu przerwania linii obrony przeciwnika."),
 
     ENDGAME("Gra końcowa", "Zadania skupione wokół precyzji w końcówkach."),
     RANDOM("Losowe zadanie", "Miks różnych motywów taktycznych.");
