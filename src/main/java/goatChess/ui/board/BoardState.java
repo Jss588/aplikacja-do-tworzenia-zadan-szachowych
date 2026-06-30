@@ -2,6 +2,7 @@ package goatChess.ui.board;
 
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.data.Puzzle;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,6 +15,7 @@ public class BoardState {
     private Square selectedSquare = null;
     private Square fromSquare = null;
     private Square checkSquare = null;
+    private Puzzle currentPuzzle = null;
     private List<Move> bestMoves = new ArrayList<>();
     private Move correctMove = null;
     private boolean showArrows = true;

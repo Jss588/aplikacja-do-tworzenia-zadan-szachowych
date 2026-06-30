@@ -155,6 +155,6 @@ public class RandomFenGenerator {
             }
         }
 
-        return 2200;
+        return 2000;
     }
 }

@@ -4,6 +4,7 @@ import com.github.bhlangonijr.chesslib.Board;
 import goatChess.Gra;
 import goatChess.data.Puzzle;
 import goatChess.io.CsvParser;
+import goatChess.ui.menu.dialog.PuzzleChoseDialog;
 
 import javax.swing.*;
 
@@ -13,6 +14,8 @@ public class FENMenu extends JMenu {
         JMenuItem loadFEN = new JMenuItem("Wczytaj pozycję FEN");
         JMenuItem showFEN = new JMenuItem("Pokaż pozycję FEN");
         JMenuItem generateRandomFen = new JMenuItem("Wygeneruj losową pozycję");
+        JMenuItem loadPuzzleSelect = new JMenuItem("Wybierz parametry zadania");
+        JMenuItem showPuzzleInfo = new JMenuItem("Pokaż informacje o zadaniu");
 
         loadFEN.addActionListener(e -> {
             String fen = JOptionPane.showInputDialog(parent, "Wprowadź pozycję FEN:", "Wczytaj FEN", JOptionPane.PLAIN_MESSAGE);
@@ -29,14 +32,31 @@ public class FENMenu extends JMenu {
             String fen = board.getFen();
             JOptionPane.showMessageDialog(parent, "Pozycja FEN:\n" + fen, "Zapisz FEN", JOptionPane.INFORMATION_MESSAGE);
         });
+
         generateRandomFen.addActionListener(e -> {
             Puzzle puzzle = CsvParser.loadPuzzleFromFile();
-            JOptionPane.showMessageDialog(parent, puzzle.toString(), "Puzzle info", JOptionPane.INFORMATION_MESSAGE);
             parent.loadPuzzle(puzzle);
+        });
+
+        showPuzzleInfo.addActionListener(e -> {
+            Puzzle puzzle = parent.getBoardPanel().getState().getCurrentPuzzle();
+            if (puzzle == null){
+                JOptionPane.showMessageDialog(parent, "Brak załadowanego zadania", "Puzzle info", JOptionPane.INFORMATION_MESSAGE);
+            }
+            else{
+                JOptionPane.showMessageDialog(parent, puzzle.toString(), "Puzzle info", JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+
+        loadPuzzleSelect.addActionListener(e -> {
+            PuzzleChoseDialog puzzleChoseDialog = new PuzzleChoseDialog(parent,parent.getBoardPanel());
+            puzzleChoseDialog.setVisible(true);
         });
 
         add(generateRandomFen);
         add(loadFEN);
         add(showFEN);
+        add(showPuzzleInfo);
+        add(loadPuzzleSelect);
     }
 }

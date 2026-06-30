@@ -2,8 +2,6 @@ package goatChess;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
-import com.github.bhlangonijr.chesslib.Square;
-import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.Puzzle;
 import goatChess.engine.MaiaClient;
 import goatChess.engine.PuzzleWorker;
@@ -108,19 +106,16 @@ public class Gra extends JFrame {
         this.boardPanel.repaint();
     }
 
-    public void loadPuzzle(Puzzle puzzle){
-        loadPuzzle(puzzle.FEN(),puzzle.bestMove());
-    }
-
-    public void loadPuzzle(String fen, Move correctMove) {
+    public void loadPuzzle(Puzzle puzzle) {
         this.boardPanel.getState().setSelectedSquare(null);
         this.boardPanel.getState().setCheckSquare(null);
         this.boardPanel.getState().setBestMoves(null);
 
-        this.boardPanel.getState().setCorrectMove(correctMove);
+        this.boardPanel.getState().setCorrectMove(puzzle.bestMove());
+        this.boardPanel.getState().setCurrentPuzzle(puzzle);
 
-        this.boardPanel.loadFromFenAndUpdate(fen);
-        this.boardPanel.updateBestMovesAsync(fen);
+        this.boardPanel.loadFromFenAndUpdate(puzzle.FEN());
+        this.boardPanel.updateBestMovesAsync(puzzle.FEN());
 
         this.boardPanel.repaint();
     }

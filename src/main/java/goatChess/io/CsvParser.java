@@ -43,6 +43,44 @@ public class CsvParser {
         }
     }
 
+    public static List<Puzzle> loadAllPuzzles(){
+        return loadAllPuzzles(GENERATED_PUZZLE_CSV);
+    }
+
+    public static List<Puzzle> loadAllPuzzles(String filename){
+        try {
+            Path path = Paths.get(filename);
+
+            if (!Files.exists(path)) {
+                return List.of(RandomFenGenerator.generateRandomValidFen(Gra.stockfish));
+            }
+
+            List<String> lines = Files.readAllLines(path);
+            List<Puzzle> puzzleList = new java.util.ArrayList<>();
+
+            for (String line : lines){
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                Puzzle parsed = parsePuzzleCsv(line);
+                if (parsed != null) {
+                    puzzleList.add(parsed);
+                }
+            }
+
+            if (puzzleList.isEmpty()) {
+                return List.of(RandomFenGenerator.generateRandomValidFen(Gra.stockfish));
+            }
+
+            return puzzleList;
+
+        } catch (Exception e) {
+            System.err.println("Problem z wczytaniem CSV. Generuję losowe zadanie... Opis błędu: " + e.getMessage());
+            return List.of(RandomFenGenerator.generateRandomValidFen(Gra.stockfish));
+        }
+    }
+
     public static Puzzle loadPuzzleFromFile(){
         return loadPuzzleFromFile(GENERATED_PUZZLE_CSV);
     }
@@ -75,7 +113,12 @@ public class CsvParser {
     }
 
     private static Puzzle parsePuzzleCsv(String csvLine) {
-        String[] parts = csvLine.split(";");
+        String[] parts = csvLine.trim().split(";");
+
+        if (parts.length < 4) {
+            System.err.println("Pominięto uszkodzoną linię w CSV: " + csvLine);
+            return null;
+        }
 
         String fen = parts[0];
         String moveStr = parts[1];
