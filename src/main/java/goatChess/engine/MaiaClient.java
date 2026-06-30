@@ -1,0 +1,126 @@
+package goatChess.engine;
+
+import com.github.bhlangonijr.chesslib.Square;
+import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.data.MoveInfo;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.*;
+
+@Getter
+@Setter
+
+public class MaiaClient {
+    private Process engineProcess;
+    private BufferedReader reader;
+    private BufferedWriter writer;
+
+    private String enginePath = System.getenv("LC0_PATH");
+    private String weightsPath = "engines/maia-1100.pb.gz";
+
+    public void startEngine(String weightsPath) throws IOException {
+        this.weightsPath = weightsPath;
+
+        ProcessBuilder pb = new ProcessBuilder(enginePath);
+        engineProcess = pb.start();
+        reader = new BufferedReader(new InputStreamReader(engineProcess.getInputStream()));
+        writer = new BufferedWriter(new OutputStreamWriter(engineProcess.getOutputStream()));
+
+        sendCommand("uci");
+
+        sendCommand("setoption name WeightsFile value " + weightsPath);
+        sendCommand("setoption name Threads value 1");
+        sendCommand("setoption name Backend value blas");
+
+        sendCommand("isready");
+    }
+
+
+
+    public MoveInfo getTopMove(String fen) throws IOException {
+        while (reader.ready()) {
+            reader.readLine();
+        }
+
+        sendCommand("ucinewgame");
+        sendCommand("position fen " + fen);
+        sendCommand("go nodes 1");
+
+        MoveInfo bestMoveInfo = null;
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+            if (line.contains("info") && line.contains(" pv ")) {
+                bestMoveInfo = parseLine(line);
+            }
+
+            if (line.startsWith("bestmove")) {
+                if (bestMoveInfo == null) {
+                    String[] parts = line.split(" ");
+                    if (parts.length > 1) {
+                        bestMoveInfo = createMoveInfoFromUci(parts[1], 0);
+                    }
+                }
+                break;
+            }
+        }
+        return bestMoveInfo;
+    }
+
+
+
+    private MoveInfo parseLine(String line) {
+        try {
+            int pvIndex = line.lastIndexOf(" pv ");
+            if (pvIndex == -1) return null;
+
+            String movesPart = line.substring(pvIndex + 4).trim();
+            String moveStr = movesPart.split(" ")[0];
+
+            int scoreValue = 0;
+
+            if (line.contains("score cp ")) {
+                int scoreIndex = line.indexOf("score cp ") + 9;
+                scoreValue = Integer.parseInt(line.substring(scoreIndex).split(" ")[0]);
+            }
+            return createMoveInfoFromUci(moveStr, scoreValue);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
+
+    private MoveInfo createMoveInfoFromUci(String moveStr, int score) {
+        Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
+        Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
+        Move move = new Move(from, to);
+        return new MoveInfo(move, score);
+    }
+
+
+
+    private void sendCommand(String command) throws IOException {
+        if (writer != null) {
+            writer.write(command);
+            writer.newLine();
+            writer.flush();
+        }
+    }
+
+
+    public void close() throws IOException {
+        sendCommand("quit");
+        if (engineProcess != null) {
+            engineProcess.destroy();
+        }
+    }
+
+    public void stopEngine() {
+        if (engineProcess != null) {
+            engineProcess.destroy();
+        }
+    }
+}

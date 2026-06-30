@@ -24,8 +24,8 @@ public class PuzzleWorker extends SwingWorker<List<Puzzle>, String> {
 
         for (int i = 0; i < numberOfFens; i++) {
             Puzzle puzzle = RandomFenGenerator.generateRandomValidFen(stockfish);
-            generatedFens.add(puzzle);
 
+            generatedFens.add(puzzle);
             CsvParser.saveToFile(puzzle);
 
             System.out.println("Wygenerowano " + (i + 1) + "/" + numberOfFens);

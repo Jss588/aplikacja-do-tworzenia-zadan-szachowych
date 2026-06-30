@@ -5,6 +5,7 @@ import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.Puzzle;
+import goatChess.engine.MaiaClient;
 import goatChess.engine.PuzzleWorker;
 import goatChess.engine.StockfishClient;
 import goatChess.ui.board.BoardPanel;
@@ -26,27 +27,31 @@ public class Gra extends JFrame {
     public static final Map<Piece, Image> pieceImages = new HashMap<>();
     public Board board;
     private BoardPanel boardPanel;
-    public static StockfishClient stockfish = new StockfishClient();
     public static final int TILE_SIZE = 80;
     public static final int BOARD_SIZE = 8;
 
-    public static StockfishClient[] puzzleStockfish = new StockfishClient[8];
+    public static StockfishClient stockfish = new StockfishClient();
+
+    public static final int NUM_STOCKFISH_BOTS = 8;
+    public static StockfishClient[] puzzleStockfish = new StockfishClient[NUM_STOCKFISH_BOTS];
+
+    public static final int NUM_MAIA_BOTS = 9;
+    public static MaiaClient[] maiaClients = new MaiaClient[NUM_MAIA_BOTS];
+
+    private static final String MAIA_WEIGHTS_DIR = "engines/maia-weights/maia-";
 
     public Gra() {
         super("Goat Chess");
         this.board = new Board();
         this.setJMenuBar(new PasekMenu(this, board));
         try {
+            stockfish.startEngine();
+            startMaiaEngines();
+
             generateMultiplePuzzles();
 
-
-            stockfish.startEngine();
             loadPiecesImages();
             this.boardPanel = new BoardPanel(board);
-            String puzzleFen = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4";
-            Move solution = new Move(Square.H5, Square.F7);
-
-            this.loadPuzzle(puzzleFen, solution);
             add(boardPanel);
         } catch (IOException e) {
             //noinspection CallToPrintStackTrace
@@ -62,6 +67,16 @@ public class Gra extends JFrame {
             puzzleStockfish[i] = new StockfishClient();
             puzzleStockfish[i].startEngine();
             new PuzzleWorker(puzzleStockfish[i], 1000).execute();
+        }
+    }
+
+    private void startMaiaEngines() throws IOException {
+        for (int i = 0; i < NUM_MAIA_BOTS; i++) {
+            int rating = 1100 + (i * 100);
+            String weightsPath = MAIA_WEIGHTS_DIR + rating + ".pb.gz";
+
+            maiaClients[i] = new MaiaClient();
+            maiaClients[i].startEngine(weightsPath);
         }
     }
 

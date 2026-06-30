@@ -2,6 +2,7 @@ package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.Gra;
 import goatChess.data.MoveInfo;
 import goatChess.data.Puzzle;
 import goatChess.data.PuzzleType;
@@ -88,8 +89,9 @@ public class RandomFenGenerator {
 
                 if (correctMove == null) continue;
                 if (board.legalMoves().size() < MINIMUM_PUZZLE_MOVES) continue;
+                int estimatedElo = estimatePuzzleRating(fen, correctMove);
                 //System.out.println("Generated FEN: " + fen);
-                return new Puzzle(fen, correctMove, PuzzleType.RANDOM,1000);
+                return new Puzzle(fen, correctMove, PuzzleType.RANDOM,estimatedElo);
 
             } catch (Exception ignored) {
             }
@@ -130,5 +132,29 @@ public class RandomFenGenerator {
         //System.out.println("Najlepszy ruch: " + bestMove);
         //System.out.println("Drugi najlepszy ruch: " + secondBestMove);
         return bestMove.move();
+    }
+
+    private static int estimatePuzzleRating(String fen, Move correctMove) {
+        if (Gra.maiaClients == null || Gra.maiaClients.length == 0) {
+            return 1000;
+        }
+
+        synchronized (Gra.maiaClients) {
+            try {
+                for (int i = 0; i < Gra.maiaClients.length; i++) {
+                    if (Gra.maiaClients[i] != null) {
+                        MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
+
+                        if (maiaMove != null && maiaMove.move().equals(correctMove)) {
+                            return 1100 + (i * 100);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println("Błąd podczas odpytywania silników Maia: " + e.getMessage());
+            }
+        }
+
+        return 2200;
     }
 }

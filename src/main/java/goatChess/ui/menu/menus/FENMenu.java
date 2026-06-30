@@ -2,6 +2,7 @@ package goatChess.ui.menu.menus;
 
 import com.github.bhlangonijr.chesslib.Board;
 import goatChess.Gra;
+import goatChess.data.Puzzle;
 import goatChess.io.CsvParser;
 
 import javax.swing.*;
@@ -29,7 +30,9 @@ public class FENMenu extends JMenu {
             JOptionPane.showMessageDialog(parent, "Pozycja FEN:\n" + fen, "Zapisz FEN", JOptionPane.INFORMATION_MESSAGE);
         });
         generateRandomFen.addActionListener(e -> {
-            parent.loadPuzzle(CsvParser.loadPuzzleFromFile());
+            Puzzle puzzle = CsvParser.loadPuzzleFromFile();
+            JOptionPane.showMessageDialog(parent, puzzle.toString(), "Puzzle info", JOptionPane.INFORMATION_MESSAGE);
+            parent.loadPuzzle(puzzle);
         });
 
         add(generateRandomFen);
