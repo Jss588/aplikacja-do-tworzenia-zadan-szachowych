@@ -1,6 +1,7 @@
 package goatChess.ui.menu.menus;
 
 import com.github.bhlangonijr.chesslib.Board;
+import com.github.bhlangonijr.chesslib.Side;
 import goatChess.Gra;
 import goatChess.data.Puzzle;
 import goatChess.io.CsvParser;
@@ -40,12 +41,16 @@ public class FENMenu extends JMenu {
 
         showPuzzleInfo.addActionListener(e -> {
             Puzzle puzzle = parent.getBoardPanel().getState().getCurrentPuzzle();
-            if (puzzle == null){
-                JOptionPane.showMessageDialog(parent, "Brak załadowanego zadania", "Puzzle info", JOptionPane.INFORMATION_MESSAGE);
-            }
-            else{
-                JOptionPane.showMessageDialog(parent, puzzle.toString(), "Puzzle info", JOptionPane.INFORMATION_MESSAGE);
-            }
+            int whiteMaterial = parent.getBoardPanel().getMaterialScoreForSide(Side.WHITE);
+            int blackMaterial = parent.getBoardPanel().getMaterialScoreForSide(Side.BLACK);
+
+            String puzzleInfo = "Puzzle Info:\n" +
+                    (puzzle != null ? puzzle + "\n" +
+                            "Materiał białych: " + whiteMaterial + "\n" +
+                            "Materiał czarnych: " + blackMaterial :
+                            "Brak załadowanego zadania");
+
+            JOptionPane.showMessageDialog(parent, puzzleInfo, "Puzzle info", JOptionPane.INFORMATION_MESSAGE);
         });
 
         loadPuzzleSelect.addActionListener(e -> {

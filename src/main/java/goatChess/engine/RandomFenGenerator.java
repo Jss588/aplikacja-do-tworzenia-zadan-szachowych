@@ -16,7 +16,7 @@ public class RandomFenGenerator {
     private static Boolean blackKingPlaced = false;
     private static Boolean whiteKingPlaced = false;
     private static final int MAX_PIECES = 32;
-    private static final float PIECE_PLACEMENT_PROBABILITY = 0.4f;
+    private static final float PIECE_PLACEMENT_PROBABILITY = 0.1f;
 
     public static void resetKingPlacement() {
         blackKingPlaced = false;

@@ -48,8 +48,8 @@ public class Gra extends JFrame {
         loadPiecesImages();
 
         this.board = new Board();
-        this.setJMenuBar(new PasekMenu(this, board));
         this.boardPanel = new BoardPanel(board);
+        this.setJMenuBar(new PasekMenu(this, board));
         add(boardPanel);
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

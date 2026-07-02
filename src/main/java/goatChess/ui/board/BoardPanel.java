@@ -30,7 +30,7 @@ public class BoardPanel extends JPanel {
     static final int MOVE_DOT_DISPLACEMENT = TILE_SIZE * 3 / 8;
     static final int MOVE_DOT_SIZE = TILE_SIZE / 4;
     public static final int PIECE_MOVE_DISPLACEMENT = TILE_SIZE / 2;
-    private int NUMBER_OF_BEST_MOVES = 5;
+    private int NUMBER_OF_BEST_MOVES = 1;
     private int ENGINE_DEPTH = 18;
 
     public BoardPanel(Board board) {
@@ -145,5 +145,37 @@ public class BoardPanel extends JPanel {
         });
 
         currentWorker.execute();
+    }
+
+    public int getMaterialScoreForSide(Side side) {
+        int score = 0;
+        for (Square square : Square.values()) {
+            Piece piece = board.getPiece(square);
+            if (piece != Piece.NONE && piece.getPieceSide() == side) {
+                score += getPieceValue(piece);
+            }
+        }
+        return score;
+    }
+
+    private int getPieceValue(Piece piece) {
+        switch (piece.getPieceType()) {
+            case PAWN -> {
+                return 1;
+            }
+            case KNIGHT, BISHOP -> {
+                return 3;
+            }
+            case ROOK -> {
+                return 5;
+            }
+            case QUEEN -> {
+                return 9;
+            }
+            default -> {
+                return 0;
+            }
+        }
+
     }
 }
