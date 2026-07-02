@@ -2,8 +2,6 @@ package goatChess;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
-import com.github.bhlangonijr.chesslib.Square;
-import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.Puzzle;
 import goatChess.engine.MaiaClient;
 import goatChess.engine.PuzzleWorker;
@@ -42,41 +40,42 @@ public class Gra extends JFrame {
 
     public Gra() {
         super("Goat Chess");
+
+        stockfish.startEngine();
+        startMaiaEngines();
+
+        generateMultiplePuzzles();
+        loadPiecesImages();
+
         this.board = new Board();
         this.setJMenuBar(new PasekMenu(this, board));
-        try {
-            stockfish.startEngine();
-            startMaiaEngines();
-
-            generateMultiplePuzzles();
-
-            loadPiecesImages();
-            this.boardPanel = new BoardPanel(board);
-            add(boardPanel);
-        } catch (IOException e) {
-            //noinspection CallToPrintStackTrace
-            e.printStackTrace();
-        }
+        this.boardPanel = new BoardPanel(board);
+        add(boardPanel);
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
     }
 
-    private static void generateMultiplePuzzles() throws IOException {
-        for(int i = 0; i < 8; i++) {
+    private static void generateMultiplePuzzles() {
+        for (int i = 0; i < 8; i++) {
             puzzleStockfish[i] = new StockfishClient();
             puzzleStockfish[i].startEngine();
             new PuzzleWorker(puzzleStockfish[i], 1000).execute();
         }
     }
 
-    private void startMaiaEngines() throws IOException {
-        for (int i = 0; i < NUM_MAIA_BOTS; i++) {
-            int rating = 1100 + (i * 100);
-            String weightsPath = MAIA_WEIGHTS_DIR + rating + ".pb.gz";
+    private void startMaiaEngines() {
+        try {
+            for (int i = 0; i < NUM_MAIA_BOTS; i++) {
+                int rating = 1100 + (i * 100);
+                String weightsPath = MAIA_WEIGHTS_DIR + rating + ".pb.gz";
 
-            maiaClients[i] = new MaiaClient();
-            maiaClients[i].startEngine(weightsPath);
+                maiaClients[i] = new MaiaClient();
+                maiaClients[i].startEngine(weightsPath);
+            }
+        }
+        catch (IOException e) {
+            System.out.println("Nie można uruchomić silnika Maia. Upewnij się, że pliki wag znajdują się w katalogu 'engines/maia-weights'.");
         }
     }
 
@@ -84,15 +83,20 @@ public class Gra extends JFrame {
         SwingUtilities.invokeLater(Gra::new);
     }
 
-    private static void loadPiecesImages() throws IOException {
-        String[] pieces = {"wp", "bp", "wr", "br", "wn", "bn", "wb", "bb", "wq", "bq", "wk", "bk"};
-        Piece[] pieceEnums = {Piece.WHITE_PAWN, Piece.BLACK_PAWN, Piece.WHITE_ROOK, Piece.BLACK_ROOK,
-                Piece.WHITE_KNIGHT, Piece.BLACK_KNIGHT, Piece.WHITE_BISHOP, Piece.BLACK_BISHOP,
-                Piece.WHITE_QUEEN, Piece.BLACK_QUEEN, Piece.WHITE_KING, Piece.BLACK_KING};
+    private static void loadPiecesImages() {
+        try {
+            String[] pieces = {"wp", "bp", "wr", "br", "wn", "bn", "wb", "bb", "wq", "bq", "wk", "bk"};
+            Piece[] pieceEnums = {Piece.WHITE_PAWN, Piece.BLACK_PAWN, Piece.WHITE_ROOK, Piece.BLACK_ROOK,
+                    Piece.WHITE_KNIGHT, Piece.BLACK_KNIGHT, Piece.WHITE_BISHOP, Piece.BLACK_BISHOP,
+                    Piece.WHITE_QUEEN, Piece.BLACK_QUEEN, Piece.WHITE_KING, Piece.BLACK_KING};
 
-        for (int i = 0; i < pieces.length; i++) {
-            pieceImages.put(pieceEnums[i], ImageIO.read(Objects.requireNonNull(
-                    Gra.class.getResourceAsStream("/alt_images/" + pieces[i] + ".png"))));
+            for (int i = 0; i < pieces.length; i++) {
+                pieceImages.put(pieceEnums[i], ImageIO.read(Objects.requireNonNull(
+                        Gra.class.getResourceAsStream("/alt_images/" + pieces[i] + ".png"))));
+            }
+        }
+        catch (IOException e){
+            System.out.println("Nie można załadować obrazów figur. Upewnij się, że pliki obrazów znajdują się w katalogu 'resources/alt_images'.");
         }
     }
 
@@ -108,19 +112,16 @@ public class Gra extends JFrame {
         this.boardPanel.repaint();
     }
 
-    public void loadPuzzle(Puzzle puzzle){
-        loadPuzzle(puzzle.FEN(),puzzle.bestMove());
-    }
-
-    public void loadPuzzle(String fen, Move correctMove) {
+    public void loadPuzzle(Puzzle puzzle) {
         this.boardPanel.getState().setSelectedSquare(null);
         this.boardPanel.getState().setCheckSquare(null);
         this.boardPanel.getState().setBestMoves(null);
 
-        this.boardPanel.getState().setCorrectMove(correctMove);
+        this.boardPanel.getState().setCorrectMove(puzzle.bestMove());
+        this.boardPanel.getState().setCurrentPuzzle(puzzle);
 
-        this.boardPanel.loadFromFenAndUpdate(fen);
-        this.boardPanel.updateBestMovesAsync(fen);
+        this.boardPanel.loadFromFenAndUpdate(puzzle.FEN());
+        this.boardPanel.updateBestMovesAsync(puzzle.FEN());
 
         this.boardPanel.repaint();
     }

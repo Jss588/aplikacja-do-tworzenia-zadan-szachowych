@@ -17,18 +17,23 @@ public class StockfishClient {
     private BufferedWriter writer;
     private String enginePath = System.getenv("STOCKFISH_PATH");
 
-    public void startEngine() throws IOException {
+    public void startEngine() {
         startEngine(enginePath);
     }
 
-    public void startEngine(String path) throws IOException {
-        ProcessBuilder pb = new ProcessBuilder(path);
-        engineProcess = pb.start();
-        reader = new BufferedReader(new InputStreamReader(engineProcess.getInputStream()));
-        writer = new BufferedWriter(new OutputStreamWriter(engineProcess.getOutputStream()));
+    public void startEngine(String path) {
+        try {
+            ProcessBuilder pb = new ProcessBuilder(path);
+            engineProcess = pb.start();
+            reader = new BufferedReader(new InputStreamReader(engineProcess.getInputStream()));
+            writer = new BufferedWriter(new OutputStreamWriter(engineProcess.getOutputStream()));
 
-        sendCommand("uci");
-        sendCommand("isready");
+            sendCommand("uci");
+            sendCommand("isready");
+        }
+        catch (IOException e){
+            System.out.println("Error starting Stockfish engine: " + e.getMessage());
+        }
     }
 
     public MoveInfo[] getBestMoves(String fen, int depth, int numberOfMoves) throws IOException {
