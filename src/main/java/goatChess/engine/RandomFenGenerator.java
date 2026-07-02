@@ -91,7 +91,7 @@ public class RandomFenGenerator {
                 if (board.legalMoves().size() < MINIMUM_PUZZLE_MOVES) continue;
                 int estimatedElo = estimatePuzzleRating(fen, correctMove);
                 //System.out.println("Generated FEN: " + fen);
-                return new Puzzle(fen, correctMove, PuzzleType.RANDOM,estimatedElo);
+                return new Puzzle(fen, correctMove, PuzzleType.randomPuzzleType(),estimatedElo);
 
             } catch (Exception ignored) {
             }
