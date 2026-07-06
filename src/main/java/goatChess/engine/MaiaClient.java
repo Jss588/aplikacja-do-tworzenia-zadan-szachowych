@@ -19,6 +19,10 @@ public class MaiaClient {
 
     private String pythonPath = System.getenv("PYTHON_PATH");
 
+    public final static Integer MIN_MAIA_ELO = 600;
+    public final static Integer MAX_MAIA_ELO = 2600;
+    public final static Integer NUM_MAIA_ENGINES = (MAX_MAIA_ELO - MIN_MAIA_ELO) / 100 + 1; //21 maia engines
+
     public void startEngine(int elo) throws IOException {
 
         ProcessBuilder pb = new ProcessBuilder(pythonPath, "-m", "maia3.uci", "--model", "maia3-5m");
@@ -120,20 +124,6 @@ public class MaiaClient {
             writer.write(command);
             writer.newLine();
             writer.flush();
-        }
-    }
-
-
-    public void close() throws IOException {
-        sendCommand("quit");
-        if (engineProcess != null) {
-            engineProcess.destroy();
-        }
-    }
-
-    public void stopEngine() {
-        if (engineProcess != null) {
-            engineProcess.destroy();
         }
     }
 }

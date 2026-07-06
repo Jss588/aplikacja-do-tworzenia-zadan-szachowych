@@ -19,6 +19,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import static goatChess.engine.MaiaClient.NUM_MAIA_ENGINES;
+
 @Getter
 @Setter
 public class Gra extends JFrame {
@@ -33,8 +35,7 @@ public class Gra extends JFrame {
     public static final int NUM_STOCKFISH_BOTS = 8;
     public static StockfishClient[] puzzleStockfish = new StockfishClient[NUM_STOCKFISH_BOTS];
 
-    public static final int NUM_MAIA_BOTS = 21;
-    public static MaiaClient[] maiaClients = new MaiaClient[NUM_MAIA_BOTS];
+    public static MaiaClient[] maiaClients = new MaiaClient[NUM_MAIA_ENGINES];
 
     public Gra() {
         super("Goat Chess");
@@ -68,7 +69,7 @@ public class Gra extends JFrame {
 
     private static void startMaiaEngines() {
         try {
-            for (int i = 0; i < NUM_MAIA_BOTS; i++) {
+            for (int i = 0; i < NUM_MAIA_ENGINES; i++) {
                 int rating = 600 + (i * 100);
 
                 maiaClients[i] = new MaiaClient();

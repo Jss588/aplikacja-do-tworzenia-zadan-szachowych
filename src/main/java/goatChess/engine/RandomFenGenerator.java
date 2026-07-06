@@ -25,7 +25,6 @@ public class RandomFenGenerator {
     }
 
     public static String generateFenListFromGame(){
-        List<String> fenList = new java.util.ArrayList<>();
         Board board = new Board();
         Random random = new Random();
         int moveCount = random.nextInt(40) + 5;
