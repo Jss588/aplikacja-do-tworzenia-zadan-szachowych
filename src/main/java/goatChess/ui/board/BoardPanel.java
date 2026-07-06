@@ -2,6 +2,7 @@ package goatChess.ui.board;
 
 import com.github.bhlangonijr.chesslib.*;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.classification.ChessUtils;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -145,37 +146,5 @@ public class BoardPanel extends JPanel {
         });
 
         currentWorker.execute();
-    }
-
-    public int getMaterialScoreForSide(Side side) {
-        int score = 0;
-        for (Square square : Square.values()) {
-            Piece piece = board.getPiece(square);
-            if (piece != Piece.NONE && piece.getPieceSide() == side) {
-                score += getPieceValue(piece);
-            }
-        }
-        return score;
-    }
-
-    private int getPieceValue(Piece piece) {
-        switch (piece.getPieceType()) {
-            case PAWN -> {
-                return 1;
-            }
-            case KNIGHT, BISHOP -> {
-                return 3;
-            }
-            case ROOK -> {
-                return 5;
-            }
-            case QUEEN -> {
-                return 9;
-            }
-            default -> {
-                return 0;
-            }
-        }
-
     }
 }

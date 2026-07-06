@@ -3,6 +3,7 @@ package goatChess.ui.menu.menus;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Side;
 import goatChess.Gra;
+import goatChess.classification.ChessUtils;
 import goatChess.data.Puzzle;
 import goatChess.io.CsvParser;
 import goatChess.ui.menu.dialog.PuzzleChoseDialog;
@@ -41,8 +42,8 @@ public class FENMenu extends JMenu {
 
         showPuzzleInfo.addActionListener(e -> {
             Puzzle puzzle = parent.getBoardPanel().getState().getCurrentPuzzle();
-            int whiteMaterial = parent.getBoardPanel().getMaterialScoreForSide(Side.WHITE);
-            int blackMaterial = parent.getBoardPanel().getMaterialScoreForSide(Side.BLACK);
+            int whiteMaterial = ChessUtils.countMaterial(board, Side.WHITE);
+            int blackMaterial = ChessUtils.countMaterial(board, Side.BLACK);
 
             String puzzleInfo = "Puzzle Info:\n" +
                     (puzzle != null ? puzzle + "\n" +
