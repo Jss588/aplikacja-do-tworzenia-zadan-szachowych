@@ -1,6 +1,5 @@
 package goatChess.ui.board;
 
-import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
 import goatChess.data.MoveInfo;

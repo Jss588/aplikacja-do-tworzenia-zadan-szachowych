@@ -39,7 +39,7 @@ public class CsvParser {
                     StandardOpenOption.APPEND
             );
         } catch (IOException e) {
-            System.err.println("Błąd podczas zapisu CSV do pliku: " + e.getMessage());
+            System.err.println("Error while trying to save to file: " + e.getMessage());
         }
     }
 
@@ -76,7 +76,7 @@ public class CsvParser {
             return puzzleList;
 
         } catch (Exception e) {
-            System.err.println("Problem z wczytaniem CSV. Generuję losowe zadanie... Opis błędu: " + e.getMessage());
+            System.err.println("Error with loading puzzle from file: " + e.getMessage() + ". Generating random puzzle instead.");
             return List.of(RandomFenGenerator.generateRandomValidFen(Gra.stockfish));
         }
     }
@@ -107,7 +107,7 @@ public class CsvParser {
             return parsePuzzleCsv(firstLine);
 
         } catch (Exception e) {
-            System.err.println("Problem z wczytaniem CSV. Generuję losowe zadanie... Opis błędu: " + e.getMessage());
+            System.err.println("Error with loading puzzle from file: " + e.getMessage() + ". Generating random puzzle instead.");
             return RandomFenGenerator.generateRandomValidFen(Gra.stockfish);
         }
     }
@@ -116,7 +116,7 @@ public class CsvParser {
         String[] parts = csvLine.trim().split(";");
 
         if (parts.length < 4) {
-            System.err.println("Pominięto uszkodzoną linię w CSV: " + csvLine);
+            System.err.println("Skipped corrupted CSV line: " + csvLine);
             return null;
         }
 

@@ -52,21 +52,21 @@ public class PuzzleChoseDialog extends JDialog {
         typeComboBox.addActionListener(e -> applyFilters());
         filterPanel.add(typeComboBox);
 
-        filterPanel.add(new JLabel("Maksymalny ranking:"));
+        filterPanel.add(new JLabel("Minimalny ranking:"));
         JPanel minSliderPanel = new JPanel(new BorderLayout(5, 0));
 
-        minRatingSlider = new JSlider(0, 9, 3);
+        minRatingSlider = new JSlider(0, 21, 0);
         minRatingSlider.setMajorTickSpacing(1);
         minRatingSlider.setPaintTicks(true);
         minRatingSlider.setSnapToTicks(true);
 
         minRatingSlider.addChangeListener(e -> {
-            int actualElo = 1100 + (minRatingSlider.getValue() * 100);
+            int actualElo = 600 + (minRatingSlider.getValue() * 100);
             minRatingValueLabel.setText(actualElo + " ELO");
             applyFilters();
         });
 
-        minRatingValueLabel = new JLabel( "1400 ELO");
+        minRatingValueLabel = new JLabel( "600 ELO");
         minRatingValueLabel.setPreferredSize(new Dimension(60, 20));
 
         minSliderPanel.add(minRatingSlider, BorderLayout.CENTER);
@@ -75,18 +75,18 @@ public class PuzzleChoseDialog extends JDialog {
         filterPanel.add(new JLabel("Maksymalny ranking:"));
         JPanel maxSliderPanel = new JPanel(new BorderLayout(5, 0));
 
-        maxRatingSlider = new JSlider(0, 9, 4);
+        maxRatingSlider = new JSlider(0, 21, 21);
         maxRatingSlider.setMajorTickSpacing(1);
         maxRatingSlider.setPaintTicks(true);
         maxRatingSlider.setSnapToTicks(true);
 
         maxRatingSlider.addChangeListener(e -> {
-            int actualElo = 1100 + (maxRatingSlider.getValue() * 100);
+            int actualElo = 600 + (maxRatingSlider.getValue() * 100);
             maxRatingValueLabel.setText(actualElo + " ELO");
             applyFilters();
         });
 
-        maxRatingValueLabel = new JLabel( "1500 ELO");
+        maxRatingValueLabel = new JLabel( "2700 ELO");
         maxRatingValueLabel.setPreferredSize(new Dimension(60, 20));
 
         maxSliderPanel.add(maxRatingSlider, BorderLayout.CENTER);
@@ -130,8 +130,8 @@ public class PuzzleChoseDialog extends JDialog {
 
     private void applyFilters() {
         PuzzleType selectedType = (PuzzleType) typeComboBox.getSelectedItem();
-        int minRating = 1100 + (100 * minRatingSlider.getValue());
-        int maxRating = 1100 + (100 * maxRatingSlider.getValue());
+        int minRating = 600 + (100 * minRatingSlider.getValue());
+        int maxRating = 600 + (100 * maxRatingSlider.getValue());
 
         if (allPuzzles == null) return;
 

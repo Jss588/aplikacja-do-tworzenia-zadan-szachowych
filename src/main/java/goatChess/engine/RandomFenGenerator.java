@@ -7,6 +7,7 @@ import goatChess.data.MoveInfo;
 import goatChess.data.Puzzle;
 import goatChess.data.PuzzleType;
 
+import java.util.List;
 import java.util.Random;
 
 public class RandomFenGenerator {
@@ -16,11 +17,27 @@ public class RandomFenGenerator {
     private static Boolean blackKingPlaced = false;
     private static Boolean whiteKingPlaced = false;
     private static final int MAX_PIECES = 32;
-    private static final float PIECE_PLACEMENT_PROBABILITY = 0.1f;
+    private static final float PIECE_PLACEMENT_PROBABILITY = 0.4f;
 
     public static void resetKingPlacement() {
         blackKingPlaced = false;
         whiteKingPlaced = false;
+    }
+
+    public static String generateFenListFromGame(){
+        List<String> fenList = new java.util.ArrayList<>();
+        Board board = new Board();
+        Random random = new Random();
+        int moveCount = random.nextInt(40) + 5;
+        for (int i = 0; i < moveCount; i++) {
+            List<Move> legalMoves = board.legalMoves();
+            if (legalMoves.isEmpty()) {
+                break;
+            }
+            Move randomMove = legalMoves.get(random.nextInt(legalMoves.size()));
+            board.doMove(randomMove);
+        }
+       return board.getFen();
     }
 
     public static String generateRandomFen() {
@@ -63,9 +80,16 @@ public class RandomFenGenerator {
     }
 
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
+        Board board = new Board();
         while (true) {
-            String fen = generateRandomFen();
-            Board board = new Board();
+            String fen;
+            if (false){
+                fen = generateRandomFen();
+            }
+            else {
+                fen = generateFenListFromGame();
+            }
+
             try {
                 board.loadFromFen(fen);
 
@@ -80,6 +104,8 @@ public class RandomFenGenerator {
                 if (sideToMoveChecked && opponentChecked) continue;
                 if (opponentChecked) continue;
 
+                List<Move> legalMoves = board.legalMoves();
+                if (legalMoves.size() < MINIMUM_PUZZLE_MOVES) continue;
                 boolean hasLegalMoves = !board.legalMoves().isEmpty();
 
                 if (sideToMoveChecked && !hasLegalMoves) continue;
@@ -88,9 +114,7 @@ public class RandomFenGenerator {
                 Move correctMove = isAPuzzle(stockfish, fen);
 
                 if (correctMove == null) continue;
-                if (board.legalMoves().size() < MINIMUM_PUZZLE_MOVES) continue;
                 int estimatedElo = estimatePuzzleRating(fen, correctMove);
-                //System.out.println("Generated FEN: " + fen);
                 return new Puzzle(fen, correctMove, PuzzleType.randomPuzzleType(),estimatedElo);
 
             } catch (Exception ignored) {
@@ -105,38 +129,31 @@ public class RandomFenGenerator {
              MoveInfo[] moves = stockfish.getBestMoves(fen, DEPTH,2);
             if (moves != null && moves[0] != null && moves[1] != null) {
                 if (moves[0].score() == Integer.MAX_VALUE && moves[1].score() == Integer.MAX_VALUE) {
-                    //System.out.println("Generated FEN leads to a checkmate. Regenerating...");
                     return null;
                 }
                 if ((Math.abs(moves[0].score() - moves[1].score()) < 100 || // Różnica mniejsza niż 1 pionek
                         Math.abs(((float)(moves[0].score()))/((float)moves[1].score())) < 1.5 ) || // Różnica mniejsza niż 2-krotność drugiego ruchu
                         Math.abs(moves[1].score()) > 200  // Drugi ruch jest zbyt silny, co sugeruje, że pozycja jest zbytnio nierównoważona
                 ) {
-                    //System.out.println("Generated FEN is not a puzzle Regenerating...");
                     return null;
                 }
                 bestMove = moves[0];
                 secondBestMove = moves[1];
             }
 
-        } catch (Exception exception) {
-            //System.out.println("An error occurred while communicating with Stockfish. Make sure the Stockfish engine is running and accessible.");
-            //noinspection CallToPrintStackTrace
-            exception.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("An error occurred while communicating with Stockfish. Make sure the Stockfish engine is running and accessible.");
         }
         if (bestMove == null || secondBestMove == null) {
-            //System.out.println("Failed to get best moves from Stockfish. Regenerating...");
             return null;
         }
 
-        //System.out.println("Najlepszy ruch: " + bestMove);
-        //System.out.println("Drugi najlepszy ruch: " + secondBestMove);
         return bestMove.move();
     }
 
     private static int estimatePuzzleRating(String fen, Move correctMove) {
         if (Gra.maiaClients == null || Gra.maiaClients.length == 0) {
-            return 1000;
+            return 600;
         }
 
         synchronized (Gra.maiaClients) {
@@ -146,15 +163,15 @@ public class RandomFenGenerator {
                         MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
 
                         if (maiaMove != null && maiaMove.move().equals(correctMove)) {
-                            return 1100 + (i * 100);
+                            return 600 + (i * 100);
                         }
                     }
                 }
             } catch (Exception e) {
-                System.err.println("Błąd podczas odpytywania silników Maia: " + e.getMessage());
+                System.err.println("Error while communicating with Maia3 engine: " + e.getMessage());
             }
         }
 
-        return 2000;
+        return 2700; // Default rating if no Maia3 engine found the correct move
     }
 }

@@ -17,24 +17,37 @@ public class MaiaClient {
     private BufferedReader reader;
     private BufferedWriter writer;
 
-    private String enginePath = System.getenv("LC0_PATH");
-    private String weightsPath = "engines/maia-1100.pb.gz";
+    private String pythonPath = System.getenv("PYTHON_PATH");
 
-    public void startEngine(String weightsPath) throws IOException {
-        this.weightsPath = weightsPath;
+    public void startEngine(int elo) throws IOException {
 
-        ProcessBuilder pb = new ProcessBuilder(enginePath);
+        ProcessBuilder pb = new ProcessBuilder(pythonPath, "-m", "maia3.uci", "--model", "maia3-5m");
+        pb.redirectErrorStream(true);
+
         engineProcess = pb.start();
         reader = new BufferedReader(new InputStreamReader(engineProcess.getInputStream()));
         writer = new BufferedWriter(new OutputStreamWriter(engineProcess.getOutputStream()));
 
         sendCommand("uci");
-
-        sendCommand("setoption name WeightsFile value " + weightsPath);
-        sendCommand("setoption name Threads value 1");
-        sendCommand("setoption name Backend value blas");
-
+        sendCommand("setoption name Elo value " + elo);
+        sendCommand("setoption name Temperature value 0");
         sendCommand("isready");
+
+        String line;
+        boolean isReady = false;
+
+        while ((line = reader.readLine()) != null) {
+            System.out.println("[Maia-" + elo + " STARTUP]: " + line);
+
+            if (line.equals("readyok")) {
+                isReady = true;
+                break;
+            }
+        }
+
+        if (!isReady) {
+            throw new IOException("Maia engine did not respond with 'readyok' during startup.");
+        }
     }
 
 
