@@ -4,32 +4,30 @@ import goatChess.Gra;
 import goatChess.data.Puzzle;
 import goatChess.data.PuzzleType;
 import goatChess.io.CsvParser;
-import goatChess.ui.board.BoardPanel;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static goatChess.engine.MaiaClient.NUM_MAIA_ENGINES;
+
 public class PuzzleChoseDialog extends JDialog {
     private final Gra graParent;
-    private final BoardPanel boardPanel;
     private final List<Puzzle> allPuzzles;
 
     private JComboBox<PuzzleType> typeComboBox;
-    private JSlider minRatingSlider;
-    private JLabel minRatingValueLabel;
-    private JSlider maxRatingSlider;
-    private JLabel maxRatingValueLabel;
+    private RatingSliderPanel minRatingSlider;
+    private RatingSliderPanel maxRatingSlider;
     private DefaultListModel<String> listModel;
     private JList<String> resultsList;
     private List<Puzzle> filteredPuzzles;
 
-    public PuzzleChoseDialog(Gra parent, BoardPanel boardPanel) {
+    public PuzzleChoseDialog(Gra parent) {
         super(parent, "Wyszukiwarka zadań", true);
         this.graParent = parent;
-        this.boardPanel = boardPanel;
         this.allPuzzles = CsvParser.loadAllPuzzles();
         this.filteredPuzzles = allPuzzles;
 
@@ -52,48 +50,14 @@ public class PuzzleChoseDialog extends JDialog {
         typeComboBox.addActionListener(e -> applyFilters());
         filterPanel.add(typeComboBox);
 
-        filterPanel.add(new JLabel("Maksymalny ranking:"));
-        JPanel minSliderPanel = new JPanel(new BorderLayout(5, 0));
+        minRatingSlider = new RatingSliderPanel(0, e -> applyFilters());
+        maxRatingSlider = new RatingSliderPanel(NUM_MAIA_ENGINES, e -> applyFilters());
 
-        minRatingSlider = new JSlider(0, 9, 3);
-        minRatingSlider.setMajorTickSpacing(1);
-        minRatingSlider.setPaintTicks(true);
-        minRatingSlider.setSnapToTicks(true);
-
-        minRatingSlider.addChangeListener(e -> {
-            int actualElo = 1100 + (minRatingSlider.getValue() * 100);
-            minRatingValueLabel.setText(actualElo + " ELO");
-            applyFilters();
-        });
-
-        minRatingValueLabel = new JLabel( "1400 ELO");
-        minRatingValueLabel.setPreferredSize(new Dimension(60, 20));
-
-        minSliderPanel.add(minRatingSlider, BorderLayout.CENTER);
-        minSliderPanel.add(minRatingValueLabel, BorderLayout.EAST);
+        filterPanel.add(new JLabel("Minimalny ranking:"));
+        filterPanel.add(minRatingSlider);
 
         filterPanel.add(new JLabel("Maksymalny ranking:"));
-        JPanel maxSliderPanel = new JPanel(new BorderLayout(5, 0));
-
-        maxRatingSlider = new JSlider(0, 9, 4);
-        maxRatingSlider.setMajorTickSpacing(1);
-        maxRatingSlider.setPaintTicks(true);
-        maxRatingSlider.setSnapToTicks(true);
-
-        maxRatingSlider.addChangeListener(e -> {
-            int actualElo = 1100 + (maxRatingSlider.getValue() * 100);
-            maxRatingValueLabel.setText(actualElo + " ELO");
-            applyFilters();
-        });
-
-        maxRatingValueLabel = new JLabel( "1500 ELO");
-        maxRatingValueLabel.setPreferredSize(new Dimension(60, 20));
-
-        maxSliderPanel.add(maxRatingSlider, BorderLayout.CENTER);
-        maxSliderPanel.add(maxRatingValueLabel, BorderLayout.EAST);
-
-        filterPanel.add(minSliderPanel);
-        filterPanel.add(maxSliderPanel);
+        filterPanel.add(maxRatingSlider);
 
         mainPanel.add(filterPanel, BorderLayout.NORTH);
 
@@ -130,8 +94,8 @@ public class PuzzleChoseDialog extends JDialog {
 
     private void applyFilters() {
         PuzzleType selectedType = (PuzzleType) typeComboBox.getSelectedItem();
-        int minRating = 1100 + (100 * minRatingSlider.getValue());
-        int maxRating = 1100 + (100 * maxRatingSlider.getValue());
+        int minRating = minRatingSlider.getSelectedElo();
+        int maxRating = maxRatingSlider.getSelectedElo();
 
         if (allPuzzles == null) return;
 
@@ -139,8 +103,8 @@ public class PuzzleChoseDialog extends JDialog {
                 .filter(p -> selectedType == PuzzleType.RANDOM || p.puzzleType() == selectedType)
                 .filter(p -> p.estimatedELORating() >= minRating)
                 .filter(p -> p.estimatedELORating() <= maxRating)
-                .sorted((p1, p2) -> Integer.compare(p1.estimatedELORating(), p2.estimatedELORating()))
-                .sorted((p1, p2) -> p1.puzzleType().compareTo(p2.puzzleType()))
+                .sorted(Comparator.comparingInt(Puzzle::estimatedELORating))
+                .sorted(Comparator.comparing(Puzzle::puzzleType))
                 .collect(Collectors.toList());
 
         listModel.clear();

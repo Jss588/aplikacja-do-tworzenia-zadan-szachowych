@@ -4,8 +4,6 @@ import goatChess.data.Puzzle;
 import goatChess.io.CsvParser;
 
 import javax.swing.SwingWorker;
-import java.io.FileWriter;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,7 +17,7 @@ public class PuzzleWorker extends SwingWorker<List<Puzzle>, String> {
     }
 
     @Override
-    protected List<Puzzle> doInBackground() throws Exception {
+    protected List<Puzzle> doInBackground() {
         List<Puzzle> generatedFens = new ArrayList<>();
 
         for (int i = 0; i < numberOfFens; i++) {
@@ -31,15 +29,6 @@ public class PuzzleWorker extends SwingWorker<List<Puzzle>, String> {
             System.out.println("Wygenerowano " + (i + 1) + "/" + numberOfFens);
         }
         return generatedFens;
-    }
-
-    private void saveToFile(String fen, String filename) {
-        try (PrintWriter out = new PrintWriter(new FileWriter(filename, true))) {
-            out.println(fen);
-            System.out.println("Wygenerowano FEN");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
     @Override

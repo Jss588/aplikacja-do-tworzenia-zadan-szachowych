@@ -27,8 +27,8 @@ public class BoardPanel extends JPanel {
 
     public static final int CAPTURE_INNER_CIRCLE_SIZE = TILE_SIZE * 6 / 8;
     public static final int CAPTURE_INNER_CIRCLE_DISPLACEMENT = TILE_SIZE / 8;
-    static final int MOVE_DOT_DISPLACEMENT = TILE_SIZE * 3 / 8;
-    static final int MOVE_DOT_SIZE = TILE_SIZE / 4;
+    public static final int MOVE_DOT_DISPLACEMENT = TILE_SIZE * 3 / 8;
+    public static final int MOVE_DOT_SIZE = TILE_SIZE / 4;
     public static final int PIECE_MOVE_DISPLACEMENT = TILE_SIZE / 2;
     private int NUMBER_OF_BEST_MOVES = 1;
     private int ENGINE_DEPTH = 18;

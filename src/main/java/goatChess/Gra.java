@@ -19,6 +19,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import static goatChess.engine.MaiaClient.NUM_MAIA_ENGINES;
+
 @Getter
 @Setter
 public class Gra extends JFrame {
@@ -33,18 +35,12 @@ public class Gra extends JFrame {
     public static final int NUM_STOCKFISH_BOTS = 8;
     public static StockfishClient[] puzzleStockfish = new StockfishClient[NUM_STOCKFISH_BOTS];
 
-    public static final int NUM_MAIA_BOTS = 9;
-    public static MaiaClient[] maiaClients = new MaiaClient[NUM_MAIA_BOTS];
-
-    private static final String MAIA_WEIGHTS_DIR = "engines/maia-weights/maia-";
+    public static MaiaClient[] maiaClients = new MaiaClient[NUM_MAIA_ENGINES];
 
     public Gra() {
         super("Goat Chess");
 
         stockfish.startEngine();
-        startMaiaEngines();
-
-        generateMultiplePuzzles();
         loadPiecesImages();
 
         this.board = new Board();
@@ -53,10 +49,17 @@ public class Gra extends JFrame {
         add(boardPanel);
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setVisible(true);
+        Boolean generateMode = false;
+        if (generateMode){
+            generateMultiplePuzzles();
+        }
+        else{
+            setVisible(true);
+        }
     }
 
-    private static void generateMultiplePuzzles() {
+    public static void generateMultiplePuzzles() {
+        startMaiaEngines();
         for (int i = 0; i < 8; i++) {
             puzzleStockfish[i] = new StockfishClient();
             puzzleStockfish[i].startEngine();
@@ -64,18 +67,17 @@ public class Gra extends JFrame {
         }
     }
 
-    private void startMaiaEngines() {
+    private static void startMaiaEngines() {
         try {
-            for (int i = 0; i < NUM_MAIA_BOTS; i++) {
-                int rating = 1100 + (i * 100);
-                String weightsPath = MAIA_WEIGHTS_DIR + rating + ".pb.gz";
+            for (int i = 0; i < NUM_MAIA_ENGINES; i++) {
+                int rating = 600 + (i * 100);
 
                 maiaClients[i] = new MaiaClient();
-                maiaClients[i].startEngine(weightsPath);
+                maiaClients[i].startEngine(rating);
             }
         }
         catch (IOException e) {
-            System.out.println("Nie można uruchomić silnika Maia. Upewnij się, że pliki wag znajdują się w katalogu 'engines/maia-weights'.");
+            System.out.println("Could not start Maia engines. Make sure the Maia engine is available and the path is correct.");
         }
     }
 
@@ -96,20 +98,8 @@ public class Gra extends JFrame {
             }
         }
         catch (IOException e){
-            System.out.println("Nie można załadować obrazów figur. Upewnij się, że pliki obrazów znajdują się w katalogu 'resources/alt_images'.");
+            System.out.println("Could not load piece images. Make sure the images are available in the resources folder.");
         }
-    }
-
-    public void loadNewGame(String fen) {
-        this.boardPanel.getState().setSelectedSquare(null);
-        this.boardPanel.getState().setCheckSquare(null);
-        this.boardPanel.getState().setBestMoves(null);
-
-        this.boardPanel.loadFromFenAndUpdate(fen);
-
-        this.boardPanel.updateBestMovesAsync(fen);
-
-        this.boardPanel.repaint();
     }
 
     public void loadPuzzle(Puzzle puzzle) {

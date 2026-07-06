@@ -91,19 +91,4 @@ public class StockfishClient {
             writer.flush();
         }
     }
-
-    public void setMultiPV(int n) throws IOException {
-        sendCommand("setoption name MultiPV value " + n);
-    }
-
-    public void close() throws IOException {
-        sendCommand("quit");
-        engineProcess.destroy();
-    }
-
-    public void stopEngine() {
-        if (engineProcess != null) {
-            engineProcess.destroy();
-        }
-    }
 }

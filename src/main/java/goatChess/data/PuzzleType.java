@@ -2,8 +2,6 @@ package goatChess.data;
 
 import lombok.Getter;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -27,15 +25,14 @@ public enum PuzzleType {
     private final String displayName;
     private final String description;
 
+    private static final List<PuzzleType> VALUES = List.of(values());
+    private static final int SIZE = VALUES.size();
+    private static final Random random = new Random();
+
     PuzzleType(String displayName, String description) {
         this.displayName = displayName;
         this.description = description;
     }
-
-    private static final List<PuzzleType> VALUES =
-            Collections.unmodifiableList(Arrays.asList(values()));
-    private static final int SIZE = VALUES.size();
-    private static final Random random = new Random();
 
     public static PuzzleType randomPuzzleType()  {
         return VALUES.get(random.nextInt(SIZE));

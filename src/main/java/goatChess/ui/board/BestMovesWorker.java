@@ -1,6 +1,5 @@
 package goatChess.ui.board;
 
-import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
 import goatChess.data.MoveInfo;
@@ -28,7 +27,7 @@ public class BestMovesWorker extends SwingWorker<List<Move>, Void> {
 
     @Override
     protected List<Move> doInBackground() {
-        MoveInfo[] infos = null;
+        MoveInfo[] infos;
         try {
             infos = Gra.stockfish.getBestMoves(fenToAnalyze, engineDepth, numberOfBestMoves);
         } catch (IOException e) {

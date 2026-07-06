@@ -54,7 +54,7 @@ public class FENMenu extends JMenu {
         });
 
         loadPuzzleSelect.addActionListener(e -> {
-            PuzzleChoseDialog puzzleChoseDialog = new PuzzleChoseDialog(parent,parent.getBoardPanel());
+            PuzzleChoseDialog puzzleChoseDialog = new PuzzleChoseDialog(parent);
             puzzleChoseDialog.setVisible(true);
         });
 
