@@ -41,6 +41,9 @@ public class BoardController {
                     updateGameState();
                     if (state.getCorrectMoveSequence().size() > 1) {
                         state.setCorrectMoveSequence(state.getCorrectMoveSequence().subList(1, state.getCorrectMoveSequence().size()));
+                        board.doMove(state.getCorrectMoveSequence().get(0));
+                        updateGameState();
+                        state.setCorrectMoveSequence(state.getCorrectMoveSequence().subList(1, state.getCorrectMoveSequence().size()));
                     } else {
                         JOptionPane.showMessageDialog(panel, "Brawo! To jest poprawny ruch!", "Zadanie rozwiązane", JOptionPane.INFORMATION_MESSAGE);
                         state.setCorrectMoveSequence(null);

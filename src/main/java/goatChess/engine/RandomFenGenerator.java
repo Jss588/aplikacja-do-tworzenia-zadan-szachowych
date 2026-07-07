@@ -27,7 +27,7 @@ public class RandomFenGenerator {
     private static final double MOVES_CP_PROPORTIONS = 1.5;
     private static final int MIN_SECOND_MOVE_CP_VALUE = 200;
     private static final int DEPTH = 18;
-    private static final int MINIMUM_PUZZLE_MOVES = 4;
+    private static final int MINIMUM_PUZZLE_MOVES = 2;
 
     public static void resetKingPlacement() {
         blackKingPlaced = false;
