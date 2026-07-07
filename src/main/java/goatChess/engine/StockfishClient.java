@@ -3,6 +3,7 @@ package goatChess.engine;
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.MoveInfo;
+import goatChess.data.MoveInfoAndResponse;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -36,24 +37,70 @@ public class StockfishClient {
         }
     }
 
-    public MoveInfo[] getBestMoves(String fen, int depth, int numberOfMoves) throws IOException {
-        sendCommand("ucinewgame");
-        String multiPVCommand = "setoption name MultiPV value " + numberOfMoves;
-        sendCommand(multiPVCommand);
-        sendCommand("position fen " + fen);
-        sendCommand("go depth " + depth);
+    public MoveInfo[] getBestMoves(String fen, int depth, int numberOfMoves) {
+        try {
+            sendCommand("ucinewgame");
+            String multiPVCommand = "setoption name MultiPV value " + numberOfMoves;
+            sendCommand(multiPVCommand);
+            sendCommand("position fen " + fen);
+            sendCommand("go depth " + depth);
 
-        MoveInfo[] moves = new MoveInfo[5];
-        String line;
-        while ((line = reader.readLine()) != null) {
-            if (line.contains("multipv")) {
-                MoveInfo move = parseLine(line);
-                int mpv = Integer.parseInt(line.split("multipv ")[1].split(" ")[0]);
-                if (mpv >= 1 && mpv <= 5) moves[mpv - 1] = move;
+            MoveInfo[] moves = new MoveInfo[5];
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.contains("multipv")) {
+                    MoveInfo move = parseLine(line);
+                    int mpv = Integer.parseInt(line.split("multipv ")[1].split(" ")[0]);
+                    if (mpv >= 1 && mpv <= 5) moves[mpv - 1] = move;
+                }
+                if (line.startsWith("bestmove")) break;
             }
-            if (line.startsWith("bestmove")) break;
+            return moves;
         }
-        return moves;
+        catch (IOException e){
+            System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public MoveInfoAndResponse[] getTwoBestMovesWithResponses(String fen, int depth) {
+        try {
+            sendCommand("ucinewgame");
+            sendCommand("setoption name MultiPV value 2");
+            sendCommand("position fen " + fen);
+            sendCommand("go depth " + depth);
+
+            MoveInfoAndResponse[] results = new MoveInfoAndResponse[2];
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                if (line.contains("multipv") && line.contains("pv")) {
+                    int mpv = Integer.parseInt(line.split("multipv ")[1].split(" ")[0]);
+
+                    if (mpv >= 1 && mpv <= 2) {
+                        Integer score = null;
+                        if (line.contains(" cp ")) {
+                            score = Integer.parseInt(line.split(" cp ")[1].split(" ")[0]);
+                        } else if (line.contains(" mate ")) {
+                            score = Integer.MAX_VALUE;
+                        }
+
+                        String pvPart = line.split(" pv ")[1];
+                        String[] moves = pvPart.split(" ");
+
+                        Move move = new Move(moves[0], null); // Twój konstruktor Move
+                        Move response = (moves.length > 1) ? new Move(moves[1], null) : null;
+
+                        results[mpv - 1] = new MoveInfoAndResponse(move, score, response, null);
+                    }
+                }
+                if (line.startsWith("bestmove")) break;
+            }
+            return results;
+        } catch (IOException e) {
+            System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
+            return null;
+        }
     }
 
     private MoveInfo parseLine(String line) {

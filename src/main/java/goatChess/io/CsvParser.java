@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CsvParser {
@@ -25,10 +26,15 @@ public class CsvParser {
         try {
             Path path = Paths.get(filename);
 
+            String moveSequence = String.join(",", puzzle.moveSequence().stream()
+                    .map(move -> move.getFrom().name().toLowerCase() + move.getTo().name().toLowerCase())
+                    .toList());
+            String puzzleTypes = String.join(",", puzzle.puzzleTypes().stream().map(Enum::name).toList());
+
             String csvLine = String.format("%s;%s;%s;%d",
                     puzzle.FEN(),
-                    puzzle.bestMove().toString(),
-                    puzzle.puzzleType().name(),
+                    moveSequence,
+                    puzzleTypes,
                     puzzle.estimatedELORating()
             );
 
@@ -121,14 +127,35 @@ public class CsvParser {
         }
 
         String fen = parts[0];
-        String moveStr = parts[1];
-        PuzzleType type = PuzzleType.valueOf(parts[2]);
+
+        List<Move> moveSequence = new ArrayList<>();
+        List<PuzzleType> puzzleTypes = new ArrayList<>();
+
+        String[] moveParts = parts[1].split(",");
+        String[] typeParts = parts[2].split(",");
+
+        for (String moveStr : moveParts) {
+            if (moveStr.trim().isEmpty()) continue;
+            try {
+                Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
+                Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
+                Move move = new Move(from, to);
+                moveSequence.add(move);
+            } catch (Exception e) {
+                System.err.println("Skipped invalid move: " + moveStr);
+            }
+        }
+
+        for (String typePart : typeParts) {
+            try {
+                puzzleTypes.add(PuzzleType.valueOf(typePart.trim()));
+            } catch (Exception e) {
+                System.err.println("Skipped unknown puzzle type: " + typePart.trim());
+            }
+        }
+
         Integer elo = Integer.parseInt(parts[3]);
 
-        Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
-        Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
-
-        Move bestMove = new Move(from, to);
-        return new Puzzle(fen, bestMove, type, elo);
+        return new Puzzle(fen, moveSequence, puzzleTypes, elo);
     }
 }

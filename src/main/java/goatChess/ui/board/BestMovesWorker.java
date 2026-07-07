@@ -28,11 +28,7 @@ public class BestMovesWorker extends SwingWorker<List<Move>, Void> {
     @Override
     protected List<Move> doInBackground() {
         MoveInfo[] infos;
-        try {
-            infos = Gra.stockfish.getBestMoves(fenToAnalyze, engineDepth, numberOfBestMoves);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        infos = Gra.stockfish.getBestMoves(fenToAnalyze, engineDepth, numberOfBestMoves);
 
         if (infos == null) {
             return Collections.emptyList();
