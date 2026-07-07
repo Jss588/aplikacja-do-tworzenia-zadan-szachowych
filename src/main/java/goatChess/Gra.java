@@ -49,7 +49,7 @@ public class Gra extends JFrame {
         add(boardPanel);
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        Boolean generateMode = false;
+        Boolean generateMode = true;
         if (generateMode){
             generateMultiplePuzzles();
         }
@@ -107,7 +107,7 @@ public class Gra extends JFrame {
         this.boardPanel.getState().setCheckSquare(null);
         this.boardPanel.getState().setBestMoves(null);
 
-        this.boardPanel.getState().setCorrectMove(puzzle.bestMove());
+        this.boardPanel.getState().setCorrectMoveSequence(puzzle.moveSequence());
         this.boardPanel.getState().setCurrentPuzzle(puzzle);
 
         this.boardPanel.loadFromFenAndUpdate(puzzle.FEN());

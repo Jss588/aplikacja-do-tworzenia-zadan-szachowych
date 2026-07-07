@@ -100,17 +100,19 @@ public class PuzzleChoseDialog extends JDialog {
         if (allPuzzles == null) return;
 
         filteredPuzzles = allPuzzles.stream()
-                .filter(p -> selectedType == PuzzleType.RANDOM || p.puzzleType() == selectedType)
+                .filter(p -> selectedType == PuzzleType.RANDOM || p.puzzleTypes().contains(selectedType))
                 .filter(p -> p.estimatedELORating() >= minRating)
                 .filter(p -> p.estimatedELORating() <= maxRating)
-                .sorted(Comparator.comparingInt(Puzzle::estimatedELORating))
-                .sorted(Comparator.comparing(Puzzle::puzzleType))
+                .sorted(Comparator
+                        .comparing((Puzzle p) -> !p.puzzleTypes().isEmpty() ? p.puzzleTypes().get(0).toString() : "")
+                        .thenComparingInt(Puzzle::estimatedELORating)
+                )
                 .collect(Collectors.toList());
 
         listModel.clear();
         for (int i = 0; i < filteredPuzzles.size(); i++) {
             Puzzle p = filteredPuzzles.get(i);
-            listModel.addElement(String.format("Zadanie %d [%s] - %d ELO", i + 1, p.puzzleType().getDisplayName(), p.estimatedELORating()));
+            listModel.addElement(String.format("Zadanie %d [%s] - %d ELO", i + 1, p.puzzleTypes(), p.estimatedELORating()));
         }
 
         if (listModel.isEmpty()) {

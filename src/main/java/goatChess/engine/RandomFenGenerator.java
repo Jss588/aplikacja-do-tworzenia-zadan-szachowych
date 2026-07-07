@@ -3,21 +3,31 @@ package goatChess.engine;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
+import goatChess.classification.PuzzleClassifier;
 import goatChess.data.MoveInfo;
+import goatChess.data.MoveInfoAndResponse;
 import goatChess.data.Puzzle;
 import goatChess.data.PuzzleType;
 
 import java.util.List;
 import java.util.Random;
 
+import static goatChess.engine.MaiaClient.*;
+
 public class RandomFenGenerator {
+    //FEN generation parameters
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
-    private static final int DEPTH = 18;
-    public static final int MINIMUM_PUZZLE_MOVES = 4;
     private static Boolean blackKingPlaced = false;
     private static Boolean whiteKingPlaced = false;
     private static final int MAX_PIECES = 32;
     private static final float PIECE_PLACEMENT_PROBABILITY = 0.4f;
+
+    //Puzzle moves parameters
+    private static final int MOVES_CP_DIFFERENCE = 100;
+    private static final double MOVES_CP_PROPORTIONS = 1.5;
+    private static final int MIN_SECOND_MOVE_CP_VALUE = 200;
+    private static final int DEPTH = 18;
+    private static final int MINIMUM_PUZZLE_MOVES = 4;
 
     public static void resetKingPlacement() {
         blackKingPlaced = false;
@@ -82,7 +92,7 @@ public class RandomFenGenerator {
         Board board = new Board();
         while (true) {
             String fen;
-            if (false){
+            if (true){
                 fen = generateRandomFen();
             }
             else {
@@ -110,49 +120,70 @@ public class RandomFenGenerator {
                 if (sideToMoveChecked && !hasLegalMoves) continue;
                 if (!sideToMoveChecked && !hasLegalMoves) continue;
 
-                Move correctMove = isAPuzzle(stockfish, fen);
+                List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
 
-                if (correctMove == null) continue;
-                int estimatedElo = estimatePuzzleRating(fen, correctMove);
-                return new Puzzle(fen, correctMove, PuzzleType.randomPuzzleType(),estimatedElo);
+                if (correctMoveSequence == null) continue;
+                int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
+
+                List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence);
+                System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
+                return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
 
             } catch (Exception ignored) {
             }
         }
     }
 
-    private static Move isAPuzzle(StockfishClient stockfish, String fen) {
-        MoveInfo bestMove = null;
-        MoveInfo secondBestMove = null;
-        try {
-             MoveInfo[] moves = stockfish.getBestMoves(fen, DEPTH,2);
-            if (moves != null && moves[0] != null && moves[1] != null) {
+    private static List<Move> isAPuzzle(StockfishClient stockfish, Board board) {
+        Board tempBoard = board.clone();
+        List<Move> correctMoveSequence = new java.util.ArrayList<>();
+        boolean endOfPuzzle = false;
+
+        while (!endOfPuzzle) {
+            MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
+
+            if (moves == null || moves[0] == null || moves[1] == null) {
+                endOfPuzzle = true;
+            } else {
                 if (moves[0].score() == Integer.MAX_VALUE && moves[1].score() == Integer.MAX_VALUE) {
-                    return null;
+                    endOfPuzzle = true;
                 }
-                if ((Math.abs(moves[0].score() - moves[1].score()) < 100 || // Różnica mniejsza niż 1 pionek
-                        Math.abs(((float)(moves[0].score()))/((float)moves[1].score())) < 1.5 ) || // Różnica mniejsza niż 2-krotność drugiego ruchu
-                        Math.abs(moves[1].score()) > 200  // Drugi ruch jest zbyt silny, co sugeruje, że pozycja jest zbytnio nierównoważona
+
+                if ((Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE ||
+                        Math.abs(((float) (moves[0].score())) / ((float) moves[1].score())) < MOVES_CP_PROPORTIONS) ||
+                        Math.abs(moves[1].score()) > MIN_SECOND_MOVE_CP_VALUE
                 ) {
-                    return null;
+                    endOfPuzzle = true;
                 }
-                bestMove = moves[0];
-                secondBestMove = moves[1];
             }
 
-        } catch (Exception e) {
-            System.out.println("An error occurred while communicating with Stockfish. Make sure the Stockfish engine is running and accessible.");
-        }
-        if (bestMove == null || secondBestMove == null) {
-            return null;
+            if (endOfPuzzle) {
+                if (!correctMoveSequence.isEmpty()) {
+                    return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
+                }
+                return null;
+            }
+
+            correctMoveSequence.add(moves[0].move());
+            tempBoard.doMove(moves[0].move());
+
+            Move opponentMove = moves[0].responseMove();
+            if (opponentMove == null) {
+                return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
+            }
+
+            correctMoveSequence.add(opponentMove);
+            tempBoard.doMove(opponentMove);
+
+            System.out.println("Best move: " + moves[0].move() + ", Second best move: " + moves[1].move() + ", Opponent move: " + opponentMove);
         }
 
-        return bestMove.move();
+        return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
     }
 
-    private static int estimatePuzzleRating(String fen, Move correctMove) {
+    private static int estimatePuzzleRating(String fen, List<Move> correctMoveSequence) { //TODO: Add more sophisticated rating estimation based on Maia3 engine analysis of the entire move sequence, not just the first move
         if (Gra.maiaClients == null || Gra.maiaClients.length == 0) {
-            return 600;
+            return MIN_MAIA_ELO;
         }
 
         synchronized (Gra.maiaClients) {
@@ -161,8 +192,8 @@ public class RandomFenGenerator {
                     if (Gra.maiaClients[i] != null) {
                         MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
 
-                        if (maiaMove != null && maiaMove.move().equals(correctMove)) {
-                            return 600 + (i * 100);
+                        if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(0))) {
+                            return MIN_MAIA_ELO + (i * ELO_STEP);
                         }
                     }
                 }
@@ -171,6 +202,6 @@ public class RandomFenGenerator {
             }
         }
 
-        return 2700; // Default rating if no Maia3 engine found the correct move
+        return COMPUTER_PUZZLE_ELO; // Default rating if no Maia3 engine found the correct move
     }
 }

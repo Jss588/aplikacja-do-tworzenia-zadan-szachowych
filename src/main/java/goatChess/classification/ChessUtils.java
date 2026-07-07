@@ -280,4 +280,10 @@ public class ChessUtils {
         if (ax - ay == bx - by && bx - by == cx - cy) return true; // same diagonal \
         return ax + ay == bx + by && bx + by == cx + cy; // same diagonal /
     }
+
+    public static boolean isMateMove(Board board, List<Move> bestMoveSequence) {
+        Board tempBoard = board.clone();
+        tempBoard.doMove(bestMoveSequence.get(bestMoveSequence.size() - 1));
+        return tempBoard.isMated();
+    }
 }

@@ -21,7 +21,9 @@ public class MaiaClient {
 
     public final static Integer MIN_MAIA_ELO = 600;
     public final static Integer MAX_MAIA_ELO = 2600;
-    public final static Integer NUM_MAIA_ENGINES = (MAX_MAIA_ELO - MIN_MAIA_ELO) / 100 + 1; //21 maia engines
+    public final static Integer COMPUTER_PUZZLE_ELO = 2700; // Elo for puzzles that are not solvable by Maia
+    public final static Integer ELO_STEP = 100;
+    public final static Integer NUM_MAIA_ENGINES = (MAX_MAIA_ELO - MIN_MAIA_ELO) / ELO_STEP + 1; //21 maia engines
 
     public void startEngine(int elo) throws IOException {
 

@@ -35,12 +35,16 @@ public class BoardController {
 
         List<Move> legalMoves = board.legalMoves();
         if (legalMoves.contains(move)) {
-            if (state.getCorrectMove() != null) {
-                if (move.equals(state.getCorrectMove())) {
+            if (state.getCorrectMoveSequence() != null) {
+                if (move.equals(state.getCorrectMoveSequence().get(0))) {
                     board.doMove(move);
                     updateGameState();
-                    JOptionPane.showMessageDialog(panel, "Brawo! To jest poprawny ruch!", "Zadanie rozwiązane", JOptionPane.INFORMATION_MESSAGE);
-                    state.setCorrectMove(null);
+                    if (state.getCorrectMoveSequence().size() > 1) {
+                        state.setCorrectMoveSequence(state.getCorrectMoveSequence().subList(1, state.getCorrectMoveSequence().size()));
+                    } else {
+                        JOptionPane.showMessageDialog(panel, "Brawo! To jest poprawny ruch!", "Zadanie rozwiązane", JOptionPane.INFORMATION_MESSAGE);
+                        state.setCorrectMoveSequence(null);
+                    }
                 } else {
                     JOptionPane.showMessageDialog(panel, "Niestety to nie jest najlepszy ruch. Spróbuj ponownie!", "Zły ruch", JOptionPane.ERROR_MESSAGE);
                     return;

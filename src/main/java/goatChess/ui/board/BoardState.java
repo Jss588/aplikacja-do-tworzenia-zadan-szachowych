@@ -17,7 +17,7 @@ public class BoardState {
     private Square checkSquare = null;
     private Puzzle currentPuzzle = null;
     private List<Move> bestMoves = new ArrayList<>();
-    private Move correctMove = null;
+    private List<Move> correctMoveSequence = null;
     private boolean showArrows = false;
     private int dragX = -1;
     private int dragY = -1;
