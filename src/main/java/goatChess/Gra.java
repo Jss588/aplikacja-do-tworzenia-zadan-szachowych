@@ -49,13 +49,8 @@ public class Gra extends JFrame {
         add(boardPanel);
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        Boolean generateMode = true;
-        if (generateMode){
-            generateMultiplePuzzles();
-        }
-        else{
-            setVisible(true);
-        }
+        setVisible(true);
+        generateMultiplePuzzles();
     }
 
     public static void generateMultiplePuzzles() {
@@ -68,16 +63,11 @@ public class Gra extends JFrame {
     }
 
     private static void startMaiaEngines() {
-        try {
-            for (int i = 0; i < NUM_MAIA_ENGINES; i++) {
-                int rating = 600 + (i * 100);
+        for (int i = 0; i < NUM_MAIA_ENGINES; i++) {
+            int rating = 600 + (i * 100);
 
-                maiaClients[i] = new MaiaClient();
-                maiaClients[i].startEngine(rating);
-            }
-        }
-        catch (IOException e) {
-            System.out.println("Could not start Maia engines. Make sure the Maia engine is available and the path is correct.");
+            maiaClients[i] = new MaiaClient();
+            maiaClients[i].startEngine(rating);
         }
     }
 

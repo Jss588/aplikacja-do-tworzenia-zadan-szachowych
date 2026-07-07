@@ -17,7 +17,7 @@ public class PuzzleClassifier {
         }
 
         Random random = new Random();
-        for (int i = 1; i < random.nextInt(5) + 1; i++) {
+        for (int i = 1; i < random.nextInt(5) + 2; i++) {
             puzzleTypeList.add(PuzzleType.randomPuzzleType());
         }
 

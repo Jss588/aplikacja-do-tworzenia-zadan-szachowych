@@ -149,12 +149,17 @@ public class RandomFenGenerator {
                     endOfPuzzle = true;
                 }
 
-                if ((Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE ||
-                        Math.abs(((float) (moves[0].score())) / ((float) moves[1].score())) < MOVES_CP_PROPORTIONS) ||
-                        Math.abs(moves[1].score()) > MIN_SECOND_MOVE_CP_VALUE
+                if (Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE
                 ) {
                     endOfPuzzle = true;
                 }
+
+//                if ((Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE ||
+//                        Math.abs(((float) (moves[0].score())) / ((float) moves[1].score())) < MOVES_CP_PROPORTIONS) ||
+//                        Math.abs(moves[1].score()) > MIN_SECOND_MOVE_CP_VALUE
+//                ) {
+//                    endOfPuzzle = true;
+//                }
             }
 
             if (endOfPuzzle) {
@@ -174,8 +179,6 @@ public class RandomFenGenerator {
 
             correctMoveSequence.add(opponentMove);
             tempBoard.doMove(opponentMove);
-
-            System.out.println("Best move: " + moves[0].move() + ", Second best move: " + moves[1].move() + ", Opponent move: " + opponentMove);
         }
 
         return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
