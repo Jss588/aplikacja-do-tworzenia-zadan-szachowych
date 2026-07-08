@@ -68,9 +68,9 @@ public class BoardController {
             state.setCheckSquare(null);
         }
         if (board.isMated()) {
-            JOptionPane.showMessageDialog(panel, "Checkmate! " + (board.getSideToMove() == Side.WHITE ? "Black" : "White") + " wins!");
+            JOptionPane.showMessageDialog(panel, "Mat! Gra zakończyła się zwycięstwem " + (board.getSideToMove() == Side.WHITE ? "czarnych" : "białych") + ".");
         } else if (board.isStaleMate()) {
-            JOptionPane.showMessageDialog(panel, "Stalemate! It's a draw!");
+            JOptionPane.showMessageDialog(panel, "Remis! Gra zakończyła się patem.");
         }
     }
 }
