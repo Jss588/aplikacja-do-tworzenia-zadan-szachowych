@@ -13,6 +13,18 @@ public class ChessUtils {
             PieceType.KING, PieceType.PAWN, PieceType.NONE
     );
 
+    private static final Set<Rank> BACK_RANK = EnumSet.of(
+            Rank.RANK_8, Rank.RANK_1
+    );
+
+    private static final Set<PieceType> STRAIGHT_PIECE_TYPES = EnumSet.of(
+            PieceType.QUEEN, PieceType.ROOK
+    );
+
+    private static final Set<PieceType> GAY_PIECE_TYPES = EnumSet.of(
+            PieceType.KING, PieceType.PAWN, PieceType.BISHOP, PieceType.KNIGHT
+    );
+
     public static int getPieceValue(Piece piece){
         return getPieceValue(piece.getPieceType());
     }
@@ -263,11 +275,11 @@ public class ChessUtils {
         return true;
     }
 
-    private static boolean isProfitableCaptureMove(Board board, Move move) {
+    public static boolean isProfitableCaptureMove(Board board, Move move) {
         return isCaptureMove(board, move) && getPieceValue(board.getPiece(move.getTo())) > getPieceValue(board.getPiece(move.getFrom()));
     }
 
-    private static boolean squaresAreCollinear(Square a, Square b, Square c) {
+    public static boolean squaresAreCollinear(Square a, Square b, Square c) {
         int ax = a.getFile().ordinal();
         int ay = a.getRank().ordinal();
         int bx = b.getFile().ordinal();
@@ -285,5 +297,25 @@ public class ChessUtils {
         Board tempBoard = board.clone();
         tempBoard.doMove(bestMoveSequence.get(bestMoveSequence.size() - 1));
         return tempBoard.isMated();
+    }
+
+    public static Square getKingSquare(Board board, Side side) {
+        for (Square square : Square.values()) {
+            Piece piece = board.getPiece(square);
+            if (piece == Piece.WHITE_KING && side == Side.WHITE) {
+                return square;
+            } else if (piece == Piece.BLACK_KING && side == Side.BLACK) {
+                return square;
+            }
+        }
+        return null;
+    }
+
+    public static boolean isBackRankSquare(Square square){
+        return BACK_RANK.contains(square.getRank());
+    }
+
+    public static boolean isStraightMovingPiece(Piece piece){
+        return STRAIGHT_PIECE_TYPES.contains(piece.getPieceType());
     }
 }

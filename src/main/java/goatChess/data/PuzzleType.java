@@ -12,6 +12,7 @@ public enum PuzzleType {
     MATE_IN_3("Mat w 3 ruchach", "Głębsza kombinacja matowa."),
     BACK_RANK_MATE("Mat na ostatniej linii", "Wykorzystaj słabość obrony króla na krawędzi szachownicy."),
     SMOTHERED_MATE("Mat zduszony", "Matowanie skoczkiem króla otoczonego własnymi bierkami."),
+    SCHOLARS_MATE("Mat szewski", "Szybki mat wczesnej gry, często z udziałem hetmana i gońca."),
 
     FORK("Widełki", "Jednoczesny atak jednej bierki na dwa cele."),
     PIN("Związanie", "Ograniczenie ruchu bierki, która zasłania ważniejszą figurę."),
