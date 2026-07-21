@@ -9,16 +9,22 @@ import java.util.List;
 import static goatChess.classification.ChessUtils.*;
 
 public class MatePuzzleClassifier {
-    public static void classifyMatePuzzle(Board board, List<Move> bestMoveSequence, List<PuzzleType> puzzleTypeList) {
-        if (isScholarsMate(board, bestMoveSequence)) {
+    public static void classifyMatePuzzle(Board board, List<Move> sequence, List<PuzzleType> puzzleTypeList) {
+        if (isScholarsMate(board, sequence)) {
             puzzleTypeList.add(PuzzleType.SCHOLARS_MATE);
+        }
+        else if (isSmotheredMate(board, sequence)){
+            puzzleTypeList.add(PuzzleType.SMOTHERED_MATE);
+        }
+        else if (isBackRankMate(board, sequence)) {
+            puzzleTypeList.add(PuzzleType.BACK_RANK_MATE);
         }
     }
 
     public static boolean isScholarsMate(Board board, List<Move> sequence) {
         Move lastMove = sequence.get(sequence.size() - 1);
         Board tempBoard = board.clone();
-        for (Move move : sequence) tempBoard.doMove(move);
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
 
         if (!tempBoard.isMated()) return false;
 
@@ -31,7 +37,7 @@ public class MatePuzzleClassifier {
     public static boolean isSmotheredMate(Board board, List<Move> sequence) {
         Move lastMove = sequence.get(sequence.size() - 1);
         Board tempBoard = board.clone();
-        for (int i = 0; i < sequence.size() - 1; i++) tempBoard.doMove(sequence.get(i));
+        doMovesTillOneMoveBeforeEndOfMoveSequence(tempBoard, sequence);
         Square kingSquare = getKingSquare(tempBoard, tempBoard.getSideToMove().flip());
         if (kingSquare == null) return false;
         //check if before mating move king has no possible square to move
@@ -58,6 +64,16 @@ public class MatePuzzleClassifier {
     public static boolean isAnastasiaMate(Board board, List<Move> sequence){
         Board tempBoard = board.clone();
         Square kingSquare = getKingSquare(tempBoard, tempBoard.getSideToMove().flip());
-        return true;
+        doMovesTillOneMoveBeforeEndOfMoveSequence(board, sequence);
+        Move lastMove = sequence.get(sequence.size() - 1);
+        if (kingSquare != null && isSideFileSquare(kingSquare) && !isBackRankSquare(kingSquare)){
+            if (lastMove.getTo().getFile() == kingSquare.getFile() && isStraightMovingPiece(board.getPiece(lastMove.getFrom()))){
+                if (kingSquare.getFile() != File.FILE_A){
+                    //tempBoard = flipHorizontaly(tempBoard);
+                    System.out.println("empty");
+                }
+            }
+        }
+        return  false;
     }
 }

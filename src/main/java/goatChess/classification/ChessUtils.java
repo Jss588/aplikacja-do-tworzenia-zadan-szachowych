@@ -17,12 +17,12 @@ public class ChessUtils {
             Rank.RANK_8, Rank.RANK_1
     );
 
-    private static final Set<PieceType> STRAIGHT_PIECE_TYPES = EnumSet.of(
-            PieceType.QUEEN, PieceType.ROOK
+    private static final Set<File> SIDE_FILES = EnumSet.of(
+            File.FILE_A, File.FILE_H
     );
 
-    private static final Set<PieceType> GAY_PIECE_TYPES = EnumSet.of(
-            PieceType.KING, PieceType.PAWN, PieceType.BISHOP, PieceType.KNIGHT
+    private static final Set<PieceType> STRAIGHT_PIECE_TYPES = EnumSet.of(
+            PieceType.QUEEN, PieceType.ROOK
     );
 
     public static int getPieceValue(Piece piece){
@@ -311,11 +311,31 @@ public class ChessUtils {
         return null;
     }
 
+    public static void doMovesTillEndOfMoveSequence(Board board, List<Move> sequence){
+        for (Move move : sequence){
+            board.doMove(move);
+        }
+    }
+
+    public static void doMovesTillOneMoveBeforeEndOfMoveSequence(Board board, List<Move> sequence){
+        for (int i = 0; i < sequence.size() - 1; i++){
+            board.doMove(sequence.get(i));
+        }
+    }
+
     public static boolean isBackRankSquare(Square square){
         return BACK_RANK.contains(square.getRank());
     }
 
+    public static boolean isSideFileSquare(Square square) { return SIDE_FILES.contains(square.getFile()); }
+
     public static boolean isStraightMovingPiece(Piece piece){
         return STRAIGHT_PIECE_TYPES.contains(piece.getPieceType());
+    }
+
+    public static Board flipHorizontalBoard(Board board){
+        Board newBoard = board.clone();
+        
+        return board;
     }
 }
