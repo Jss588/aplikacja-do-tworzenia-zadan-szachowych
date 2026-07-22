@@ -13,6 +13,8 @@ public enum PuzzleType {
     BACK_RANK_MATE("Mat na ostatniej linii", "Wykorzystaj słabość obrony króla na krawędzi szachownicy."),
     SMOTHERED_MATE("Mat zduszony", "Matowanie skoczkiem króla otoczonego własnymi bierkami."),
     SCHOLARS_MATE("Mat szewski", "Szybki mat wczesnej gry, często z udziałem hetmana i gońca."),
+    ANASTASIA_MATE("Mat Anastazji", "Specyficzna kombinacja matowa z udziałem wieży i skoczka."),
+    HOOK_MATE("Mat hakowy", "Matowanie króla przy pomocy wieży i pionka, często w narożniku szachownicy."),
 
     FORK("Widełki", "Jednoczesny atak jednej bierki na dwa cele."),
     PIN("Związanie", "Ograniczenie ruchu bierki, która zasłania ważniejszą figurę."),

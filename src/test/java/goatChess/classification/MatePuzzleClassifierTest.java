@@ -7,6 +7,7 @@ import goatChess.data.Puzzle;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 
+import static goatChess.classification.MatePuzzleClassifier.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MatePuzzleClassifierTest {
@@ -21,7 +22,7 @@ public class MatePuzzleClassifierTest {
         );
         Board board = new Board();
         board.loadFromFen(startBoardPuzzle.FEN());
-        MatePuzzleClassifier.classifyMatePuzzle(board, startBoardPuzzle.moveSequence(), startBoardPuzzle.puzzleTypes());
+        classifyMatePuzzle(board, startBoardPuzzle.moveSequence(), startBoardPuzzle.puzzleTypes());
         assertTrue(startBoardPuzzle.puzzleTypes().isEmpty());
     }
 
@@ -36,7 +37,7 @@ public class MatePuzzleClassifierTest {
         Board board = new Board();
         board.loadFromFen(isScholarsMatePuzzle.FEN());
 
-        assertTrue(MatePuzzleClassifier.isScholarsMate(board, isScholarsMatePuzzle.moveSequence()));
+        assertTrue(isScholarsMate(board, isScholarsMatePuzzle.moveSequence()));
     }
 
 
@@ -51,7 +52,7 @@ public class MatePuzzleClassifierTest {
         Board board = new Board();
         board.loadFromFen(isSmotheredMatePuzzle.FEN());
 
-        assertTrue(MatePuzzleClassifier.isSmotheredMate(board, isSmotheredMatePuzzle.moveSequence()));
+        assertTrue(isSmotheredMate(board, isSmotheredMatePuzzle.moveSequence()));
     }
 
 
@@ -67,7 +68,52 @@ public class MatePuzzleClassifierTest {
         Board board = new Board();
         board.loadFromFen(isBackRankMatePuzzle.FEN());
 
-        assertTrue(MatePuzzleClassifier.isBackRankMate(board, isBackRankMatePuzzle.moveSequence()));
+        assertTrue(isBackRankMate(board, isBackRankMatePuzzle.moveSequence()));
     }
 
+    @Test
+    public void shouldAssertTrueOnAnastasiaMatePuzzle(){
+        Puzzle isAnastasiaMatePuzzle = new Puzzle(
+                "5r2/6p1/kp1Np2r/4Pp1p/1P1n1P2/8/6PP/5RK1 w - - 0 32",
+                List.of(new Move(Square.F1, Square.A1)),
+                List.of(),
+                800
+        );
+
+        Board board = new Board();
+        board.loadFromFen(isAnastasiaMatePuzzle.FEN());
+
+        assertTrue(isAnastasiaMate(board, isAnastasiaMatePuzzle.moveSequence()));
+    }
+    //r4rk1/1p3pp1/8/2p1pNP1/4PnR1/P7/1q5N/3R3K w - - 0 33
+
+    @Test
+    public void shouldAssertTrueOnHookMatePuzzle(){
+        Puzzle isHookMatePuzzle = new Puzzle(
+                "2R5/5kp1/6N1/5P2/8/8/PPP5/1K6 w - - 2 2",
+                List.of(new Move(Square.C8, Square.F8)),
+                List.of(),
+                800
+        );
+
+        Board board = new Board();
+        board.loadFromFen(isHookMatePuzzle.FEN());
+
+        assertTrue(isHookMate(board, isHookMatePuzzle.moveSequence()));
+    }
+
+    @Test
+    public void shouldAssertTrueOnArabianMatePuzzle(){
+        Puzzle isArabianMatePuzzle = new Puzzle(
+                "6k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
+                List.of(new Move(Square.G1, Square.G7)),
+                List.of(),
+                800
+        );
+
+        Board board = new Board();
+        board.loadFromFen(isArabianMatePuzzle.FEN());
+
+        assertTrue(isArabianMate(board, isArabianMatePuzzle.moveSequence()));
+    }
 }

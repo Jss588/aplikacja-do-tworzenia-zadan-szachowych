@@ -105,19 +105,19 @@ public class ChessUtils {
     }
 
     public static List<Square> attackedOpponentSquares(Board board, Side side) {
-        List<Square> attackedOpponentSquares = new java.util.ArrayList<>();
-        for (Square square : Square.values()) {
-            Piece targetPiece = board.getPiece(square);
-            if (targetPiece != Piece.NONE && targetPiece.getPieceSide() == side) {
-                List<Move> legalMoves = board.legalMoves();
-                for (Move move : legalMoves) {
-                    if (move.getFrom() == square && board.getPiece(move.getTo()).getPieceSide() != side && board.getPiece(move.getTo()) != Piece.NONE) {
-                        attackedOpponentSquares.add(move.getTo());
+        Set<Square> attackedSquares = new java.util.HashSet<>();
+
+        for (Square sq : Square.values()) {
+            Piece piece = board.getPiece(sq);
+            if (piece != Piece.NONE && piece.getPieceSide() == side) {
+                for (Square targetSq : Square.values()) {
+                    if (pieceAttacksSquare(board, sq, targetSq, piece)) {
+                        attackedSquares.add(targetSq);
                     }
                 }
             }
         }
-        return attackedOpponentSquares;
+        return new java.util.ArrayList<>(attackedSquares);
     }
 
     public static boolean isDefended(Board board, Square square) {
@@ -146,20 +146,84 @@ public class ChessUtils {
         return false;
     }
 
-    public static List<Square> getAttackers(Board board, Square square, Side targetPieceSide) { //To optimise: can use bitboards
+    public static List<Square> getAttackers(Board board, Square targetSquare, Side attackingSide) {
         List<Square> attackers = new java.util.ArrayList<>();
+
         for (Square sq : Square.values()) {
-            Piece targetPiece = board.getPiece(sq);
-            if (targetPiece != Piece.NONE && targetPiece.getPieceSide() == targetPieceSide) {
-                List<Move> legalMoves = board.legalMoves();
-                for (Move move : legalMoves) {
-                    if (move.getFrom() == sq && move.getTo() == square) {
-                        attackers.add(sq);
-                    }
+            Piece piece = board.getPiece(sq);
+            if (piece != Piece.NONE && piece.getPieceSide() == attackingSide) {
+                if (pieceAttacksSquare(board, sq, targetSquare, piece)) {
+                    attackers.add(sq);
                 }
             }
         }
         return attackers;
+    }
+
+    private static boolean pieceAttacksSquare(Board board, Square from, Square to, Piece piece) {
+        if (from == to) return false;
+
+        int rankDiff = to.getRank().ordinal() - from.getRank().ordinal();
+        int fileDiff = to.getFile().ordinal() - from.getFile().ordinal();
+        int absRankDiff = Math.abs(rankDiff);
+        int absFileDiff = Math.abs(fileDiff);
+
+        switch (piece.getPieceType()) {
+            case PAWN:
+                if (absFileDiff == 1) {
+                    if (piece.getPieceSide() == Side.WHITE && rankDiff == 1) return true;
+                    if (piece.getPieceSide() == Side.BLACK && rankDiff == -1) return true;
+                }
+                return false;
+
+            case KNIGHT:
+                return (absRankDiff == 2 && absFileDiff == 1) || (absRankDiff == 1 && absFileDiff == 2);
+
+            case KING:
+                return absRankDiff <= 1 && absFileDiff <= 1;
+
+            case ROOK:
+                if (from.getFile() == to.getFile() || from.getRank() == to.getRank()) {
+                    return isPathClear(board, from, to);
+                }
+                return false;
+
+            case BISHOP:
+                if (absRankDiff == absFileDiff) {
+                    return isPathClear(board, from, to);
+                }
+                return false;
+
+            case QUEEN:
+                if (from.getFile() == to.getFile() || from.getRank() == to.getRank() || absRankDiff == absFileDiff) {
+                    return isPathClear(board, from, to);
+                }
+                return false;
+
+            default:
+                return false;
+        }
+    }
+
+    private static boolean isPathClear(Board board, Square from, Square to) {
+        int rankStep = Integer.compare(to.getRank().ordinal(), from.getRank().ordinal());
+        int fileStep = Integer.compare(to.getFile().ordinal(), from.getFile().ordinal());
+
+        int currentRank = from.getRank().ordinal() + rankStep;
+        int currentFile = from.getFile().ordinal() + fileStep;
+
+        while (currentRank != to.getRank().ordinal() || currentFile != to.getFile().ordinal()) {
+            int squareIndex = currentRank * 8 + currentFile;
+            Square sq = Square.values()[squareIndex];
+
+            if (board.getPiece(sq) != Piece.NONE) {
+                return false;
+            }
+
+            currentRank += rankStep;
+            currentFile += fileStep;
+        }
+        return true;
     }
 
     public static List<Piece> getAttackersPieces(Board board, Square square, Side targetPieceSide) {
@@ -335,7 +399,27 @@ public class ChessUtils {
 
     public static Board flipHorizontalBoard(Board board){
         Board newBoard = board.clone();
-        
-        return board;
+        newBoard.clear();
+
+        for (Square square : Square.values()) {
+            Piece piece = board.getPiece(square);
+            if (piece != Piece.NONE) {
+                int file = square.getFile().ordinal();
+                int rank = square.getRank().ordinal();
+
+                int flippedFile = 7 - file;
+
+                Square flippedSquare = Square.values()[rank * 8 + flippedFile];
+
+                newBoard.setPiece(piece, flippedSquare);
+            }
+        }
+        return newBoard;
+    }
+
+    public static int squareDistance(Square a, Square b) {
+        int fileDistance = Math.abs(a.getFile().ordinal() - b.getFile().ordinal());
+        int rankDistance = Math.abs(a.getRank().ordinal() - b.getRank().ordinal());
+        return Math.max(fileDistance, rankDistance);
     }
 }

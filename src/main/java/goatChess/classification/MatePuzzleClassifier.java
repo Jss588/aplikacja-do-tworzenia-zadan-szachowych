@@ -7,6 +7,7 @@ import goatChess.data.PuzzleType;
 import java.util.List;
 
 import static goatChess.classification.ChessUtils.*;
+import static goatChess.classification.ChessUtils.squareDistance;
 
 public class MatePuzzleClassifier {
     public static void classifyMatePuzzle(Board board, List<Move> sequence, List<PuzzleType> puzzleTypeList) {
@@ -18,6 +19,12 @@ public class MatePuzzleClassifier {
         }
         else if (isBackRankMate(board, sequence)) {
             puzzleTypeList.add(PuzzleType.BACK_RANK_MATE);
+        }
+        else if (isAnastasiaMate(board, sequence)) {
+            puzzleTypeList.add(PuzzleType.ANASTASIA_MATE);
+        }
+        else if (isHookMate(board, sequence)) {
+            puzzleTypeList.add(PuzzleType.HOOK_MATE);
         }
     }
 
@@ -63,17 +70,58 @@ public class MatePuzzleClassifier {
 
     public static boolean isAnastasiaMate(Board board, List<Move> sequence){
         Board tempBoard = board.clone();
-        Square kingSquare = getKingSquare(tempBoard, tempBoard.getSideToMove().flip());
+        Side sideToMove = tempBoard.getSideToMove();
+        Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
         doMovesTillOneMoveBeforeEndOfMoveSequence(board, sequence);
         Move lastMove = sequence.get(sequence.size() - 1);
+
         if (kingSquare != null && isSideFileSquare(kingSquare) && !isBackRankSquare(kingSquare)){
             if (lastMove.getTo().getFile() == kingSquare.getFile() && isStraightMovingPiece(board.getPiece(lastMove.getFrom()))){
                 if (kingSquare.getFile() != File.FILE_A){
-                    //tempBoard = flipHorizontaly(tempBoard);
-                    System.out.println("empty");
+                    tempBoard = flipHorizontalBoard(tempBoard);
+                    kingSquare = getKingSquare(tempBoard, sideToMove.flip());
+                }
+
+                if (kingSquare == null) return false;
+
+                int rankIdx = kingSquare.getRank().ordinal();
+                int fileIdx = kingSquare.getFile().ordinal();
+
+                int blockingIndex = rankIdx * 8 + fileIdx + 1;
+                if (blockingIndex >= 64) return false;
+                Piece blockerPiece = tempBoard.getPiece(Square.values()[blockingIndex]);
+
+                if (blockerPiece != Piece.NONE && blockerPiece.getPieceSide().flip() == sideToMove){
+                    int knightIndex = rankIdx * 8 + fileIdx + 3;
+                    if (knightIndex >= 64) return false;
+                    Piece knightPiece = tempBoard.getPiece(Square.values()[knightIndex]);
+
+                    return knightPiece.getPieceType() == PieceType.KNIGHT && knightPiece.getPieceSide() == sideToMove;
                 }
             }
         }
-        return  false;
+        return false;
+    }
+
+    public static boolean isHookMate(Board board, List<Move> sequence) {
+        Board tempBoard = board.clone();
+        Side sideToMove = tempBoard.getSideToMove();
+        Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
+        Move lastMove = sequence.get(sequence.size() - 1);
+        doMovesTillEndOfMoveSequence(board, sequence);
+        if (board.getPiece(lastMove.getTo()).getPieceType() == PieceType.ROOK && kingSquare != null && squareDistance(lastMove.getTo(), kingSquare) == 1){
+            for (Square rookDefenderSquare : getAttackers(tempBoard, lastMove.getTo(), sideToMove)){
+                Piece rookDefenderPiece = tempBoard.getPiece(rookDefenderSquare);
+                if (rookDefenderPiece.getPieceType() == PieceType.KNIGHT && squareDistance(rookDefenderSquare, kingSquare) == 1){
+                    for (Square knightDefenderSquare : getAttackers(tempBoard, rookDefenderSquare, sideToMove)){
+                        Piece knightDefenderPiece = tempBoard.getPiece(knightDefenderSquare);
+                        if (knightDefenderPiece.getPieceType() == PieceType.PAWN){
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
