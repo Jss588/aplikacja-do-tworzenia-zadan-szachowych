@@ -161,5 +161,20 @@ public class MatePuzzleClassifierTest {
         assertFalse(isBodenMate(board, isBodenMatePuzzle.moveSequence(), false));
     }
 
+    @Test
+    public void shouldAssertTrueOnDoveTailMatePuzzle(){
+        Puzzle isDoveTailMatePuzzle = new Puzzle(
+                "8/8/3r4/3kr3/8/2Q5/8/K1R5 w - - 0 1",
+                List.of(new Move(Square.C3, Square.C4)),
+                List.of(),
+                800
+        );
+
+        Board board = new Board();
+        board.loadFromFen(isDoveTailMatePuzzle.FEN());
+
+        assertTrue(isDoveTailMate(board, isDoveTailMatePuzzle.moveSequence()));
+    }
+
 
 }

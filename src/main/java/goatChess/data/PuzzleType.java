@@ -18,6 +18,7 @@ public enum PuzzleType {
     ARABIAN_MATE("Mat arabski", "Matowanie króla przy pomocy wieży i skoczka, często w narożniku szachownicy."),
     BODEN_MATE("Mat Boden'a", "Matowanie króla przy pomocy dwóch gońców, tworzących krzyżujące się linie ataku."),
     TWO_BISHOPS_MATE("Mat dwoma gońcami", "Matowanie króla przy pomocy dwóch gońców i króla."),
+    DOVE_TAIL_MATE("Mat gołębi", "Matowanie króla przy pomocy wieży i gońca, często w narożniku szachownicy."),
 
     FORK("Widełki", "Jednoczesny atak jednej bierki na dwa cele."),
     PIN("Związanie", "Ograniczenie ruchu bierki, która zasłania ważniejszą figurę."),

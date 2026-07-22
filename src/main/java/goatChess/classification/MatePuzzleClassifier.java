@@ -34,7 +34,8 @@ public class MatePuzzleClassifier {
         }
         else if (isBodenMate(board, sequence, true)) {
             puzzleTypeList.add(PuzzleType.TWO_BISHOPS_MATE);
-
+        } else if (isDoveTailMate(board, sequence)) {
+            puzzleTypeList.add(PuzzleType.DOVE_TAIL_MATE);
         }
     }
 
@@ -134,12 +135,14 @@ public class MatePuzzleClassifier {
         Move lastMove = sequence.get(sequence.size() - 1);
         doMovesTillEndOfMoveSequence(board, sequence);
         assert kingSquare != null;
-        if (board.getPiece(lastMove.getTo()).getPieceType() == PieceType.ROOK && squareDistance(lastMove.getTo(), kingSquare) == 1){
+
+        Piece movedPiece = board.getPiece(lastMove.getTo());
+        if (movedPiece.getPieceType() == PieceType.ROOK && squareDistance(lastMove.getTo(), kingSquare) == 1){
             for (Square rookDefenderSquare : getAttackers(tempBoard, lastMove.getTo(), sideToMove)){
                 Piece rookDefenderPiece = tempBoard.getPiece(rookDefenderSquare);
                 if (rookDefenderPiece.getPieceType() == PieceType.KNIGHT &&
                     horizontalDistance(rookDefenderSquare, kingSquare) == 2 &&
-                    verticalDistance(rookDefenderSquare, kingSquare) == 2){
+                    verticalDistance(rookDefenderSquare, kingSquare) == 2 ){
                     return true;
                 }
             }
@@ -156,6 +159,7 @@ public class MatePuzzleClassifier {
         doMovesTillEndOfMoveSequence(board, sequence);
         List<Square> bishopSquares = getSquaresOfPiecesOfType(tempBoard, PieceType.BISHOP, sideToMove);
         assert kingSquare != null;
+
         if (bishopSquares.size() != 2 || board.getPiece(lastMove.getTo()).getPieceType() != PieceType.BISHOP) {
             return false;
         }
@@ -194,5 +198,48 @@ public class MatePuzzleClassifier {
             return (b1LeftOfKing && b2RightOfKing) || (b1RightOfKing && b2LeftOfKing);
         }
         return (b1LeftOfKing && b2NotRightOfKing) || (b1NotLeftOfKing && b2RightOfKing) || (b1RightOfKing && b2NotLeftOfKing) || (b1NotRightOfKing && b2LeftOfKing);
+    }
+
+    public static boolean isDoveTailMate(Board board, List<Move> sequence) {
+        Board tempBoard = board.clone();
+        Side sideToMove = tempBoard.getSideToMove();
+        Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
+        if (kingSquare == null) return false;
+
+        if (isSideFileSquare(kingSquare) || isBackRankSquare(kingSquare)) {
+            return false;
+        }
+
+        Move lastMove = sequence.get(sequence.size() - 1);
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
+
+        Square movedPieceSquare = lastMove.getTo();
+        Piece movedPiece = tempBoard.getPiece(movedPieceSquare);
+
+        if (movedPiece.getPieceType() != PieceType.QUEEN ||
+                movedPieceSquare.getFile() == kingSquare.getFile() ||
+                movedPieceSquare.getRank() == kingSquare.getRank() ||
+                squareDistance(movedPieceSquare, kingSquare) > 1 ){
+            return false;
+        }
+
+        for (Square s : Square.values()) {
+            if (squareDistance(s, kingSquare) == 1) {
+                if (s.equals(movedPieceSquare)) {
+                    continue;
+                }
+
+                List<Square> attackerSquares = getAttackers(tempBoard, s, sideToMove);
+
+                if (attackerSquares.size() == 1 && attackerSquares.get(0).equals(movedPieceSquare)) {
+                    if (tempBoard.getPiece(s) != Piece.NONE) {
+                        return false;
+                    }
+                } else if (!attackerSquares.isEmpty()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }
