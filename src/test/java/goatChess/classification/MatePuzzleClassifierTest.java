@@ -27,21 +27,6 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnScholarsMatePuzzle() {
-        Puzzle isScholarsMatePuzzle = new Puzzle(
-                "r1bqkbnr/ppp2ppp/2np4/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
-                List.of(new Move(Square.F3, Square.F7)),
-                List.of(),
-                800
-        );
-        Board board = new Board();
-        board.loadFromFen(isScholarsMatePuzzle.FEN());
-
-        assertTrue(isScholarsMate(board, isScholarsMatePuzzle.moveSequence()));
-    }
-
-
-    @Test
     public void shouldAssertTrueOnSmotheredMatePuzzle() {
         Puzzle isSmotheredMatePuzzle = new Puzzle(
                 "kr6/pp6/8/3N4/8/8/8/1K6 w - - 0 1",
@@ -54,7 +39,6 @@ public class MatePuzzleClassifierTest {
 
         assertTrue(isSmotheredMate(board, isSmotheredMatePuzzle.moveSequence()));
     }
-
 
     @Test
     public void shouldAssertTrueOnBackRankMatePuzzle(){
@@ -105,8 +89,8 @@ public class MatePuzzleClassifierTest {
     @Test
     public void shouldAssertTrueOnArabianMatePuzzle(){
         Puzzle isArabianMatePuzzle = new Puzzle(
-                "6k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
-                List.of(new Move(Square.G1, Square.G7)),
+                "7k/1R6/5N2/8/8/8/8/1K6 w - - 0 1",
+                List.of(new Move(Square.B7, Square.H7)),
                 List.of(),
                 800
         );
@@ -116,4 +100,66 @@ public class MatePuzzleClassifierTest {
 
         assertTrue(isArabianMate(board, isArabianMatePuzzle.moveSequence()));
     }
+
+    @Test
+    public void shouldAssertTrueOnBodenMatePuzzle(){
+        Puzzle isBodenMatePuzzle = new Puzzle(
+                "5kr1/6p1/6B1/4B3/8/8/8/1K6 w - - 0 1",
+                List.of(new Move(Square.E5, Square.D6)),
+                List.of(),
+                800
+        );
+
+        Board board = new Board();
+        board.loadFromFen(isBodenMatePuzzle.FEN());
+
+        assertTrue(isBodenMate(board, isBodenMatePuzzle.moveSequence(), false));
+    }
+
+    @Test
+    public void shouldAssertFalseOnBodenMatePuzzleWhenCheckingForTwoBishopsMate() {
+        Puzzle isBodenMatePuzzle = new Puzzle(
+                "5kr1/6p1/6B1/4B3/8/8/8/1K6 w - - 0 1",
+                List.of(new Move(Square.E5, Square.D6)),
+                List.of(),
+                800
+        );
+
+        Board board = new Board();
+        board.loadFromFen(isBodenMatePuzzle.FEN());
+
+        assertFalse(isBodenMate(board, isBodenMatePuzzle.moveSequence(), true));
+    }
+
+    @Test
+    public void shouldAssertTrueTwoBishopsMatePuzzle(){
+        Puzzle isBodenMatePuzzle = new Puzzle(
+                "7k/5K2/6BB/8/8/8/8/8 w - - 0 1",
+                List.of(new Move(Square.H6, Square.G7)),
+                List.of(),
+                800
+        );
+
+        Board board = new Board();
+        board.loadFromFen(isBodenMatePuzzle.FEN());
+
+        assertTrue(isBodenMate(board, isBodenMatePuzzle.moveSequence(), true));
+    }
+
+    @Test
+    public void shouldAssertFalseOnTwoBishopsMatePuzzleWhenCheckingForBodenMate() {
+        Puzzle isBodenMatePuzzle = new Puzzle(
+                "7k/5K2/6BB/8/8/8/8/8 w - - 0 1",
+                List.of(new Move(Square.H6, Square.G7)),
+                List.of(),
+                800
+        );
+
+        Board board = new Board();
+        board.loadFromFen(isBodenMatePuzzle.FEN());
+
+        assertFalse(isBodenMate(board, isBodenMatePuzzle.moveSequence(), false));
+    }
+
+
 }

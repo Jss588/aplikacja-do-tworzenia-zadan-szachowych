@@ -12,9 +12,7 @@ public class PuzzleClassifier {
     public static List<PuzzleType> classifyPuzzleTypes(Board board, List<Move> bestMoveSequence) {
         List<PuzzleType> puzzleTypeList = new ArrayList<>();
 
-        if (ChessUtils.isMateMove(board, bestMoveSequence)) {
-            MatePuzzleClassifier.classifyMatePuzzle(board, bestMoveSequence, puzzleTypeList);
-        }
+        MatePuzzleClassifier.classifyMatePuzzle(board, bestMoveSequence, puzzleTypeList);
 
         Random random = new Random();
         for (int i = 1; i < random.nextInt(5) + 2; i++) {

@@ -15,6 +15,9 @@ public enum PuzzleType {
     SCHOLARS_MATE("Mat szewski", "Szybki mat wczesnej gry, często z udziałem hetmana i gońca."),
     ANASTASIA_MATE("Mat Anastazji", "Specyficzna kombinacja matowa z udziałem wieży i skoczka."),
     HOOK_MATE("Mat hakowy", "Matowanie króla przy pomocy wieży i pionka, często w narożniku szachownicy."),
+    ARABIAN_MATE("Mat arabski", "Matowanie króla przy pomocy wieży i skoczka, często w narożniku szachownicy."),
+    BODEN_MATE("Mat Boden'a", "Matowanie króla przy pomocy dwóch gońców, tworzących krzyżujące się linie ataku."),
+    TWO_BISHOPS_MATE("Mat dwoma gońcami", "Matowanie króla przy pomocy dwóch gońców i króla."),
 
     FORK("Widełki", "Jednoczesny atak jednej bierki na dwa cele."),
     PIN("Związanie", "Ograniczenie ruchu bierki, która zasłania ważniejszą figurę."),

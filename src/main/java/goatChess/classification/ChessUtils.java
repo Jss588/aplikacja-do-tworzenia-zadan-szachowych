@@ -375,6 +375,17 @@ public class ChessUtils {
         return null;
     }
 
+    public static List<Square> getSquaresOfPiecesOfType(Board board, PieceType type, Side side) {
+        List<Square> squares = new ArrayList<>();
+        for (Square square : Square.values()) {
+            Piece piece = board.getPiece(square);
+            if (piece.getPieceType() == type && piece.getPieceSide() == side) {
+                squares.add(square);
+            }
+        }
+        return squares;
+    }
+
     public static void doMovesTillEndOfMoveSequence(Board board, List<Move> sequence){
         for (Move move : sequence){
             board.doMove(move);
@@ -421,5 +432,13 @@ public class ChessUtils {
         int fileDistance = Math.abs(a.getFile().ordinal() - b.getFile().ordinal());
         int rankDistance = Math.abs(a.getRank().ordinal() - b.getRank().ordinal());
         return Math.max(fileDistance, rankDistance);
+    }
+
+    public static int horizontalDistance(Square a, Square b) {
+        return Math.abs(a.getFile().ordinal() - b.getFile().ordinal());
+    }
+
+    public static int verticalDistance(Square a, Square b) {
+        return Math.abs(a.getRank().ordinal() - b.getRank().ordinal());
     }
 }
