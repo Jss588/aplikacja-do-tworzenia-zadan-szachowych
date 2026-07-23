@@ -11,32 +11,38 @@ import static goatChess.classification.ChessUtils.squareDistance;
 
 public class MatePuzzleClassifier {
     public static void classifyMatePuzzle(Board board, List<Move> sequence, List<PuzzleType> puzzleTypeList) {
-        if (!ChessUtils.isMateMove(board, sequence)) {
-            return;
+        if (ChessUtils.isMateMove(board, sequence)) {
+            puzzleTypeList.add(PuzzleType.MATE);
+            puzzleTypeList.add(getMateInXMovesPuzzleType(sequence.size()));
+            if (isSmotheredMate(board, sequence)) {
+                puzzleTypeList.add(PuzzleType.SMOTHERED_MATE);
+            } else if (isBackRankMate(board, sequence)) {
+                puzzleTypeList.add(PuzzleType.BACK_RANK_MATE);
+            } else if (isAnastasiaMate(board, sequence)) {
+                puzzleTypeList.add(PuzzleType.ANASTASIA_MATE);
+            } else if (isHookMate(board, sequence)) {
+                puzzleTypeList.add(PuzzleType.HOOK_MATE);
+            } else if (isArabianMate(board, sequence)) {
+                puzzleTypeList.add(PuzzleType.ARABIAN_MATE);
+            } else if (isBodenMate(board, sequence, false)) {
+                puzzleTypeList.add(PuzzleType.BODEN_MATE);
+            } else if (isBodenMate(board, sequence, true)) {
+                puzzleTypeList.add(PuzzleType.TWO_BISHOPS_MATE);
+            } else if (isDoveTailMate(board, sequence)) {
+                puzzleTypeList.add(PuzzleType.DOVE_TAIL_MATE);
+            }
         }
-        else if (isSmotheredMate(board, sequence)){
-            puzzleTypeList.add(PuzzleType.SMOTHERED_MATE);
-        }
-        else if (isBackRankMate(board, sequence)) {
-            puzzleTypeList.add(PuzzleType.BACK_RANK_MATE);
-        }
-        else if (isAnastasiaMate(board, sequence)) {
-            puzzleTypeList.add(PuzzleType.ANASTASIA_MATE);
-        }
-        else if (isHookMate(board, sequence)) {
-            puzzleTypeList.add(PuzzleType.HOOK_MATE);
-        }
-        else if (isArabianMate(board, sequence)) {
-            puzzleTypeList.add(PuzzleType.ARABIAN_MATE);
-        }
-        else if (isBodenMate(board, sequence, false)) {
-            puzzleTypeList.add(PuzzleType.BODEN_MATE);
-        }
-        else if (isBodenMate(board, sequence, true)) {
-            puzzleTypeList.add(PuzzleType.TWO_BISHOPS_MATE);
-        } else if (isDoveTailMate(board, sequence)) {
-            puzzleTypeList.add(PuzzleType.DOVE_TAIL_MATE);
-        }
+    }
+
+    private static PuzzleType getMateInXMovesPuzzleType(int size) {
+        int numberOfMoves = (size + 1) / 2; // Each move consists of two half-moves (one for each player)
+        return switch (numberOfMoves) {
+            case 1 -> PuzzleType.MATE_IN_1;
+            case 2 -> PuzzleType.MATE_IN_2;
+            case 3 -> PuzzleType.MATE_IN_3;
+            case 4 -> PuzzleType.MATE_IN_4;
+            default -> PuzzleType.MATE_IN_5_OR_MORE;
+        };
     }
 
     public static boolean isSmotheredMate(Board board, List<Move> sequence) {
@@ -59,25 +65,26 @@ public class MatePuzzleClassifier {
     public static boolean isBackRankMate(Board board, List<Move> sequence) {
         Board tempBoard = board.clone();
         Square kingSquare = getKingSquare(tempBoard, tempBoard.getSideToMove().flip());
+        Move lastMove = sequence.get(sequence.size() - 1);
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
         assert kingSquare != null;
         if (!isBackRankSquare(kingSquare)){
             return false;
         }
-        Move lastMove = sequence.get(sequence.size() - 1);
-        Piece movePieceType = tempBoard.getPiece(lastMove.getFrom());
+        Piece movePieceType = tempBoard.getPiece(lastMove.getTo());
         return isStraightMovingPiece(movePieceType) && isBackRankSquare(lastMove.getTo());
     }
 
     public static boolean isAnastasiaMate(Board board, List<Move> sequence){
         Board tempBoard = board.clone();
         Side sideToMove = tempBoard.getSideToMove();
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
         Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
-        doMovesTillOneMoveBeforeEndOfMoveSequence(board, sequence);
         Move lastMove = sequence.get(sequence.size() - 1);
         assert kingSquare != null;
 
         if (isSideFileSquare(kingSquare) && !isBackRankSquare(kingSquare)){
-            if (lastMove.getTo().getFile() == kingSquare.getFile() && isStraightMovingPiece(board.getPiece(lastMove.getFrom()))){
+            if (lastMove.getTo().getFile() == kingSquare.getFile() && isStraightMovingPiece(tempBoard.getPiece(lastMove.getTo()))){
                 if (kingSquare.getFile() != File.FILE_A){
                     tempBoard = flipHorizontalBoard(tempBoard);
                     kingSquare = getKingSquare(tempBoard, sideToMove.flip());
@@ -107,12 +114,12 @@ public class MatePuzzleClassifier {
     public static boolean isHookMate(Board board, List<Move> sequence) {
         Board tempBoard = board.clone();
         Side sideToMove = tempBoard.getSideToMove();
-        Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
         Move lastMove = sequence.get(sequence.size() - 1);
-        doMovesTillEndOfMoveSequence(board, sequence);
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
+        Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
         assert kingSquare != null;
 
-        if (board.getPiece(lastMove.getTo()).getPieceType() == PieceType.ROOK && squareDistance(lastMove.getTo(), kingSquare) == 1){
+        if (tempBoard.getPiece(lastMove.getTo()).getPieceType() == PieceType.ROOK && squareDistance(lastMove.getTo(), kingSquare) == 1){
             for (Square rookDefenderSquare : getAttackers(tempBoard, lastMove.getTo(), sideToMove)){
                 Piece rookDefenderPiece = tempBoard.getPiece(rookDefenderSquare);
                 if (rookDefenderPiece.getPieceType() == PieceType.KNIGHT && squareDistance(rookDefenderSquare, kingSquare) == 1){
@@ -131,12 +138,12 @@ public class MatePuzzleClassifier {
     public static boolean isArabianMate(Board board, List<Move> sequence) {
         Board tempBoard = board.clone();
         Side sideToMove = tempBoard.getSideToMove();
-        Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
         Move lastMove = sequence.get(sequence.size() - 1);
-        doMovesTillEndOfMoveSequence(board, sequence);
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
+        Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
         assert kingSquare != null;
 
-        Piece movedPiece = board.getPiece(lastMove.getTo());
+        Piece movedPiece = tempBoard.getPiece(lastMove.getTo());
         if (movedPiece.getPieceType() == PieceType.ROOK && squareDistance(lastMove.getTo(), kingSquare) == 1){
             for (Square rookDefenderSquare : getAttackers(tempBoard, lastMove.getTo(), sideToMove)){
                 Piece rookDefenderPiece = tempBoard.getPiece(rookDefenderSquare);
@@ -154,13 +161,13 @@ public class MatePuzzleClassifier {
         //enable flag to check for two bishops mate
         Board tempBoard = board.clone();
         Side sideToMove = tempBoard.getSideToMove();
-        Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
         Move lastMove = sequence.get(sequence.size() - 1);
-        doMovesTillEndOfMoveSequence(board, sequence);
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
+        Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
         List<Square> bishopSquares = getSquaresOfPiecesOfType(tempBoard, PieceType.BISHOP, sideToMove);
         assert kingSquare != null;
 
-        if (bishopSquares.size() != 2 || board.getPiece(lastMove.getTo()).getPieceType() != PieceType.BISHOP) {
+        if (bishopSquares.size() < 2 || tempBoard.getPiece(lastMove.getTo()).getPieceType() != PieceType.BISHOP) {
             return false;
         }
 
@@ -203,15 +210,14 @@ public class MatePuzzleClassifier {
     public static boolean isDoveTailMate(Board board, List<Move> sequence) {
         Board tempBoard = board.clone();
         Side sideToMove = tempBoard.getSideToMove();
+        Move lastMove = sequence.get(sequence.size() - 1);
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
         Square kingSquare = getKingSquare(tempBoard, sideToMove.flip());
-        if (kingSquare == null) return false;
+        assert kingSquare != null;
 
         if (isSideFileSquare(kingSquare) || isBackRankSquare(kingSquare)) {
             return false;
         }
-
-        Move lastMove = sequence.get(sequence.size() - 1);
-        doMovesTillEndOfMoveSequence(tempBoard, sequence);
 
         Square movedPieceSquare = lastMove.getTo();
         Piece movedPiece = tempBoard.getPiece(movedPieceSquare);

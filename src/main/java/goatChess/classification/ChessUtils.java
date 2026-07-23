@@ -5,6 +5,7 @@ import com.github.bhlangonijr.chesslib.move.Move;
 
 import java.util.*;
 
+@SuppressWarnings("unused")
 public class ChessUtils {
     private static final Set<PieceType> RAY_PIECE_TYPES = EnumSet.of(
             PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP
@@ -168,41 +169,36 @@ public class ChessUtils {
         int absRankDiff = Math.abs(rankDiff);
         int absFileDiff = Math.abs(fileDiff);
 
-        switch (piece.getPieceType()) {
-            case PAWN:
+        return switch (piece.getPieceType()) {
+            case PAWN -> {
                 if (absFileDiff == 1) {
-                    if (piece.getPieceSide() == Side.WHITE && rankDiff == 1) return true;
-                    if (piece.getPieceSide() == Side.BLACK && rankDiff == -1) return true;
+                    if (piece.getPieceSide() == Side.WHITE && rankDiff == 1) yield true;
+                    yield piece.getPieceSide() == Side.BLACK && rankDiff == -1;
                 }
-                return false;
-
-            case KNIGHT:
-                return (absRankDiff == 2 && absFileDiff == 1) || (absRankDiff == 1 && absFileDiff == 2);
-
-            case KING:
-                return absRankDiff <= 1 && absFileDiff <= 1;
-
-            case ROOK:
+                yield false;
+            }
+            case KNIGHT -> (absRankDiff == 2 && absFileDiff == 1) || (absRankDiff == 1 && absFileDiff == 2);
+            case KING -> absRankDiff <= 1 && absFileDiff <= 1;
+            case ROOK -> {
                 if (from.getFile() == to.getFile() || from.getRank() == to.getRank()) {
-                    return isPathClear(board, from, to);
+                    yield isPathClear(board, from, to);
                 }
-                return false;
-
-            case BISHOP:
+                yield false;
+            }
+            case BISHOP -> {
                 if (absRankDiff == absFileDiff) {
-                    return isPathClear(board, from, to);
+                    yield isPathClear(board, from, to);
                 }
-                return false;
-
-            case QUEEN:
+                yield false;
+            }
+            case QUEEN -> {
                 if (from.getFile() == to.getFile() || from.getRank() == to.getRank() || absRankDiff == absFileDiff) {
-                    return isPathClear(board, from, to);
+                    yield isPathClear(board, from, to);
                 }
-                return false;
-
-            default:
-                return false;
-        }
+                yield false;
+            }
+            default -> false;
+        };
     }
 
     private static boolean isPathClear(Board board, Square from, Square to) {
@@ -357,9 +353,9 @@ public class ChessUtils {
         return ax + ay == bx + by && bx + by == cx + cy; // same diagonal /
     }
 
-    public static boolean isMateMove(Board board, List<Move> bestMoveSequence) {
+    public static boolean isMateMove(Board board, List<Move> sequence) {
         Board tempBoard = board.clone();
-        tempBoard.doMove(bestMoveSequence.get(bestMoveSequence.size() - 1));
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
         return tempBoard.isMated();
     }
 
@@ -426,6 +422,18 @@ public class ChessUtils {
             }
         }
         return newBoard;
+    }
+
+    public static List<Move> getListOfMovesFromListOfStrings(List<String> moveStrings) {
+        List<Move> moves = new ArrayList<>();
+        for (String moveString : moveStrings) {
+            String upperMove = moveString.toUpperCase();
+            moves.add(new Move(
+                    Square.fromValue(upperMove.substring(0, 2)),
+                    Square.fromValue(upperMove.substring(2, 4))
+            ));
+        }
+        return moves;
     }
 
     public static int squareDistance(Square a, Square b) {
