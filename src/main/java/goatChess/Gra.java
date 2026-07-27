@@ -105,4 +105,8 @@ public class Gra extends JFrame {
 
         this.boardPanel.repaint();
     }
+
+    public static Gra giveReference(){
+        return (Gra) SwingUtilities.getWindowAncestor(Gra.getFrames()[0]);
+    }
 }
