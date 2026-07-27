@@ -1,0 +1,452 @@
+package goatChess.classification;
+
+import com.github.bhlangonijr.chesslib.*;
+import com.github.bhlangonijr.chesslib.move.Move;
+
+import java.util.*;
+
+@SuppressWarnings("unused")
+public class ChessUtils {
+    private static final Set<PieceType> RAY_PIECE_TYPES = EnumSet.of(
+            PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP
+    );
+    private static final Set<PieceType> NOT_TRAPABLE_TYPES = EnumSet.of(
+            PieceType.KING, PieceType.PAWN, PieceType.NONE
+    );
+
+    private static final Set<Rank> BACK_RANK = EnumSet.of(
+            Rank.RANK_8, Rank.RANK_1
+    );
+
+    private static final Set<File> SIDE_FILES = EnumSet.of(
+            File.FILE_A, File.FILE_H
+    );
+
+    private static final Set<PieceType> STRAIGHT_PIECE_TYPES = EnumSet.of(
+            PieceType.QUEEN, PieceType.ROOK
+    );
+
+    public static int getPieceValue(Piece piece){
+        return getPieceValue(piece.getPieceType());
+    }
+
+    public static int getPieceValue(PieceType type) {
+        return switch (type) {
+            case PAWN -> 1;
+            case KNIGHT, BISHOP -> 3;
+            case ROOK -> 5;
+            case QUEEN -> 9;
+            default -> 0;
+        };
+    }
+
+    public static Boolean isAdvancedPawnMove(Move move, Board board) {
+        if (move.getPromotion() != Piece.NONE) return true;
+        if (!isPawnMove(move, board)) return false;
+        Piece piece = board.getPiece(move.getFrom());
+        if (piece == Piece.WHITE_PAWN && move.getTo().getRank() == Rank.RANK_7) return true;
+        return piece == Piece.BLACK_PAWN && move.getTo().getRank() == Rank.RANK_2;
+    }
+
+    public static boolean isVeryAdvancedPawnMove(Move move, Board board) {
+        if (!isAdvancedPawnMove(move, board)) return false;
+        Piece piece = board.getPiece(move.getFrom());
+        if (piece == Piece.WHITE_PAWN && move.getTo().getRank() == Rank.RANK_7) return true;
+        return piece == Piece.BLACK_PAWN && move.getTo().getRank() == Rank.RANK_2;
+    }
+
+    public static boolean isPawnMove(Move move, Board board) {
+        Piece piece = board.getPiece(move.getFrom());
+        return piece == Piece.WHITE_PAWN || piece == Piece.BLACK_PAWN;
+    }
+
+    public static boolean isKingMove(Move move, Board board) {
+        Piece piece = board.getPiece(move.getFrom());
+        return piece == Piece.WHITE_KING || piece == Piece.BLACK_KING;
+    }
+
+    public static boolean isCastlingMove(Move move, Board board) {
+        Piece piece = board.getPiece(move.getFrom());
+        int fileDifference = Math.abs(move.getFrom().getFile().ordinal() - move.getTo().getFile().ordinal());
+        return (piece == Piece.WHITE_KING || piece == Piece.BLACK_KING) && fileDifference > 1;
+    }
+
+    public static boolean isCaptureMove(Board board, Move move) {
+        return board.getPiece(move.getTo()) != Piece.NONE;
+    }
+
+    public static Integer materialDifference(Board board) {
+        int whiteMaterial = countMaterial(board, Side.WHITE);
+        int blackMaterial = countMaterial(board, Side.BLACK);
+
+        return whiteMaterial - blackMaterial;
+    }
+
+    public static int countMaterial(Board board, Side side) {
+        int total = 0;
+        for (Square square : Square.values()) {
+            Piece piece = board.getPiece(square);
+            if (piece != Piece.NONE && piece.getPieceSide() == side) {
+                total += getPieceValue(piece);
+            }
+        }
+        return total;
+    }
+
+    public static List<Piece> attackedOpponentPieces(Board board, Side side) {
+        List<Piece> attackedOpponentPieces = new java.util.ArrayList<>();
+        List<Square> attackedOpponentSquares = attackedOpponentSquares(board, side);
+        for (Square square : attackedOpponentSquares) {
+            Piece piece = board.getPiece(square);
+            if (piece != Piece.NONE && piece.getPieceSide() != side) {
+                attackedOpponentPieces.add(piece);
+            }
+        }
+        return attackedOpponentPieces;
+    }
+
+    public static List<Square> attackedOpponentSquares(Board board, Side side) {
+        Set<Square> attackedSquares = new java.util.HashSet<>();
+
+        for (Square sq : Square.values()) {
+            Piece piece = board.getPiece(sq);
+            if (piece != Piece.NONE && piece.getPieceSide() == side) {
+                for (Square targetSq : Square.values()) {
+                    if (pieceAttacksSquare(board, sq, targetSq, piece)) {
+                        attackedSquares.add(targetSq);
+                    }
+                }
+            }
+        }
+        return new java.util.ArrayList<>(attackedSquares);
+    }
+
+    public static boolean isDefended(Board board, Square square) {
+        Piece targetPiece = board.getPiece(square);
+        if (targetPiece == Piece.NONE) return false;
+
+        Side targetPieceSide = targetPiece.getPieceSide();
+        Side opponentColor = targetPieceSide.flip();
+
+        if (!getAttackers(board, square, targetPieceSide).isEmpty()) {
+            return true;
+        }
+
+        for (Square attackerSq : getAttackers(board, square, opponentColor)) {
+            Piece attackerPiece = board.getPiece(attackerSq);
+
+            if (RAY_PIECE_TYPES.contains(attackerPiece.getPieceType())) {
+                Board tempBoard = board.clone();
+                tempBoard.setPiece(Piece.NONE, attackerSq);
+
+                if (!getAttackers(tempBoard, square, targetPieceSide).isEmpty()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static List<Square> getAttackers(Board board, Square targetSquare, Side attackingSide) {
+        List<Square> attackers = new java.util.ArrayList<>();
+
+        for (Square sq : Square.values()) {
+            Piece piece = board.getPiece(sq);
+            if (piece != Piece.NONE && piece.getPieceSide() == attackingSide) {
+                if (pieceAttacksSquare(board, sq, targetSquare, piece)) {
+                    attackers.add(sq);
+                }
+            }
+        }
+        return attackers;
+    }
+
+    private static boolean pieceAttacksSquare(Board board, Square from, Square to, Piece piece) {
+        if (from == to) return false;
+
+        int rankDiff = to.getRank().ordinal() - from.getRank().ordinal();
+        int fileDiff = to.getFile().ordinal() - from.getFile().ordinal();
+        int absRankDiff = Math.abs(rankDiff);
+        int absFileDiff = Math.abs(fileDiff);
+
+        return switch (piece.getPieceType()) {
+            case PAWN -> {
+                if (absFileDiff == 1) {
+                    if (piece.getPieceSide() == Side.WHITE && rankDiff == 1) yield true;
+                    yield piece.getPieceSide() == Side.BLACK && rankDiff == -1;
+                }
+                yield false;
+            }
+            case KNIGHT -> (absRankDiff == 2 && absFileDiff == 1) || (absRankDiff == 1 && absFileDiff == 2);
+            case KING -> absRankDiff <= 1 && absFileDiff <= 1;
+            case ROOK -> {
+                if (from.getFile() == to.getFile() || from.getRank() == to.getRank()) {
+                    yield isPathClear(board, from, to);
+                }
+                yield false;
+            }
+            case BISHOP -> {
+                if (absRankDiff == absFileDiff) {
+                    yield isPathClear(board, from, to);
+                }
+                yield false;
+            }
+            case QUEEN -> {
+                if (from.getFile() == to.getFile() || from.getRank() == to.getRank() || absRankDiff == absFileDiff) {
+                    yield isPathClear(board, from, to);
+                }
+                yield false;
+            }
+            default -> false;
+        };
+    }
+
+    private static boolean isPathClear(Board board, Square from, Square to) {
+        int rankStep = Integer.compare(to.getRank().ordinal(), from.getRank().ordinal());
+        int fileStep = Integer.compare(to.getFile().ordinal(), from.getFile().ordinal());
+
+        int currentRank = from.getRank().ordinal() + rankStep;
+        int currentFile = from.getFile().ordinal() + fileStep;
+
+        while (currentRank != to.getRank().ordinal() || currentFile != to.getFile().ordinal()) {
+            int squareIndex = currentRank * 8 + currentFile;
+            Square sq = Square.values()[squareIndex];
+
+            if (board.getPiece(sq) != Piece.NONE) {
+                return false;
+            }
+
+            currentRank += rankStep;
+            currentFile += fileStep;
+        }
+        return true;
+    }
+
+    public static List<Piece> getAttackersPieces(Board board, Square square, Side targetPieceSide) {
+        List<Square> attackerSquares = getAttackers(board, square, targetPieceSide);
+        List<Piece> attackerPieces = new java.util.ArrayList<>();
+        for (Square sq : attackerSquares) {
+            Piece piece = board.getPiece(sq);
+            if (piece != Piece.NONE) {
+                attackerPieces.add(piece);
+            }
+        }
+        return attackerPieces;
+    }
+
+    public static boolean isHanging(Board board, Move move) {
+        return isHanging(board, move.getTo());
+    }
+
+    public static boolean isHanging(Board board, Square square) {
+        Piece targetPiece = board.getPiece(square);
+        if (targetPiece == Piece.NONE) return false;
+
+        Side pieceSide = targetPiece.getPieceSide();
+        Side opponentColor = pieceSide.flip();
+
+        List<Square> attackers = getAttackers(board, square, opponentColor);
+        if (attackers.isEmpty()) return false;
+
+        return !isDefended(board, square);
+    }
+
+
+
+    public static boolean canBeTakenByLowerValuePiece(Board board, Move move) {
+        return canBeTakenByLowerValuePiece(board, move.getTo());
+    }
+
+    public static boolean canBeTakenByLowerValuePiece(Board board, Square square) {
+        Piece targetPiece = board.getPiece(square);
+        if (targetPiece == Piece.NONE) return false;
+
+        Side targetPieceSide = targetPiece.getPieceSide();
+        Side opponentColor = targetPieceSide.flip();
+
+        List<Square> attackers = getAttackers(board, square, opponentColor);
+        for (Square attackerSq : attackers) {
+            Piece attackerPiece = board.getPiece(attackerSq);
+            if (getPieceValue(attackerPiece) < getPieceValue(targetPiece)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isInBadSpot(Board board, Move move) {
+        return isInBadSpot(board, move.getTo());
+    }
+
+    public static boolean isInBadSpot(Board board, Square square) {
+        Piece targetPiece = board.getPiece(square);
+        if (targetPiece == Piece.NONE) return false;
+
+        Side opponentSide = targetPiece.getPieceSide().flip();
+
+        List<Square> attackers = getAttackers(board, square, opponentSide);
+
+        if (attackers.isEmpty()) {
+            return false;
+        }
+
+        return isHanging(board, square) || canBeTakenByLowerValuePiece(board, square);
+    }
+
+    public static boolean isPinned(Board board, Square square) {
+        Piece targetPiece = board.getPiece(square);
+        if (targetPiece == Piece.NONE) return false;
+
+        Side pieceSide = targetPiece.getPieceSide();
+        Side opponentColor = pieceSide.flip();
+
+        List<Square> attackers = getAttackers(board, square, opponentColor);
+        for (Square attackerSq : attackers) {
+            Piece attackerPiece = board.getPiece(attackerSq);
+            if (RAY_PIECE_TYPES.contains(attackerPiece.getPieceType())) {
+                Board tempBoard = board.clone();
+                tempBoard.setPiece(Piece.NONE, square);
+
+                if (tempBoard.isKingAttacked()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isTrapped(Board board, Square square){
+        if (board.isKingAttacked() || isPinned(board, square)) return false;
+        Piece targetPiece = board.getPiece(square);
+        if (NOT_TRAPABLE_TYPES.contains(targetPiece.getPieceType())) return false;
+        if (!isInBadSpot(board, square)) return false;
+        for (Move move : board.legalMoves()) {
+            if (move.getFrom() == square) {
+                Board tempBoard = board.clone();
+                tempBoard.doMove(move);
+                if (isProfitableCaptureMove(board, move)) {
+                    return false;
+                }
+                if (!isInBadSpot(tempBoard, move.getTo())) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public static boolean isProfitableCaptureMove(Board board, Move move) {
+        return isCaptureMove(board, move) && getPieceValue(board.getPiece(move.getTo())) > getPieceValue(board.getPiece(move.getFrom()));
+    }
+
+    public static boolean squaresAreCollinear(Square a, Square b, Square c) {
+        int ax = a.getFile().ordinal();
+        int ay = a.getRank().ordinal();
+        int bx = b.getFile().ordinal();
+        int by = b.getRank().ordinal();
+        int cx = c.getFile().ordinal();
+        int cy = c.getRank().ordinal();
+
+        if (ax == bx && bx == cx) return true; // same file
+        if (ay == by && by == cy) return true; // same rank
+        if (ax - ay == bx - by && bx - by == cx - cy) return true; // same diagonal \
+        return ax + ay == bx + by && bx + by == cx + cy; // same diagonal /
+    }
+
+    public static boolean isMateMove(Board board, List<Move> sequence) {
+        Board tempBoard = board.clone();
+        doMovesTillEndOfMoveSequence(tempBoard, sequence);
+        return tempBoard.isMated();
+    }
+
+    public static Square getKingSquare(Board board, Side side) {
+        for (Square square : Square.values()) {
+            Piece piece = board.getPiece(square);
+            if (piece == Piece.WHITE_KING && side == Side.WHITE) {
+                return square;
+            } else if (piece == Piece.BLACK_KING && side == Side.BLACK) {
+                return square;
+            }
+        }
+        return null;
+    }
+
+    public static List<Square> getSquaresOfPiecesOfType(Board board, PieceType type, Side side) {
+        List<Square> squares = new ArrayList<>();
+        for (Square square : Square.values()) {
+            Piece piece = board.getPiece(square);
+            if (piece.getPieceType() == type && piece.getPieceSide() == side) {
+                squares.add(square);
+            }
+        }
+        return squares;
+    }
+
+    public static void doMovesTillEndOfMoveSequence(Board board, List<Move> sequence){
+        for (Move move : sequence){
+            board.doMove(move);
+        }
+    }
+
+    public static void doMovesTillOneMoveBeforeEndOfMoveSequence(Board board, List<Move> sequence){
+        for (int i = 0; i < sequence.size() - 1; i++){
+            board.doMove(sequence.get(i));
+        }
+    }
+
+    public static boolean isBackRankSquare(Square square){
+        return BACK_RANK.contains(square.getRank());
+    }
+
+    public static boolean isSideFileSquare(Square square) { return SIDE_FILES.contains(square.getFile()); }
+
+    public static boolean isStraightMovingPiece(Piece piece){
+        return STRAIGHT_PIECE_TYPES.contains(piece.getPieceType());
+    }
+
+    public static Board flipHorizontalBoard(Board board){
+        Board newBoard = board.clone();
+        newBoard.clear();
+
+        for (Square square : Square.values()) {
+            Piece piece = board.getPiece(square);
+            if (piece != Piece.NONE) {
+                int file = square.getFile().ordinal();
+                int rank = square.getRank().ordinal();
+
+                int flippedFile = 7 - file;
+
+                Square flippedSquare = Square.values()[rank * 8 + flippedFile];
+
+                newBoard.setPiece(piece, flippedSquare);
+            }
+        }
+        return newBoard;
+    }
+
+    public static List<Move> getListOfMovesFromListOfStrings(List<String> moveStrings) {
+        List<Move> moves = new ArrayList<>();
+        for (String moveString : moveStrings) {
+            String upperMove = moveString.toUpperCase();
+            moves.add(new Move(
+                    Square.fromValue(upperMove.substring(0, 2)),
+                    Square.fromValue(upperMove.substring(2, 4))
+            ));
+        }
+        return moves;
+    }
+
+    public static int squareDistance(Square a, Square b) {
+        int fileDistance = Math.abs(a.getFile().ordinal() - b.getFile().ordinal());
+        int rankDistance = Math.abs(a.getRank().ordinal() - b.getRank().ordinal());
+        return Math.max(fileDistance, rankDistance);
+    }
+
+    public static int horizontalDistance(Square a, Square b) {
+        return Math.abs(a.getFile().ordinal() - b.getFile().ordinal());
+    }
+
+    public static int verticalDistance(Square a, Square b) {
+        return Math.abs(a.getRank().ordinal() - b.getRank().ordinal());
+    }
+}
