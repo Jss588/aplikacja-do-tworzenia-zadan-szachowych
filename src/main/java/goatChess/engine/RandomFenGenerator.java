@@ -15,6 +15,11 @@ import java.util.Random;
 import static goatChess.engine.MaiaClient.*;
 
 public class RandomFenGenerator {
+    //genetical algorithm parameters
+    private static final int POPULATION = 20;
+    private static final double MUTATION_PROBABILITY = 0.9;
+    private static double CROSS_OVER_PROBABILITY = 0.85;
+
     //FEN generation parameters
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
     private static Boolean blackKingPlaced = false;
@@ -111,14 +116,17 @@ public class RandomFenGenerator {
                 board.setSideToMove(board.getSideToMove().flip());
 
                 if (sideToMoveChecked && opponentChecked) continue;
+//                if (opponentChecked){
+//                    board.setSideToMove(board.getSideToMove().flip());
+//                }; //TODO cos jest dziwnego
+
                 if (opponentChecked) continue;
 
                 List<Move> legalMoves = board.legalMoves();
                 if (legalMoves.size() < MINIMUM_PUZZLE_MOVES) continue;
                 boolean hasLegalMoves = !board.legalMoves().isEmpty();
 
-                if (sideToMoveChecked && !hasLegalMoves) continue;
-                if (!sideToMoveChecked && !hasLegalMoves) continue;
+                if (!hasLegalMoves) continue;
 
                 List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
 
@@ -149,17 +157,17 @@ public class RandomFenGenerator {
                     endOfPuzzle = true;
                 }
 
-                if (Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE
-                ) {
-                    endOfPuzzle = true;
-                }
-
-//                if ((Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE ||
-//                        Math.abs(((float) (moves[0].score())) / ((float) moves[1].score())) < MOVES_CP_PROPORTIONS) ||
-//                        Math.abs(moves[1].score()) > MIN_SECOND_MOVE_CP_VALUE
+//                if (Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE
 //                ) {
 //                    endOfPuzzle = true;
 //                }
+
+                if ((Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE ||
+                        Math.abs(((float) (moves[0].score())) / ((float) moves[1].score())) < MOVES_CP_PROPORTIONS) ||
+                        Math.abs(moves[1].score()) > MIN_SECOND_MOVE_CP_VALUE
+                ) {
+                    endOfPuzzle = true;
+                }
             }
 
             if (endOfPuzzle) {

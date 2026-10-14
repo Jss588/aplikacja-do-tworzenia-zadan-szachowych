@@ -54,7 +54,7 @@ public class Gra extends JFrame {
     }
 
     public static void generateMultiplePuzzles() {
-        startMaiaEngines();
+        //startMaiaEngines();
         for (int i = 0; i < 8; i++) {
             puzzleStockfish[i] = new StockfishClient();
             puzzleStockfish[i].startEngine();
