@@ -47,7 +47,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnSmotheredMatePuzzle() {
+    public void shouldDetectSmotheredMatePuzzle() {
         Puzzle isSmotheredMatePuzzle = new Puzzle(
                 "kr6/pp6/8/3N4/8/8/8/1K6 w - - 0 1",
                 List.of(new Move(Square.D5, Square.C7)),
@@ -61,7 +61,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnComplexSmotheredMatePuzzle() {
+    public void shouldDetectComplexSmotheredMatePuzzle() {
         List<String> movesStringList = List.of("d6f7", "h8g8", "f7h6", "g8h8", "e6g8", "f8g8", "h6f7");
         Puzzle isSmotheredMatePuzzle = new Puzzle(
                 "5r1k/6pp/3NQ3/8/8/8/8/K7 w - - 0 1",
@@ -76,7 +76,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnBackRankMatePuzzle(){
+    public void shouldDetectBackRankMatePuzzle(){
         Puzzle isBackRankMatePuzzle = new Puzzle(
                 "1k6/ppp5/8/8/8/8/8/K2R4 w - - 0 1",
                 List.of(new Move(Square.D1, Square.D8)),
@@ -91,7 +91,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnComplexBackRankMatePuzzle(){
+    public void shouldDetectComplexBackRankMatePuzzle(){
         List<String> movesStringList = List.of("a5a8", "b7b8", "a8b8", "c6b8", "b8c8", "d4d8", "c8d8", "e3d8", "d8e8", "a3f8", "e8f8");
         Puzzle isBackRankMatePuzzle = new Puzzle(
                 "7k/1r3ppp/2r5/R7/3r4/b3r3/8/K7 w - - 0 1",
@@ -107,7 +107,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnAnastasiaMatePuzzle(){
+    public void shouldDetectAnastasiaMatePuzzle(){
         Puzzle isAnastasiaMatePuzzle = new Puzzle(
                 "5r2/6p1/kp1Np2r/4Pp1p/1P1n1P2/8/6PP/5RK1 w - - 0 32",
                 List.of(new Move(Square.F1, Square.A1)),
@@ -122,7 +122,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnFlippedAnastasiaMatePuzzle(){
+    public void shouldDetectFlippedAnastasiaMatePuzzle(){
         Puzzle isAnastasiaMatePuzzle = new Puzzle(
                 "5r2/6p1/kp1Np2r/4Pp1p/1P1n1P2/8/6PP/5RK1 w - - 0 32",
                 List.of(new Move(Square.F1, Square.A1)),
@@ -139,7 +139,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnComplexAnastasiaMatePuzzle(){
+    public void shouldDetectComplexAnastasiaMatePuzzle(){
         List<String> movesStringList = List.of("f6d7", "b8a8", "e3a7", "a8a7", "c3a3", "b4a4", "a3a4");
         Puzzle isAnastasiaMatePuzzle = new Puzzle(
                 "1kr5/ppp5/5N2/8/1r6/2R1Q3/PP6/K7 w - - 0 1",
@@ -155,7 +155,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnHookMatePuzzle(){
+    public void shouldDetectHookMatePuzzle(){
         Puzzle isHookMatePuzzle = new Puzzle(
                 "2R5/5kp1/6N1/5P2/8/8/PPP5/1K6 w - - 2 2",
                 List.of(new Move(Square.C8, Square.F8)),
@@ -170,7 +170,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnComplexHookMatePuzzle(){
+    public void shouldDetectComplexHookMatePuzzle(){
         List<String> movesStringList = List.of("a3a8", "b7b8", "a8b8", "c7c8", "b8c8", "d7d8", "c8d8", "g8f7", "d8f8");
         Puzzle isHookMatePuzzle = new Puzzle(
                 "6kb/1rrr2pp/6N1/5P2/8/R7/PPP5/1K6 w - - 0 1",
@@ -186,7 +186,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnArabianMatePuzzle(){
+    public void shouldDetectArabianMatePuzzle(){
         Puzzle isArabianMatePuzzle = new Puzzle(
                 "7k/1R6/5N2/8/8/8/8/1K6 w - - 0 1",
                 List.of(new Move(Square.B7, Square.H7)),
@@ -201,7 +201,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnComplexArabianMatePuzzle(){
+    public void shouldDetectComplexArabianMatePuzzle(){
         List<String> movesStringList = List.of("g5e7", "c7c6", "g3e5", "h5h4", "g8g1");
         Puzzle isArabianMatePuzzle = new Puzzle(
                 "6R1/pppppp1p/7B/6Bp/8/5NB1/8/K3N2k w - - 0 1",
@@ -217,7 +217,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnBodenMatePuzzle(){
+    public void shouldDetectBodenMatePuzzle(){
         Puzzle isBodenMatePuzzle = new Puzzle(
                 "5kr1/6p1/6B1/4B3/8/8/8/1K6 w - - 0 1",
                 List.of(new Move(Square.E5, Square.D6)),
@@ -232,7 +232,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnComplexBodenMatePuzzle(){
+    public void shouldDetectComplexBodenMatePuzzle(){
         List<String> movesStringList = List.of("f1h3", "g5g4", "h3g4", "f6f5", "g4f5", "e7e6", "f5e6");
         Puzzle isBodenMatePuzzle = new Puzzle(
                 "1rk5/pp2p3/5p2/B5p1/8/8/8/K4B2 w - - 0 1",
@@ -263,7 +263,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnTwoBishopsMatePuzzle(){
+    public void shouldDetectTwoBishopsMatePuzzle(){
         Puzzle isBodenMatePuzzle = new Puzzle(
                 "7k/5K2/6BB/8/8/8/8/8 w - - 0 1",
                 List.of(new Move(Square.H6, Square.G7)),
@@ -309,7 +309,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnDoveTailMatePuzzle(){
+    public void shouldDetectDoveTailMatePuzzle(){
         Puzzle isDoveTailMatePuzzle = new Puzzle(
                 "8/8/3r4/3kr3/8/2Q5/8/K1R5 w - - 0 1",
                 List.of(new Move(Square.C3, Square.C4)),
@@ -324,7 +324,7 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
-    public void shouldAssertTrueOnComplexDoveTailMatePuzzle(){
+    public void shouldDetectComplexDoveTailMatePuzzle(){
         List<String> movesStringList = List.of("b3b2", "c6c3", "b2c3", "d7d4", "c3d4", "e8e5", "d4e5");
         Puzzle isDoveTailMatePuzzle = new Puzzle(
                 "4r3/3r1r2/2r2kr1/R7/8/1Q6/8/K3R3 w - - 0 1",

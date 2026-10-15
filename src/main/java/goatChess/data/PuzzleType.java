@@ -23,11 +23,18 @@ public enum PuzzleType {
     TWO_BISHOPS_MATE("Mat dwoma gońcami", "Matowanie króla przy pomocy dwóch gońców i króla."),
     DOVE_TAIL_MATE("Mat gołębi", "Matowanie króla przy pomocy wieży i gońca, często w narożniku szachownicy."),
 
+    CRUSHING("Zmiażdżenie", "Zdominowanie przeciwnika poprzez przewagę materialną lub pozycyjną."),
+    ADVANTAGE("Przewaga", "Wykorzystanie lepszej pozycji lub materiału do osiągnięcia zwycięstwa."),
+    EQUALITY("Równowaga", "Zadania skupione wokół utrzymania lub odzyskania równowagi w grze."),
+
+    DEFLECTION("Odciągnięcie", "Zmuszenie figury obronnej do opuszczenia kluczowego pola."),
+    ATTRACTION("Przyciągnięcie", "Zmuszenie figury przeciwnika do ruchu w celu odsłonięcia ataku."),
+    OVERLOADING("Przeciążenie", "Wykorzystanie przeciążenia figur przeciwnika, aby zdobyć przewagę."),
+    DEFENSIVE_MOVE("Ruch obronny", "Zadania skupione wokół obrony przed groźbami przeciwnika."),
     FORK("Widełki", "Jednoczesny atak jednej bierki na dwa cele."),
     PIN("Związanie", "Ograniczenie ruchu bierki, która zasłania ważniejszą figurę."),
     SKEWER("Szpila", "Atak na cenną figurę, która musi uciekać, odsłaniając słabszą bierkę za nią."),
     DISCOVERED_ATTACK("Atak z odsłony", "Ruch jedną bierką otwiera linię ataku dla innej figury."),
-    DEFLECTION("Odciągnięcie", "Zmuszenie figury obronnej do opuszczenia kluczowego pola."),
 
     ENDGAME("Gra końcowa", "Zadania skupione wokół precyzji w końcówkach."),
     RANDOM("Losowe zadanie", "Miks różnych motywów taktycznych.");

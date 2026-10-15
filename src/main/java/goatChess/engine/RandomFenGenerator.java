@@ -4,14 +4,13 @@ import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
 import goatChess.classification.PuzzleClassifier;
-import goatChess.data.MoveInfo;
-import goatChess.data.MoveInfoAndResponse;
-import goatChess.data.Puzzle;
-import goatChess.data.PuzzleType;
+import goatChess.data.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
 
 public class RandomFenGenerator {
@@ -120,12 +119,15 @@ public class RandomFenGenerator {
                 if (sideToMoveChecked && !hasLegalMoves) continue;
                 if (!sideToMoveChecked && !hasLegalMoves) continue;
 
-                List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
+                MoveSequenceAndEstimation moveSequenceAndEstimation = isAPuzzle(stockfish, board);
+                List<Move> correctMoveSequence = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.sequence() : null;
+                int positionEstimation = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.positionEstimation() : 0;
+
 
                 if (correctMoveSequence == null) continue;
                 int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
 
-                List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence);
+                List<PuzzleType> puzzleTypeList = classifyPuzzleTypes(board, correctMoveSequence, positionEstimation);
                 System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
                 return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
 
@@ -134,14 +136,16 @@ public class RandomFenGenerator {
         }
     }
 
-    private static List<Move> isAPuzzle(StockfishClient stockfish, Board board) {
+    private static MoveSequenceAndEstimation isAPuzzle(StockfishClient stockfish, Board board) {
         Board tempBoard = board.clone();
         List<Move> correctMoveSequence = new java.util.ArrayList<>();
         boolean endOfPuzzle = false;
 
+        int positionAdvantage = 0;
+
         while (!endOfPuzzle) {
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
-
+            positionAdvantage = moves[0].score();
             if (moves == null || moves[0] == null || moves[1] == null) {
                 endOfPuzzle = true;
             } else {
@@ -164,7 +168,7 @@ public class RandomFenGenerator {
 
             if (endOfPuzzle) {
                 if (!correctMoveSequence.isEmpty()) {
-                    return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
+                    return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
                 }
                 return null;
             }
@@ -174,14 +178,14 @@ public class RandomFenGenerator {
 
             Move opponentMove = moves[0].responseMove();
             if (opponentMove == null) {
-                return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
+                return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
             }
 
             correctMoveSequence.add(opponentMove);
             tempBoard.doMove(opponentMove);
         }
 
-        return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
+        return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
     }
 
     private static int estimatePuzzleRating(String fen, List<Move> correctMoveSequence) { //TODO: Add more sophisticated rating estimation based on Maia3 engine analysis of the entire move sequence, not just the first move
