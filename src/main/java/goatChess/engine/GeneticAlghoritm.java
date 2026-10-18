@@ -102,7 +102,8 @@ public class GeneticAlghoritm {
             do {
                 secondParent = rand.nextInt(6);
             } while (secondParent == firstParent);
-            String child = crossoverFen(population.get(firstParent).individual();
+            String child = crossoverFen(population.get(firstParent).individual(),
+                    population.get(secondParent).individual());
             newPopulation.add(child);
         }
     }
