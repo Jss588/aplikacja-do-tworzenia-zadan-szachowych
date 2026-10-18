@@ -9,6 +9,8 @@ import goatChess.data.MoveInfoAndResponse;
 import goatChess.data.Puzzle;
 import goatChess.data.PuzzleType;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -25,7 +27,7 @@ public class RandomFenGenerator {
     private static Boolean blackKingPlaced = false;
     private static Boolean whiteKingPlaced = false;
     private static final int MAX_PIECES = 32;
-    private static final float PIECE_PLACEMENT_PROBABILITY = 0.4f;
+    private static final float PIECE_PLACEMENT_PROBABILITY = 0.2f;
 
     //Puzzle moves parameters
     private static final int MOVES_CP_DIFFERENCE = 100;
@@ -33,6 +35,7 @@ public class RandomFenGenerator {
     private static final int MIN_SECOND_MOVE_CP_VALUE = 200;
     private static final int DEPTH = 18;
     private static final int MINIMUM_PUZZLE_MOVES = 2;
+    private static final String[] PIECES_EXCEPT_KINGS = {"Q", "R", "B", "N", "P", "q", "r", "b", "n", "p"};
 
     public static void resetKingPlacement() {
         blackKingPlaced = false;
@@ -93,52 +96,63 @@ public class RandomFenGenerator {
         return fen.toString();
     }
 
+
+
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
-        Board board = new Board();
-        while (true) {
-            String fen;
-            if (true){
-                fen = generateRandomFen();
-            }
-            else {
-                fen = generateFenListFromGame();
-            }
+//        Board board = new Board();
+//        board.setSideToMove(board.getSideToMove().flip()); board.getSideToMove().flip();
+//        while (true) {
+//            String fen;
+//            if (true){
+//                fen = generateRandomFen();
+//            }
+//            else {
+//                fen = generateFenListFromGame();
+//            }
+//
+//            try {
+//                board.loadFromFen(fen);
+//
+//                if (!fen.contains("K") || !fen.contains("k")) continue;
+//
+//                boolean sideToMoveChecked = board.isKingAttacked();
+//
+//                board.setSideToMove(board.getSideToMove().flip());
+//                boolean opponentChecked = board.isKingAttacked();
+//                board.setSideToMove(board.getSideToMove().flip());
+//
+//                if (sideToMoveChecked && opponentChecked) continue;
+////                if (opponentChecked){
+////                    board.setSideToMove(board.getSideToMove().flip());
+////                }; //TODO cos jest dziwnego
+//
+//                if (opponentChecked) continue;
+//
+//                List<Move> legalMoves = board.legalMoves();
+//                if (legalMoves.size() < MINIMUM_PUZZLE_MOVES) continue;
+//                boolean hasLegalMoves = !board.legalMoves().isEmpty();
+//
+//                if (!hasLegalMoves) continue;
+        //TODO chyba powyzsze jest powtorzeniem
+//
+//                List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
+//
+//                if (correctMoveSequence == null) continue;
+//                int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
+//
+//                List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence);
+//                System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
+//                return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
+//
+//            } catch (Exception ignored) {
+//            }
+  //
+    //
+//        }
 
-            try {
-                board.loadFromFen(fen);
-
-                if (!fen.contains("K") || !fen.contains("k")) continue;
-
-                boolean sideToMoveChecked = board.isKingAttacked();
-
-                board.setSideToMove(board.getSideToMove().flip());
-                boolean opponentChecked = board.isKingAttacked();
-                board.setSideToMove(board.getSideToMove().flip());
-
-                if (sideToMoveChecked && opponentChecked) continue;
-//                if (opponentChecked){
-//                    board.setSideToMove(board.getSideToMove().flip());
-//                }; //TODO cos jest dziwnego
-
-                if (opponentChecked) continue;
-
-                List<Move> legalMoves = board.legalMoves();
-                if (legalMoves.size() < MINIMUM_PUZZLE_MOVES) continue;
-                boolean hasLegalMoves = !board.legalMoves().isEmpty();
-
-                if (!hasLegalMoves) continue;
-
-                List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
-
-                if (correctMoveSequence == null) continue;
-                int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
-
-                List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence);
-                System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
-                return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
-
-            } catch (Exception ignored) {
-            }
+        while(true){
+            GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
+            String fen = alghoritm.StartAlghoritm();
         }
     }
 
