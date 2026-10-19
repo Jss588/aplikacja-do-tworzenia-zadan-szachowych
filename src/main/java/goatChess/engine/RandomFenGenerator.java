@@ -99,60 +99,21 @@ public class RandomFenGenerator {
 
 
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
-//        Board board = new Board();
-//        board.setSideToMove(board.getSideToMove().flip()); board.getSideToMove().flip();
-//        while (true) {
-//            String fen;
-//            if (true){
-//                fen = generateRandomFen();
-//            }
-//            else {
-//                fen = generateFenListFromGame();
-//            }
-//
-//            try {
-//                board.loadFromFen(fen);
-//
-//                if (!fen.contains("K") || !fen.contains("k")) continue;
-//
-//                boolean sideToMoveChecked = board.isKingAttacked();
-//
-//                board.setSideToMove(board.getSideToMove().flip());
-//                boolean opponentChecked = board.isKingAttacked();
-//                board.setSideToMove(board.getSideToMove().flip());
-//
-//                if (sideToMoveChecked && opponentChecked) continue;
-////                if (opponentChecked){
-////                    board.setSideToMove(board.getSideToMove().flip());
-////                }; //TODO cos jest dziwnego podmienic fena trzeba
-//
-//                if (opponentChecked) continue;
-//
-//                List<Move> legalMoves = board.legalMoves();
-//                if (legalMoves.size() < MINIMUM_PUZZLE_MOVES) continue;
-//                boolean hasLegalMoves = !board.legalMoves().isEmpty();
-//
-//                if (!hasLegalMoves) continue;
-//        //TODO chyba powyzsze jest powtorzeniem
-//
-//                List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
-//
-//                if (correctMoveSequence == null) continue;
-//                int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
-//
-//                List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence);
-//                System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
-//                return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
-//
-//            } catch (Exception ignored) {
-//            }
-//
-//
-//        }
-
+        Board board = new Board();
         while(true){
             GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
             String fen = alghoritm.StartAlghoritm();
+            board.loadFromFen(fen);
+            List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
+
+            if (correctMoveSequence == null){
+                continue;
+            }
+            int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
+
+            List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence);
+            System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
+            return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
         }
     }
 
@@ -171,19 +132,19 @@ public class RandomFenGenerator {
                     endOfPuzzle = true;
                 }
 
-//                if (Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE
-//                ) {
-//                    endOfPuzzle = true;
-//                }
+                int score1 = moves[0].score();
+                int score2 = moves[1].score();
+                if ((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100)) {
+                } else {
+                    if (Math.abs(score1 - score2) < MOVES_CP_DIFFERENCE) {
+                        endOfPuzzle = true;
+                    }
 
-                if ((Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE ||
-                        Math.abs(((float) (moves[0].score())) / ((float) moves[1].score())) < MOVES_CP_PROPORTIONS) ||
-                        Math.abs(moves[1].score()) > MIN_SECOND_MOVE_CP_VALUE
-                ) {
-                    endOfPuzzle = true;
+//                    if (score2 > MIN_SECOND_MOVE_CP_VALUE) {
+//                        endOfPuzzle = true;
+//                    }
                 }
             }
-
             if (endOfPuzzle) {
                 if (!correctMoveSequence.isEmpty()) {
                     return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
