@@ -124,7 +124,7 @@ public class RandomFenGenerator {
 //                if (sideToMoveChecked && opponentChecked) continue;
 ////                if (opponentChecked){
 ////                    board.setSideToMove(board.getSideToMove().flip());
-////                }; //TODO cos jest dziwnego
+////                }; //TODO cos jest dziwnego podmienic fena trzeba
 //
 //                if (opponentChecked) continue;
 //
@@ -133,7 +133,7 @@ public class RandomFenGenerator {
 //                boolean hasLegalMoves = !board.legalMoves().isEmpty();
 //
 //                if (!hasLegalMoves) continue;
-        //TODO chyba powyzsze jest powtorzeniem
+//        //TODO chyba powyzsze jest powtorzeniem
 //
 //                List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
 //
@@ -146,8 +146,8 @@ public class RandomFenGenerator {
 //
 //            } catch (Exception ignored) {
 //            }
-  //
-    //
+//
+//
 //        }
 
         while(true){

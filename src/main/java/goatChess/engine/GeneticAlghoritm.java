@@ -23,11 +23,11 @@ public class GeneticAlghoritm {
     Random rand = new Random();
 //TODO usunac magiczne liczby
     GeneticAlghoritm(StockfishClient stockfishClient){
+        this.stockfishClient = stockfishClient;
         for (int i =0; i<SIZEOFPOPULATION; i++){
             String randomFen = RandomFenGenerator.generateRandomFen();
             population.add(new IndividualFitness(randomFen, FenToFitness(randomFen)));
         }
-        this.stockfishClient = stockfishClient;
     }
 
     public String StartAlghoritm(){
@@ -36,6 +36,9 @@ public class GeneticAlghoritm {
            if(population.get(0).fitness() < 1){ //TODO do przetestowania
                return population.get(0).individual();
            }
+           crossOver();
+           mutation();
+           nextPopulation();
         }
     }
 
@@ -45,13 +48,17 @@ public class GeneticAlghoritm {
         if (!fen.contains("K") || !fen.contains("k")) {
             return 10;
         }
-
+        try {
+            board.loadFromFen(fen);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         boolean sideToMoveChecked = board.isKingAttacked();
 
         board.setSideToMove(board.getSideToMove().flip());
         boolean opponentChecked = board.isKingAttacked();
         board.setSideToMove(board.getSideToMove().flip());
-        if (sideToMoveChecked && opponentChecked){
+        if (opponentChecked){
             return 10;
         }
         List<Move> legalMoves = board.legalMoves();
@@ -61,10 +68,21 @@ public class GeneticAlghoritm {
         if(legalMoves.size() == 1){
             return 8;
         }
-        moves = stockfishClient.getBestMoves(fen, 14, 2);
-        return Math.min(7,
+        try {
+            moves = stockfishClient.getBestMoves(fen, 8, 2);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        try {
+            if(moves[0].score().equals(moves[1].score())){
+            return 7;
+        }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return Math.min(6,
                 Math.max(moves[1].score(), 0.0F) +
-                Math.min(0.0F, moves[0].score() + Math.abs(1/ (moves[0].score() / moves[1].score()))));
+                Math.abs(Math.min(0.0F, moves[0].score())  + Math.abs(1/ (moves[0].score() - moves[1].score()))));
     }
 
     public static String crossoverFen(String parent1Fen, String parent2Fen) {
@@ -109,14 +127,53 @@ public class GeneticAlghoritm {
     }
 
 
-    private void mutation(String fen){
-        if(rand.nextDouble() < MUTATIONCHANCE){
-            //TODO mutation
+    //TODO chat cos odwalil, ze nie dziala goacik
+    public static String mutationFEN(String fen) {
+        String pieces = "pnrqbkPNRQBK";
+        Random rand = new Random();
+
+        String[] parts = fen.trim().split(" ");
+        StringBuilder board = new StringBuilder(parts[0]);
+
+        int action = rand.nextInt(3);
+        int pos = rand.nextInt(board.length());
+
+        switch (action) {
+            case 0 -> {
+                char randomPiece = pieces.charAt(rand.nextInt(pieces.length()));
+                board.setCharAt(pos, randomPiece);
+            }
+            case 1 -> {
+                if (board.length() > 5) {
+                    board.deleteCharAt(pos);
+                }
+            }
+            case 2 -> {
+                char randomPiece = pieces.charAt(rand.nextInt(pieces.length()));
+                board.insert(pos, randomPiece);
+            }
+        }
+
+        parts[0] = board.toString();
+        return String.join(" ", parts);
+    }
+
+
+    private void mutation(){
+        for (int i = 1; i<SIZEOFPOPULATION; i++){
+            if(rand.nextDouble() < MUTATIONCHANCE){
+               this.newPopulation.set(i, mutationFEN(this.newPopulation.get(i)));
+            }
         }
         //TODO
     }
 
     private void nextPopulation(){
-        //TODO
+        for (int i =0; i<SIZEOFPOPULATION; i++){
+            this.population.set(i, new IndividualFitness(this.newPopulation.get(i),
+                    FenToFitness(this.newPopulation.get(i))));
+        }
+        this.newPopulation.clear();
+        System.out.println();
     }
 }
