@@ -2,6 +2,7 @@ package goatChess.classification;
 
 import com.github.bhlangonijr.chesslib.*;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.data.PuzzleSequence;
 
 import java.util.*;
 
@@ -42,6 +43,54 @@ public class ChessUtils {
             case QUEEN -> 9;
             default -> 0;
         };
+    }
+
+    public static PuzzleSequence createSequence(String fen, List<Move> moves) {
+        List<Board> boards = new java.util.ArrayList<>();
+        Board board = new Board();
+        board.loadFromFen(fen);
+        for (Move move : moves) {
+            boards.add(board.clone());
+            board.doMove(move);
+        }
+        return new PuzzleSequence(boards, moves);
+    }
+
+    public static PuzzleSequence createSequenceFromBoard(Board startBoard, List<Move> moves) {
+        List<Board> boards = new java.util.ArrayList<>();
+        Board board = startBoard.clone();
+        for (Move move : moves) {
+            boards.add(board.clone());
+            board.doMove(move);
+        }
+        return new PuzzleSequence(boards, moves);
+    }
+
+    public static Square flipHorizontalSquare(Square square) {
+        int file = square.getFile().ordinal();
+        int rank = square.getRank().ordinal();
+        int flippedFile = 7 - file;
+        return Square.values()[rank * 8 + flippedFile];
+    }
+
+    public static Move flipHorizontalMove(Move move) {
+        Square flippedFrom = flipHorizontalSquare(move.getFrom());
+        Square flippedTo = flipHorizontalSquare(move.getTo());
+        Piece promotion = move.getPromotion();
+        return new Move(flippedFrom, flippedTo, promotion);
+    }
+
+    public static PuzzleSequence createFlippedSequence(String fen, List<Move> moves) {
+        Board board = new Board();
+        board.loadFromFen(fen);
+        Board flippedBoard = flipHorizontalBoard(board);
+
+        List<Move> flippedMoves = new ArrayList<>();
+        for (Move move : moves) {
+            flippedMoves.add(flipHorizontalMove(move));
+        }
+
+        return createSequenceFromBoard(flippedBoard, flippedMoves);
     }
 
     public static Boolean isAdvancedPawnMove(Move move, Board board) {

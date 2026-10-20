@@ -1,15 +1,14 @@
 package goatChess.classification;
-
-import com.github.bhlangonijr.chesslib.Board;
 import goatChess.data.Puzzle;
+import goatChess.data.PuzzleSequence;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static goatChess.classification.ChessUtils.createSequence;
 import static goatChess.classification.ChessUtils.getListOfMovesFromListOfStrings;
-import static goatChess.classification.PositionalMotifPuzzleClassifier.isAttractionPuzzle;
-import static goatChess.classification.PositionalMotifPuzzleClassifier.isDeflectionPuzzle;
+import static goatChess.classification.PositionalMotifPuzzleClassifier.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PositionalMotifPuzzleClassifierTest {
@@ -25,10 +24,8 @@ class PositionalMotifPuzzleClassifierTest {
                 1200
         );
 
-        Board board = new Board();
-        board.loadFromFen(attractionPuzzle.FEN());
-
-        boolean isAttraction = isAttractionPuzzle(board, attractionPuzzle.moveSequence());
+        PuzzleSequence sequence = createSequence(attractionPuzzle.FEN(), attractionPuzzle.moveSequence());
+        boolean isAttraction = isAttractionPuzzle(sequence);
 
         assertTrue(isAttraction);
     }
@@ -44,10 +41,8 @@ class PositionalMotifPuzzleClassifierTest {
                 800
         );
 
-        Board board = new Board();
-        board.loadFromFen(attractionPuzzle.FEN());
-
-        boolean isAttraction = isAttractionPuzzle(board, attractionPuzzle.moveSequence());
+        PuzzleSequence sequence = createSequence(attractionPuzzle.FEN(), attractionPuzzle.moveSequence());
+        boolean isAttraction = isAttractionPuzzle(sequence);
 
         assertTrue(isAttraction);
     }
@@ -63,10 +58,8 @@ class PositionalMotifPuzzleClassifierTest {
                 800
         );
 
-        Board board = new Board();
-        board.loadFromFen(deflectionPuzzle.FEN());
-
-        boolean isAttraction = isDeflectionPuzzle(board, deflectionPuzzle.moveSequence());
+        PuzzleSequence sequence = createSequence(deflectionPuzzle.FEN(), deflectionPuzzle.moveSequence());
+        boolean isAttraction = isDeflectionPuzzle(sequence);
 
         assertTrue(isAttraction);
     }
@@ -82,10 +75,8 @@ class PositionalMotifPuzzleClassifierTest {
                 800
         );
 
-        Board board = new Board();
-        board.loadFromFen(quietMovePuzzle.FEN());
-
-        assertTrue(PositionalMotifPuzzleClassifier.isQuietMovePuzzle(board, quietMovePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(quietMovePuzzle.FEN(), quietMovePuzzle.moveSequence());
+        assertTrue(isQuietMovePuzzle(sequence));
     }
 
     @Test
@@ -99,10 +90,8 @@ class PositionalMotifPuzzleClassifierTest {
                 800
         );
 
-        Board board = new Board();
-        board.loadFromFen(quietMovePuzzle.FEN());
-
-        assertTrue(PositionalMotifPuzzleClassifier.isQuietMovePuzzle(board, quietMovePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(quietMovePuzzle.FEN(), quietMovePuzzle.moveSequence());
+        assertTrue(isQuietMovePuzzle(sequence));
     }
 
     @Test
@@ -116,10 +105,8 @@ class PositionalMotifPuzzleClassifierTest {
                 800
         );
 
-        Board board = new Board();
-        board.loadFromFen(defensiveMovePuzzle.FEN());
-
-        assertTrue(PositionalMotifPuzzleClassifier.isDefensiveMovePuzzle(board, defensiveMovePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(defensiveMovePuzzle.FEN(), defensiveMovePuzzle.moveSequence());
+        assertTrue(isDefensiveMovePuzzle(sequence));
     }
 
     @Test
@@ -133,10 +120,8 @@ class PositionalMotifPuzzleClassifierTest {
                 800
         );
 
-        Board board = new Board();
-        board.loadFromFen(defensiveMovePuzzle.FEN());
-
-        assertTrue(PositionalMotifPuzzleClassifier.isDefensiveMovePuzzle(board, defensiveMovePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(defensiveMovePuzzle.FEN(), defensiveMovePuzzle.moveSequence());
+        assertTrue(isDefensiveMovePuzzle(sequence));
     }
 
     @Test
@@ -150,9 +135,77 @@ class PositionalMotifPuzzleClassifierTest {
                 800
         );
 
-        Board board = new Board();
-        board.loadFromFen(checkEscapeMovePuzzle.FEN());
+        PuzzleSequence sequence = createSequence(checkEscapeMovePuzzle.FEN(), checkEscapeMovePuzzle.moveSequence());
+        assertTrue(isCheckEscapePuzzle(sequence));
+    }
 
-        assertTrue(PositionalMotifPuzzleClassifier.isCheckEscapePuzzle(board, checkEscapeMovePuzzle.moveSequence()));
+    @Test
+    public void shouldDetectForkPuzzle() {
+        List<String> movesStringList = List.of("d5c7", "f8e8", "c7a8");
+        Puzzle forkPuzzle = new Puzzle(
+                "4k3/8/8/3N4/8/8/8/K7 w - - 0 1",
+                getListOfMovesFromListOfStrings(movesStringList),
+                new ArrayList<>(),
+                800
+        );
+
+        PuzzleSequence sequence = createSequence(forkPuzzle.FEN(), forkPuzzle.moveSequence());
+        assertTrue(isForkPuzzle(sequence));
+    }
+
+    @Test
+    public void shouldDetectHangingPiecePuzzle() {
+        List<String> movesStringList = List.of("d4d5");
+        Puzzle hangingPuzzle = new Puzzle(
+                "r1bqkbnr/pppp1ppp/8/4p3/3nP3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+                getListOfMovesFromListOfStrings(movesStringList),
+                new ArrayList<>(),
+                800
+        );
+
+        PuzzleSequence sequence = createSequence(hangingPuzzle.FEN(), hangingPuzzle.moveSequence());
+        assertTrue(isHangingPiecePuzzle(sequence));
+    }
+
+    @Test
+    public void shouldDetectSacrificePuzzle() {
+        List<String> movesStringList = List.of("f3e5", "d7e5", "d1h5");
+        Puzzle sacrificePuzzle = new Puzzle(
+                "r1bqkb1r/pppp1ppp/2n5/4p3/4n3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 4",
+                getListOfMovesFromListOfStrings(movesStringList),
+                new ArrayList<>(),
+                800
+        );
+
+        PuzzleSequence sequence = createSequence(sacrificePuzzle.FEN(), sacrificePuzzle.moveSequence());
+        assertTrue(isSacrificePuzzle(sequence));
+    }
+
+    @Test
+    public void shouldDetectXRayAttackPuzzle() {
+        List<String> movesStringList = List.of("e2e4", "e7e5", "f1b5", "c7c6", "b5c6");
+        Puzzle xRayPuzzle = new Puzzle(
+                "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+                getListOfMovesFromListOfStrings(movesStringList),
+                new ArrayList<>(),
+                800
+        );
+
+        PuzzleSequence sequence = createSequence(xRayPuzzle.FEN(), xRayPuzzle.moveSequence());
+        assertTrue(isXRayPuzzle(sequence));
+    }
+
+    @Test
+    public void shouldDetectDiscoveredAttackPuzzle() {
+        List<String> movesStringList = List.of("d5b6", "a7b6", "e4e5");
+        Puzzle discPuzzle = new Puzzle(
+                "r1bqkbnr/pppp1ppp/8/4p3/4P3/3N4/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+                getListOfMovesFromListOfStrings(movesStringList),
+                new ArrayList<>(),
+                800
+        );
+
+        PuzzleSequence sequence = createSequence(discPuzzle.FEN(), discPuzzle.moveSequence());
+        assertTrue(isDiscoveredAttackPuzzle(sequence));
     }
 }

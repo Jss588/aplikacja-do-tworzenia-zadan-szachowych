@@ -2,6 +2,7 @@ package goatChess.classification;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.data.PuzzleSequence;
 import goatChess.data.PuzzleType;
 
 import java.util.ArrayList;
@@ -11,8 +12,10 @@ import java.util.Random;
 public class PuzzleClassifier {
     public static List<PuzzleType> classifyPuzzleTypes(Board board, List<Move> bestMoveSequence, int positionEstimation) {
         List<PuzzleType> puzzleTypeList = new ArrayList<>();
+        List<Board> boardStates = generateBoardStates(board, bestMoveSequence);
+        PuzzleSequence puzzleSequence = new PuzzleSequence(boardStates, bestMoveSequence);
 
-        MatePuzzleClassifier.classifyMatePuzzle(board, bestMoveSequence, puzzleTypeList);
+        MatePuzzleClassifier.classifyMatePuzzle(puzzleSequence, puzzleTypeList);
         classifyAdvantage(puzzleTypeList, positionEstimation);
 
         Random random = new Random();
@@ -32,6 +35,19 @@ public class PuzzleClassifier {
         else {
             puzzleTypeList.add(PuzzleType.EQUALITY);
         }
+    }
+
+    public static List<Board> generateBoardStates(Board board, List<Move> bestMoveSequence) {
+        List<Board> boardStates = new ArrayList<>();
+        Board currentBoard = board.clone();
+        boardStates.add(currentBoard.clone());
+
+        for (Move move : bestMoveSequence) {
+            currentBoard.doMove(move);
+            boardStates.add(currentBoard.clone());
+        }
+
+        return boardStates;
     }
 
 }
