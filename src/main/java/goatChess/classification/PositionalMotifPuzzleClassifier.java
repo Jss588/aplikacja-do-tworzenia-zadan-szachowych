@@ -82,7 +82,7 @@ public class PositionalMotifPuzzleClassifier {
         }
 
         if (isIntermezzo(puzzleSequence)) {
-            puzzleTypeList.add(PuzzleType.INTERMEZZO);
+                puzzleTypeList.add(PuzzleType.INTERMEZZO);
         }
 
         if (isPinPreventsAttack(puzzleSequence) || isPinPreventsEscape(puzzleSequence)) {

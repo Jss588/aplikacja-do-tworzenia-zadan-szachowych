@@ -36,6 +36,35 @@ public enum PuzzleType {
     SKEWER("Szpila", "Atak na cenną figurę, która musi uciekać, odsłaniając słabszą bierkę za nią."),
     DISCOVERED_ATTACK("Atak z odsłony", "Ruch jedną bierką otwiera linię ataku dla innej figury."),
 
+    ADVANCED_PAWN("Zaawansowany pion", "Zadania skupione wokół wykorzystania zaawansowanych pionów."),
+    DOUBLE_CHECK("Podwójny szach", "Zadania skupione wokół podwójnego szacha, często z udziałem wieży i hetmana."),
+    QUIET_MOVE("Cichy ruch", "Zadania skupione wokół subtelnych ruchów, które nie są oczywiste."),
+    SACRIFICE("Poświęcenie", "Zadania skupione wokół poświęcania figur w celu uzyskania przewagi."),
+    X_RAY_ATTACK("Atak rentgenowski", "Zadania skupione wokół ataków, które przechodzą przez bierki przeciwnika."),
+    HANGING_PIECE("Wisząca bierka", "Zadania skupione wokół atakowania niechronionych bierek przeciwnika."),
+    TRAPPED_PIECE("Uwięziona bierka", "Zadania skupione wokół atakowania bierek przeciwnika, które nie mogą się ruszyć."),
+    EXPOSED_KING("Odsłonięty król", "Zadania skupione wokół atakowania króla przeciwnika, który jest odsłonięty."),
+    COLLINEAR_MOVE("Ruchy kolinearne", "Zadania skupione wokół ruchów, które tworzą linię ataku lub obrony."),
+    INTERFERENCE("Przeszkadzanie", "Zadania skupione wokół blokowania linii ataku przeciwnika."),
+    INTERMEZZO("Intermezzo", "Zadania skupione wokół wstrzyknięcia nieoczekiwanego ruchu w trakcie rozgrywki."),
+    ATTACKING_F2_F7("Atak na f2/f7", "Zadania skupione wokół atakowania słabych punktów w pozycji przeciwnika."),
+    CLEARANCE("Czyszczenie", "Zadania skupione wokół usuwania bierek przeciwnika z kluczowych pól."),
+    EN_PASSANT("Bicie w przelocie", "Zadania skupione wokół reguły bicia w przelocie."),
+    CASTLING("Roszada", "Zadania skupione wokół roszady i jej konsekwencji w grze."),
+    PROMOTION("Promocja", "Zadania skupione wokół promocji pionka do figury wyższej wartości."),
+    UNDER_PROMOTION("Podpromocja", "Zadania skupione wokół promocji pionka do figury niższej wartości niż hetman."),
+    CAPTURING_DEFENDER("Atak na obrońcę", "Zadania skupione wokół atakowania bierek przeciwnika, które są obrońcami."),
+
+    PAWN_ENDGAME("Końcówka pionowa", "Zadania skupione wokół końcówek z udziałem pionów."),
+    ROOK_ENDGAME("Końcówka wieżowa", "Zadania skupione wokół końcówek z udziałem wież."),
+    BISHOP_ENDGAME("Końcówka gońcowa", "Zadania skupione wokół końcówek z udziałem gońców."),
+    KNIGHT_ENDGAME("Końcówka skoczkowa", "Zadania skupione wokół końcówek z udziałem skoczków."),
+    QUEEN_ENDGAME("Końcówka hetmańska", "Zadania skupione wokół końcówek z udziałem hetmanów."),
+    QUEEN_ROOK_ENDGAME("Końcówka hetmańsko-wieżowa", "Zadania skupione wokół końcówek z udziałem hetmanów i wież."),
+
+    KINGSIDE_ATTACK("Atak na skrzydle królewskim", "Zadania skupione wokół ataku na pozycję króla przeciwnika."),
+    QUEENSIDE_ATTACK("Atak na skrzydle hetmańskim", "Zadania skupione wokół ataku na pozycję hetmana przeciwnika."),
+
     ENDGAME("Gra końcowa", "Zadania skupione wokół precyzji w końcówkach."),
     RANDOM("Losowe zadanie", "Miks różnych motywów taktycznych.");
 
