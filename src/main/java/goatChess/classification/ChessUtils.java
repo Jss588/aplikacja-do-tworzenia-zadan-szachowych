@@ -243,7 +243,7 @@ public class ChessUtils {
         return attackers;
     }
 
-    private static boolean pieceAttacksSquare(Board board, Square from, Square to, Piece piece) {
+    public static boolean pieceAttacksSquare(Board board, Square from, Square to, Piece piece) {
         if (from == to) return false;
 
         int rankDiff = to.getRank().ordinal() - from.getRank().ordinal();
@@ -273,7 +273,7 @@ public class ChessUtils {
         }
     }
 
-    private static boolean isPathClear(Board board, Square from, Square to) {
+    public static boolean isPathClear(Board board, Square from, Square to) {
         int rankStep = Integer.compare(to.getRank().ordinal(), from.getRank().ordinal());
         int fileStep = Integer.compare(to.getFile().ordinal(), from.getFile().ordinal());
 
@@ -478,6 +478,10 @@ public class ChessUtils {
 
     public static boolean isAttractionPiece(Piece piece){
         return ATTRACTION_PIECE_TYPES.contains(piece.getPieceType());
+    }
+
+    public static boolean isRayPieceType(PieceType pieceType) {
+        return RAY_PIECE_TYPES.contains(pieceType);
     }
 
     public static Board flipHorizontalBoard(Board board){

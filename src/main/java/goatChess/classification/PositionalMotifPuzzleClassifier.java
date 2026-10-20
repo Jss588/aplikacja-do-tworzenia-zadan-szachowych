@@ -25,8 +25,118 @@ public class PositionalMotifPuzzleClassifier {
             puzzleTypeList.add(PuzzleType.OVERLOADING);
         }
 
+        if (isAdvancedPawnPuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.ADVANCED_PAWN);
+        }
+
+        if (isDoubleCheckPuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.DOUBLE_CHECK);
+        }
+
+        if (isQuietMovePuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.QUIET_MOVE);
+        }
+
         if (isDefensiveMovePuzzle(puzzleSequence) || isCheckEscapePuzzle(puzzleSequence)) {
             puzzleTypeList.add(PuzzleType.DEFENSIVE_MOVE);
+        }
+
+        if (isSacrifice(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.SACRIFICE);
+        }
+
+        if (isXRayPuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.X_RAY_ATTACK);
+        }
+
+        if (isForkPuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.FORK);
+        }
+
+        if (isHangingPiecePuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.HANGING_PIECE);
+        }
+
+        if (isTrappedPiecePuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.TRAPPED_PIECE);
+        }
+
+        if (isDiscoveredAttackPuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.DISCOVERED_ATTACK);
+        }
+
+        if (isExposedKingPuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.EXPOSED_KING);
+        }
+
+        if (isSkewerPuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.SKEWER);
+        }
+
+        if (isCollinearPuzzle(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.COLLINEAR_MOVE);
+        }
+
+        if (isSelfInterference(puzzleSequence) || isInterference(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.INTERFERENCE);
+        }
+
+        if (isIntermezzo(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.INTERMEZZO);
+        }
+
+        if (isPinPreventsAttack(puzzleSequence) || isPinPreventsEscape(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.PIN);
+        }
+
+        if (isAttackingF2F7(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.ATTACKING_F2_F7);
+        }
+
+        if (isClearance(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.CLEARANCE);
+        }
+
+        if (isEnPassant(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.EN_PASSANT);
+        }
+
+        if (isCastling(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.CASTLING);
+        }
+
+        if (isPromotion(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.PROMOTION);
+        }
+
+        if (isUnderPromotion(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.UNDER_PROMOTION);
+        }
+
+        if (isCapturingDefender(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.CAPTURING_DEFENDER);
+        }
+
+        if (isPieceEndgame(puzzleSequence, PieceType.PAWN)) {
+            puzzleTypeList.add(PuzzleType.PAWN_ENDGAME);
+        } else if (isPieceEndgame(puzzleSequence, PieceType.QUEEN)) {
+            puzzleTypeList.add(PuzzleType.QUEEN_ENDGAME);
+        } else if (isPieceEndgame(puzzleSequence, PieceType.ROOK)) {
+            puzzleTypeList.add(PuzzleType.ROOK_ENDGAME);
+        } else if (isPieceEndgame(puzzleSequence, PieceType.BISHOP)) {
+            puzzleTypeList.add(PuzzleType.BISHOP_ENDGAME);
+        } else if (isPieceEndgame(puzzleSequence, PieceType.KNIGHT)) {
+            puzzleTypeList.add(PuzzleType.KNIGHT_ENDGAME);
+        } else if (isQueenRookEndgame(puzzleSequence)) {
+            puzzleTypeList.add(PuzzleType.QUEEN_ROOK_ENDGAME);
+        }
+
+        if (!puzzleTypeList.contains(PuzzleType.BACK_RANK_MATE) && !puzzleTypeList.contains(PuzzleType.FORK)) {
+            if (isKingsideAttack(puzzleSequence)) {
+                puzzleTypeList.add(PuzzleType.KINGSIDE_ATTACK);
+            } else if (isQueensideAttack(puzzleSequence)) {
+                puzzleTypeList.add(PuzzleType.QUEENSIDE_ATTACK);
+            }
         }
     }
 
@@ -592,5 +702,366 @@ public class PositionalMotifPuzzleClassifier {
             curFile += fileStep;
         }
         return between;
+    }
+
+    public static boolean isSelfInterference(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        for (int i = 3; i < moves.size(); i += 2) {
+            Board prevBoard = boards.get(i);
+            Move move = moves.get(i);
+            Square square = move.getTo();
+            Piece capture = prevBoard.getPiece(square);
+            if (capture != Piece.NONE && isHanging(prevBoard, square)) {
+                Board initBoard = boards.get(i - 2);
+                List<Square> defenders = getAttackers(initBoard, square, capture.getPieceSide());
+                Square defender = defenders.isEmpty() ? null : defenders.get(0);
+                Piece defenderPiece = defender != null ? initBoard.getPiece(defender) : Piece.NONE;
+                if (defender != null && defenderPiece != Piece.NONE && isRayPieceType(defenderPiece.getPieceType())) {
+                    Move parentMove = moves.get(i - 1);
+                    if (parentMove != null && getSquaresBetween(square, defender).contains(parentMove.getTo())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isInterference(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        for (int i = 3; i < moves.size(); i += 2) {
+            Board prevBoard = boards.get(i);
+            Move move = moves.get(i);
+            Square square = move.getTo();
+            Piece capture = prevBoard.getPiece(square);
+            Move parentMove = moves.get(i - 1);
+            if (capture != Piece.NONE && !square.equals(parentMove.getTo()) && isHanging(prevBoard, square)) {
+                if (i >= 5) {
+                    Board initBoard = boards.get(i - 3);
+                    List<Square> defenders = getAttackers(initBoard, square, capture.getPieceSide());
+                    Square defender = defenders.isEmpty() ? null : defenders.get(0);
+                    Piece defenderPiece = defender != null ? initBoard.getPiece(defender) : Piece.NONE;
+                    if (defender != null && defenderPiece != Piece.NONE && isRayPieceType(defenderPiece.getPieceType())) {
+                        Move interferingMove = moves.get(i - 2);
+                        if (interferingMove != null && getSquaresBetween(square, defender).contains(interferingMove.getTo())) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isIntermezzo(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
+        for (int i = 3; i < moves.size(); i += 2) {
+            Move move = moves.get(i);
+            if (isCaptureMove(boards.get(i), move)) {
+                Square captureSquare = move.getTo();
+                Move opMove = moves.get(i - 1);
+                Board prevPovBoard = boards.get(i - 2);
+                if (!getAttackers(prevPovBoard, captureSquare, pov.flip()).contains(opMove.getFrom())) {
+                    if (!prevPovBoard.getPiece(moves.get(i - 2).getTo()).equals(captureSquare)) {
+                        Move prevOpMove = moves.get(i - 3);
+                        if (prevOpMove.getTo().equals(captureSquare) && isCaptureMove(boards.get(i - 3), prevOpMove)) {
+                            Board prevOpBoard = boards.get(i - 3);
+                            if (prevOpBoard.isMoveLegal(move, true)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isPinPreventsAttack(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
+        for (int i = 1; i < moves.size(); i += 2) {
+            Board board = boards.get(i);
+            for (Square square : Square.values()) {
+                Piece piece = board.getPiece(square);
+                if (piece == Piece.NONE || piece.getPieceSide() == pov) continue;
+                if (isPinned(board, square)) {
+                    for (Square attack : squareAttacks(board, square)) {
+                        Piece attacked = board.getPiece(attack);
+                        if (attacked != Piece.NONE && attacked.getPieceSide() == pov) {
+                            if (getPieceValue(attacked) > getPieceValue(piece) || isHanging(board, attack)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isPinPreventsEscape(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
+        for (int i = 1; i < moves.size(); i += 2) {
+            Board board = boards.get(i);
+            for (Square pinnedSquare : Square.values()) {
+                Piece pinnedPiece = board.getPiece(pinnedSquare);
+                if (pinnedPiece == Piece.NONE || pinnedPiece.getPieceSide() == pov) continue;
+                if (isPinned(board, pinnedSquare)) {
+                    for (Square attackerSquare : getAttackers(board, pinnedSquare, pov)) {
+                        Piece attacker = board.getPiece(attackerSquare);
+                        if (attacker != Piece.NONE) {
+                            if (getPieceValue(pinnedPiece) > getPieceValue(attacker)) {
+                                return true;
+                            }
+                            if (isHanging(board, pinnedSquare) && getAttackers(board, attackerSquare, pov.flip()).isEmpty()) {
+                                for (Move m : board.legalMoves()) {
+                                    if (m.getFrom() == pinnedSquare && !isPinned(board, m.getTo())) {
+                                        return true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isAttackingF2F7(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
+        for (int i = 1; i < moves.size(); i += 2) {
+            Move move = moves.get(i);
+            Square square = move.getTo();
+            if (boards.get(i).getPiece(square) != Piece.NONE && (square == Square.F2 || square == Square.F7)) {
+                Square kingSq = (square == Square.F7) ? Square.E8 : Square.E1;
+                Piece king = boards.get(i + 1).getPiece(kingSq);
+                if (king != Piece.NONE && king.getPieceType() == PieceType.KING && king.getPieceSide() != pov) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isKingsideAttack(PuzzleSequence puzzleSequence) {
+        return isSideAttack(puzzleSequence, 7, List.of(6, 7), 20);
+    }
+
+    public static boolean isQueensideAttack(PuzzleSequence puzzleSequence) {
+        return isSideAttack(puzzleSequence, 0, List.of(0, 1, 2), 18);
+    }
+
+    private static boolean isSideAttack(PuzzleSequence puzzleSequence, int cornerFile, List<Integer> kingFiles, int nbPieces) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        if (boards.isEmpty()) return false;
+        Side pov = boards.get(0).getSideToMove();
+        Board initBoard = boards.get(0);
+        Square kingSquare = getKingSquare(initBoard, pov.flip());
+        int backRank = pov == Side.WHITE ? 0 : 7;
+        if (kingSquare == null || kingSquare.getRank().ordinal() != backRank || !kingFiles.contains(kingSquare.getFile().ordinal())) {
+            return false;
+        }
+        int totalPieces = 0;
+        for (Square s : Square.values()) {
+            if (initBoard.getPiece(s) != Piece.NONE) totalPieces++;
+        }
+        if (totalPieces < nbPieces) return false;
+        boolean hasCheck = false;
+        for (int i = 1; i < moves.size(); i += 2) {
+            if (boards.get(i + 1).isKingAttacked()) {
+                hasCheck = true;
+                break;
+            }
+        }
+        if (!hasCheck) return false;
+
+        int score = 0;
+        Square corner = Square.values()[backRank * 8 + cornerFile];
+        for (int i = 1; i < moves.size(); i += 2) {
+            Move move = moves.get(i);
+            int cornerDist = Math.max(Math.abs(corner.getFile().ordinal() - move.getTo().getFile().ordinal()),
+                    Math.abs(corner.getRank().ordinal() - move.getTo().getRank().ordinal()));
+            if (boards.get(i + 1).isKingAttacked()) {
+                score += 1;
+            }
+            if (isCaptureMove(boards.get(i), move) && cornerDist <= 3) {
+                score += 1;
+            } else if (cornerDist >= 5) {
+                score -= 1;
+            }
+        }
+        return score >= 2;
+    }
+
+    public static boolean isClearance(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        for (int i = 3; i < moves.size(); i += 2) {
+            Board board = boards.get(i + 1);
+            Board prevBoard = boards.get(i);
+            Move move = moves.get(i);
+            if (prevBoard.getPiece(move.getTo()) == Piece.NONE) {
+                Piece piece = board.getPiece(move.getTo());
+                if (piece != Piece.NONE && isRayPieceType(piece.getPieceType())) {
+                    Move prevMove = moves.get(i - 2);
+                    if (prevMove.getPromotion() == Piece.NONE && !prevMove.getTo().equals(move.getFrom()) && !prevMove.getTo().equals(move.getTo()) && !board.isKingAttacked()) {
+                        Set<Square> between = getSquaresBetween(move.getFrom(), move.getTo());
+                        if (prevMove.getFrom().equals(move.getTo()) || between.contains(prevMove.getFrom())) {
+                            Board grandpaBoard = boards.get(i - 2);
+                            if (grandpaBoard.getPiece(prevMove.getTo()) == Piece.NONE || isInBadSpot(grandpaBoard, prevMove.getTo())) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isEnPassant(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        for (int i = 1; i < moves.size(); i += 2) {
+            Move move = moves.get(i);
+            Board prevBoard = boards.get(i);
+            Piece moved = prevBoard.getPiece(move.getFrom());
+            if (moved != Piece.NONE && moved.getPieceType() == PieceType.PAWN &&
+                    move.getFrom().getFile() != move.getTo().getFile() &&
+                    prevBoard.getPiece(move.getTo()) == Piece.NONE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isCastling(PuzzleSequence puzzleSequence) {
+        List<Board> movesList = puzzleSequence.boardStates();
+        for (int i = 1; i < puzzleSequence.moveSequence().size(); i += 2) {
+            if (isCastlingMove(puzzleSequence.moveSequence().get(i), movesList.get(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isPromotion(PuzzleSequence puzzleSequence) {
+        for (int i = 1; i < puzzleSequence.moveSequence().size(); i += 2) {
+            Move m = puzzleSequence.moveSequence().get(i);
+            if (m.getPromotion() != Piece.NONE && m.getPromotion() != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isUnderPromotion(PuzzleSequence puzzleSequence) {
+        for (int i = 1; i < puzzleSequence.moveSequence().size(); i += 2) {
+            Move m = puzzleSequence.moveSequence().get(i);
+            Board b = puzzleSequence.boardStates().get(i + 1);
+            if (b.isMated()) {
+                if (m.getPromotion() == Piece.WHITE_KNIGHT || m.getPromotion() == Piece.BLACK_KNIGHT) {
+                    return true;
+                }
+                return false;
+            } else if (m.getPromotion() != Piece.NONE && m.getPromotion() != null) {
+                PieceType promoType = m.getPromotion().getPieceType();
+                if (promoType != PieceType.QUEEN) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isCapturingDefender(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
+        for (int i = 3; i < moves.size(); i += 2) {
+            Board board = boards.get(i + 1);
+            Board prevBoard = boards.get(i);
+            Move move = moves.get(i);
+            Piece capture = prevBoard.getPiece(move.getTo());
+            Piece moved = prevBoard.getPiece(move.getFrom());
+            if (board.isMated()) continue;
+            if (capture != Piece.NONE && moved.getPieceType() != PieceType.KING &&
+                    getPieceValue(capture) <= getPieceValue(moved) &&
+                    isHanging(prevBoard, move.getTo()) &&
+                    !moves.get(i - 1).getTo().equals(move.getTo())) {
+                Board grandpaBoard = boards.get(i - 2);
+                Move prevMove = moves.get(i - 2);
+                if (!grandpaBoard.isKingAttacked() && !prevMove.getTo().equals(move.getFrom())) {
+                    Board initBoard = boards.get(i - 3);
+                    Square defenderSquare = prevMove.getTo();
+                    List<Square> attackers = getAttackers(initBoard, move.getTo(), pov.flip());
+                    if (attackers.contains(defenderSquare) && !initBoard.isKingAttacked()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isPieceEndgame(PuzzleSequence puzzleSequence, PieceType pieceType) {
+        List<Board> boards = puzzleSequence.boardStates();
+        for (int idx : List.of(0, 1)) {
+            if (idx >= boards.size()) continue;
+            Board board = boards.get(idx);
+            boolean hasPiece = false;
+            for (Square s : Square.values()) {
+                Piece p = board.getPiece(s);
+                if (p != Piece.NONE && p.getPieceType() == pieceType) {
+                    hasPiece = true;
+                    break;
+                }
+            }
+            if (!hasPiece) return false;
+            for (Square s : Square.values()) {
+                Piece p = board.getPiece(s);
+                if (p != Piece.NONE) {
+                    PieceType t = p.getPieceType();
+                    if (t != PieceType.KING && t != PieceType.PAWN && t != pieceType) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    public static boolean isQueenRookEndgame(PuzzleSequence puzzleSequence) {
+        List<Board> boards = puzzleSequence.boardStates();
+        for (int idx : List.of(0, 1)) {
+            if (idx >= boards.size()) continue;
+            Board board = boards.get(idx);
+            int queens = 0;
+            boolean hasRook = false;
+            boolean valid = true;
+            for (Square s : Square.values()) {
+                Piece p = board.getPiece(s);
+                if (p != Piece.NONE) {
+                    PieceType t = p.getPieceType();
+                    if (t == PieceType.QUEEN) queens++;
+                    else if (t == PieceType.ROOK) hasRook = true;
+                    else if (t != PieceType.PAWN && t != PieceType.KING) valid = false;
+                }
+            }
+            if (!valid || queens != 1 || !hasRook) return false;
+        }
+        return true;
     }
 }
