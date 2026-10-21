@@ -425,6 +425,25 @@ public class ChessUtils {
         return ax + ay == bx + by && bx + by == cx + cy; // same diagonal /
     }
 
+    public static Set<Square> getSquaresBetween(Square a, Square b) {
+        Set<Square> between = new HashSet<>();
+        if (a == b) return between;
+        int rankStep = Integer.compare(b.getRank().ordinal(), a.getRank().ordinal());
+        int fileStep = Integer.compare(b.getFile().ordinal(), a.getFile().ordinal());
+        int rankDiff = Math.abs(b.getRank().ordinal() - a.getRank().ordinal());
+        int fileDiff = Math.abs(b.getFile().ordinal() - a.getFile().ordinal());
+        if (rankDiff != 0 && fileDiff != 0 && rankDiff != fileDiff) return between;
+
+        int rank = a.getRank().ordinal() + rankStep;
+        int file = a.getFile().ordinal() + fileStep;
+        while (rank != b.getRank().ordinal() || file != b.getFile().ordinal()) {
+            between.add(Square.values()[rank * 8 + file]);
+            rank += rankStep;
+            file += fileStep;
+        }
+        return between;
+    }
+
     public static boolean isMateMove(Board board, List<Move> sequence) {
         Board tempBoard = board.clone();
         doMovesTillEndOfMoveSequence(tempBoard, sequence);
