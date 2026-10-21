@@ -45,13 +45,13 @@ public class StockfishClient {
             sendCommand("position fen " + fen);
             sendCommand("go depth " + depth);
 
-            MoveInfo[] moves = new MoveInfo[5];
+            MoveInfo[] moves = new MoveInfo[numberOfMoves];
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.contains("multipv")) {
                     MoveInfo move = parseLine(line);
                     int mpv = Integer.parseInt(line.split("multipv ")[1].split(" ")[0]);
-                    if (mpv >= 1 && mpv <= 5) moves[mpv - 1] = move;
+                    if (mpv >= 1 && mpv <= numberOfMoves) moves[mpv - 1] = move;
                 }
                 if (line.startsWith("bestmove")) break;
             }
