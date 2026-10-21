@@ -50,7 +50,7 @@ public class Gra extends JFrame {
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
-        //generateMultiplePuzzles();
+        generateMultiplePuzzles();
     }
 
     public static void generateMultiplePuzzles() {
