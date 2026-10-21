@@ -121,7 +121,7 @@ public class RandomFenGenerator {
         Board tempBoard = board.clone();
         List<Move> correctMoveSequence = new java.util.ArrayList<>();
         boolean endOfPuzzle = false;
-
+        //TODO do przejrzenia
         while (!endOfPuzzle) {
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
 
