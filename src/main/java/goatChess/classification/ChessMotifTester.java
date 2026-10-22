@@ -25,10 +25,11 @@ public class ChessMotifTester {
         Path path = Paths.get(testDatasetPath);
         List<String> lines = Files.readAllLines(path);
         if (lines.isEmpty()) {
-            System.out.println("The test dupa dataset is empty.");
+            System.out.println("The test dataset is empty.");
             return;
         }
-        for (String line : lines) {
+        for (int i = 1; i < lines.size();i++) {
+            String line = lines.get(i);
             String[] parts = line.split(",");
 
             String fen = parts[1];
@@ -39,8 +40,6 @@ public class ChessMotifTester {
             List<String> moveStrings = List.of(moveSequence.split(" "));
             List<String> motifs = List.of(puzzleMotifs.split(" "));
 
-            moveStrings = moveStrings.subList(1, moveStrings.size()); // Skip the first move (the opponent's move)
-
             List<Move> moves = new ArrayList<>();
             for (String move: moveStrings) {
                 Square from = Square.fromValue(move.substring(0, 2).toUpperCase());
@@ -49,11 +48,23 @@ public class ChessMotifTester {
                  moves.add(new Move(from, to));
             }
 
+            Move opponentMove = moves.get(0); // Get the first move (the opponent's move)
+            moves = moves.subList(1, moveStrings.size()); // Skip the first move (the opponent's move)
+
             Board board = new Board();
             board.loadFromFen(fen);
 
-            List<PuzzleType> classifiedPuzzles = PuzzleClassifier.classifyPuzzleTypes(board, moves, rating);
-            System.out.println(classifiedPuzzles);
+            board.doMove(opponentMove);
+//dupa
+            try {
+                List<PuzzleType> classifiedPuzzles = PuzzleClassifier.classifyPuzzleTypes(board, moves, rating);
+                System.out.println(i);
+                System.out.println(classifiedPuzzles);
+                System.out.println(motifs);
+            } catch (Exception e) {
+                System.out.println("Error classifying puzzle at line " + (i + 1) + ": " + e.getMessage());
+                continue; // Skip to the next puzzle
+            }
         }
 
     }

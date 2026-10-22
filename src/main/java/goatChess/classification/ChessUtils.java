@@ -214,12 +214,12 @@ public class ChessUtils {
             return true;
         }
 
-        for (Square attackerSq : getAttackers(board, square, opponentColor)) {
+        for (Square attackerSq : getAttackers(board,  square, opponentColor)) {
             Piece attackerPiece = board.getPiece(attackerSq);
 
             if (RAY_PIECE_TYPES.contains(attackerPiece.getPieceType())) {
                 Board tempBoard = board.clone();
-                tempBoard.setPiece(Piece.NONE, attackerSq);
+                tempBoard.unsetPiece(attackerPiece, attackerSq);
 
                 if (!getAttackers(tempBoard, square, targetPieceSide).isEmpty()) {
                     return true;
@@ -377,7 +377,8 @@ public class ChessUtils {
             Piece attackerPiece = board.getPiece(attackerSq);
             if (RAY_PIECE_TYPES.contains(attackerPiece.getPieceType())) {
                 Board tempBoard = board.clone();
-                tempBoard.setPiece(Piece.NONE, square);
+
+                tempBoard.unsetPiece(attackerPiece, attackerSq);
 
                 if (tempBoard.isKingAttacked()) {
                     return true;

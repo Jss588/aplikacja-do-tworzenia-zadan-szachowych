@@ -43,10 +43,13 @@ public class PuzzleClassifier {
         Board currentBoard = board.clone();
         boardStates.add(currentBoard.clone());
 
-        for (Move move : bestMoveSequence) {
+        for (int i = 0; i < bestMoveSequence.size() - 1; i++) {
+            Move move = bestMoveSequence.get(i);
             currentBoard.doMove(move);
             boardStates.add(currentBoard.clone());
         }
+
+
 
         return boardStates;
     }
