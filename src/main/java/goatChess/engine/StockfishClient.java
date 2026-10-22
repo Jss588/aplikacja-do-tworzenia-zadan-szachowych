@@ -88,7 +88,7 @@ public class StockfishClient {
                         String pvPart = line.split(" pv ")[1];
                         String[] moves = pvPart.split(" ");
 
-                        Move move = new Move(moves[0], null); // Twój konstruktor Move
+                        Move move = new Move(moves[0], null);
                         Move response = (moves.length > 1) ? new Move(moves[1], null) : null;
 
                         results[mpv - 1] = new MoveInfoAndResponse(move, score, response, null);

@@ -84,6 +84,10 @@ public enum PuzzleType {
         return VALUES.get(random.nextInt(SIZE));
     }
 
+    public static List<PuzzleType> getAllPuzzleTypes() {
+        return VALUES;
+    }
+
     @Override
     public String toString() {
         return displayName;

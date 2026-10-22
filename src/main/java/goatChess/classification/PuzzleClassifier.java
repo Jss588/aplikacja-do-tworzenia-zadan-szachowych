@@ -15,8 +15,9 @@ public class PuzzleClassifier {
         List<Board> boardStates = generateBoardStates(board, bestMoveSequence);
         PuzzleSequence puzzleSequence = new PuzzleSequence(boardStates, bestMoveSequence);
 
-//        MatePuzzleClassifier.classifyMatePuzzle(puzzleSequence, puzzleTypeList);
-//        classifyAdvantage(puzzleTypeList, positionEstimation);
+        MatePuzzleClassifier.classifyMatePuzzle(puzzleSequence, puzzleTypeList);
+        PositionalMotifPuzzleClassifier.classifyPositionalMotifPuzzle(puzzleSequence, puzzleTypeList);
+        classifyAdvantage(puzzleTypeList, positionEstimation);
 
         Random random = new Random();
         for (int i = 1; i < random.nextInt(5) + 2; i++) {
