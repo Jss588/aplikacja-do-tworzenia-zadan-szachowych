@@ -50,11 +50,11 @@ public class Gra extends JFrame {
         pack();
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
-        //generateMultiplePuzzles();
+        generateMultiplePuzzles();
     }
 
     public static void generateMultiplePuzzles() {
-        startMaiaEngines();
+        //startMaiaEngines();
         for (int i = 0; i < 8; i++) {
             puzzleStockfish[i] = new StockfishClient();
             puzzleStockfish[i].startEngine();
@@ -104,5 +104,9 @@ public class Gra extends JFrame {
         this.boardPanel.updateBestMovesAsync(puzzle.FEN());
 
         this.boardPanel.repaint();
+    }
+
+    public static Gra giveReference(){
+        return (Gra) SwingUtilities.getWindowAncestor(Gra.getFrames()[0]);
     }
 }

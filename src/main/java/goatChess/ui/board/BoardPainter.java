@@ -24,28 +24,21 @@ public class BoardPainter {
                 g.setColor(ColorPalette.getSquareColor(f, r));
                 g.fillRect(f * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE);
 
-                Square sq = Square.squareAt((BOARD_SIZE - 1 - r) * BOARD_SIZE + f);
-                Piece p = board.getPiece(sq);
+                Square square = Square.squareAt((BOARD_SIZE - 1 - r) * BOARD_SIZE + f);
+                Piece p = board.getPiece(square);
 
-                if (state.getCheckSquare() != null && sq == state.getCheckSquare()) {
+                if (state.getCheckSquare() != null && square == state.getCheckSquare()) {
                     g.setColor(ColorPalette.CHECK_SQUARE_COLOR);
                     g.fillRect(f * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE);
                 }
-                if (state.getSelectedSquare() != null && sq == state.getSelectedSquare() && state.getSelectedSquare() != state.getCheckSquare()) {
+                if (state.getSelectedSquare() != null && square == state.getSelectedSquare() && state.getSelectedSquare() != state.getCheckSquare()) {
                     g.setColor(ColorPalette.SELECTED_SQUARE_COLOR);
                     g.fillRect(f * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE);
                 }
-                if (!legalMoves.isEmpty() && legalMoves.contains(new Move(state.getSelectedSquare(), sq))) {
-                    g.setColor(ColorPalette.MOVE_DOT_COLOR);
-                    if (board.getPiece(sq) == Piece.NONE) {
-                        g.fillOval(f * TILE_SIZE + BoardPanel.MOVE_DOT_DISPLACEMENT, r * TILE_SIZE + BoardPanel.MOVE_DOT_DISPLACEMENT, BoardPanel.MOVE_DOT_SIZE, BoardPanel.MOVE_DOT_SIZE);
-                    } else {
-                        g.fillOval(f * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-                        g.setColor(ColorPalette.getSquareColor(f, r));
-                        g.fillOval(f * TILE_SIZE + BoardPanel.CAPTURE_INNER_CIRCLE_DISPLACEMENT, r * TILE_SIZE + BoardPanel.CAPTURE_INNER_CIRCLE_DISPLACEMENT, BoardPanel.CAPTURE_INNER_CIRCLE_SIZE, BoardPanel.CAPTURE_INNER_CIRCLE_SIZE);
-                    }
-                }
-                if (p != Piece.NONE && !(sq == state.getFromSquare() && state.getDragX() != -1)) {
+
+                paintMoveDots(g, board, state, legalMoves, square, f, r);
+
+                if (p != Piece.NONE && !(square == state.getFromSquare() && state.getDragX() != -1)) {
                     g.drawImage(pieceImages.get(p), f * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE, panel);
                 }
                 g.setColor(ColorPalette.getReverseSquareColor(f, r));
@@ -75,6 +68,29 @@ public class BoardPainter {
                 int y2 = (7 - move.getTo().getRank().ordinal()) * TILE_SIZE + TILE_SIZE / 2;
 
                 drawParametricArrow(g, x1, y1, x2, y2, 15, 8, thickness);
+            }
+        }
+    }
+
+    private static void paintMoveDots(Graphics g, Board board, BoardState state, List<Move> legalMoves, Square square, int f, int r) {
+        if (state.getSelectedSquare() != null) {
+            boolean isLegalTarget = false;
+            for (Move move : legalMoves) {
+                if (move.getTo() == square) {
+                    isLegalTarget = true;
+                    break;
+                }
+            }
+
+            if (isLegalTarget) {
+                g.setColor(ColorPalette.MOVE_DOT_COLOR);
+                if (board.getPiece(square) == Piece.NONE) {
+                    g.fillOval(f * TILE_SIZE + BoardPanel.MOVE_DOT_DISPLACEMENT, r * TILE_SIZE + BoardPanel.MOVE_DOT_DISPLACEMENT, BoardPanel.MOVE_DOT_SIZE, BoardPanel.MOVE_DOT_SIZE);
+                } else {
+                    g.fillOval(f * TILE_SIZE, r * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                    g.setColor(ColorPalette.getSquareColor(f, r));
+                    g.fillOval(f * TILE_SIZE + BoardPanel.CAPTURE_INNER_CIRCLE_DISPLACEMENT, r * TILE_SIZE + BoardPanel.CAPTURE_INNER_CIRCLE_DISPLACEMENT, BoardPanel.CAPTURE_INNER_CIRCLE_SIZE, BoardPanel.CAPTURE_INNER_CIRCLE_SIZE);
+                }
             }
         }
     }

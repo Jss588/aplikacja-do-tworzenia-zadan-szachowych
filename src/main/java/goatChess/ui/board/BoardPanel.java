@@ -2,7 +2,6 @@ package goatChess.ui.board;
 
 import com.github.bhlangonijr.chesslib.*;
 import com.github.bhlangonijr.chesslib.move.Move;
-import goatChess.classification.ChessUtils;
 import lombok.Getter;
 import lombok.Setter;
 
