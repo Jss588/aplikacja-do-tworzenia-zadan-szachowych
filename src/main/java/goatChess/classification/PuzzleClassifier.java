@@ -7,21 +7,27 @@ import goatChess.data.PuzzleType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class PuzzleClassifier {
     public static List<PuzzleType> classifyPuzzleTypes(Board board, List<Move> bestMoveSequence, int positionEstimation) {
         List<PuzzleType> puzzleTypeList = new ArrayList<>();
-        List<Board> boardStates = generateBoardStates(board, bestMoveSequence);
+
+        List<Board> boardStates = generatePuzzleBoardStates(board, bestMoveSequence);
         PuzzleSequence puzzleSequence = new PuzzleSequence(boardStates, bestMoveSequence);
 
         MatePuzzleClassifier.classifyMatePuzzle(puzzleSequence, puzzleTypeList);
         PositionalMotifPuzzleClassifier.classifyPositionalMotifPuzzle(puzzleSequence, puzzleTypeList);
         classifyAdvantage(puzzleTypeList, positionEstimation);
 
-        Random random = new Random();
-        for (int i = 1; i < random.nextInt(5) + 2; i++) {
-            puzzleTypeList.add(PuzzleType.randomPuzzleType());
+        int mainlineLength = bestMoveSequence.size() + 1;
+        if (mainlineLength == 2) {
+            puzzleTypeList.add(PuzzleType.ONE_MOVE);
+        } else if (mainlineLength == 4) {
+            puzzleTypeList.add(PuzzleType.SHORT);
+        } else if (mainlineLength >= 8) {
+            puzzleTypeList.add(PuzzleType.VERY_LONG);
+        } else {
+            puzzleTypeList.add(PuzzleType.LONG);
         }
 
         return puzzleTypeList;
@@ -49,8 +55,18 @@ public class PuzzleClassifier {
             boardStates.add(currentBoard.clone());
         }
 
+        return boardStates;
+    }
 
-
+    private static List<Board> generatePuzzleBoardStates(Board board, List<Move> moves) {
+        List<Board> boardStates = new ArrayList<>();
+        Board currentBoard = board.clone();
+        boardStates.add(currentBoard.clone());
+        for (int i = 0; i < moves.size() - 1; i++) {
+            Move move = moves.get(i);
+            currentBoard.doMove(move);
+            boardStates.add(currentBoard.clone());
+        }
         return boardStates;
     }
 

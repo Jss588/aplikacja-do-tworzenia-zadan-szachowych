@@ -39,21 +39,16 @@ public final class TacticalMotifClassifier {
     
                             if (i + 2 < moves.size()) {
                                 Move nextMove = moves.get(i + 2);
-                                Board boardAfterNextMove;
-                                if (i + 3 < boards.size()) {
-                                    boardAfterNextMove = boards.get(i + 3);
-                                } else {
-                                    boardAfterNextMove = boards.get(i + 2).clone();
-                                    boardAfterNextMove.doMove(nextMove);
-                                }
-    
+                                Board boardAfterNextMove = boards.get(i + 2).clone();
+                                boardAfterNextMove.doMove(nextMove);
+
                                 List<Square> attackers = getAttackers(boardAfterNextMove, attractedSquare, pov);
-    
-                                if (nextMove.getTo().equals(attractedSquare) || attackers.contains(nextMove.getTo())) {
+
+                                if (attackers.contains(nextMove.getTo())) {
                                     if (attractedPiece.getPieceType() == PieceType.KING) {
                                         return true;
                                     }
-    
+
                                     if (i + 4 < moves.size()) {
                                         Move nextNextMove = moves.get(i + 4);
                                         if (nextNextMove != null && nextNextMove.getTo().equals(attractedSquare)) {
@@ -95,9 +90,9 @@ public final class TacticalMotifClassifier {
     
                 Square square = playerMove.getTo();
                 Move prevOpMove = moves.get(i - 1);
-                Board grandpaBoard = boards.get(i - 1);
+                Board grandpaBoard = boards.get(i - 2);
                 Move prevPlayerMove = moves.get(i - 2);
-                Board grandpaParentBoard = boards.get(i - 2);
+                Board grandpaParentBoard = boards.get(0);
     
                 Piece prevPlayerCapture = grandpaParentBoard.getPiece(prevPlayerMove.getTo());
                 Piece prevPlayerMovingPiece = grandpaParentBoard.getPiece(prevPlayerMove.getFrom());
@@ -111,11 +106,7 @@ public final class TacticalMotifClassifier {
                 boolean promotionCondition = isPromotion && playerMove.getTo().getFile() == prevOpMove.getFrom().getFile() && grandpaAttacks.contains(playerMove.getFrom());
                 boolean condition5 = grandpaAttacks.contains(square) || promotionCondition;
     
-                Board parentBoardAfterMove = i + 1 < boards.size() ? boards.get(i + 1) : parentBoard.clone();
-                if (i + 1 >= boards.size()) {
-                    parentBoardAfterMove.doMove(playerMove);
-                }
-                List<Square> parentAttacks = squareAttacks(parentBoardAfterMove, prevOpMove.getTo());
+                List<Square> parentAttacks = squareAttacks(boards.get(i - 1), prevOpMove.getTo());
                 boolean condition6 = !parentAttacks.contains(square);
     
                 if (condition1 && condition2 && condition3 && condition4 && condition5 && condition6) {
@@ -141,7 +132,7 @@ public final class TacticalMotifClassifier {
             }
             int initial = diffs.get(0);
     
-            for (int i = 3; i < boards.size(); i += 2) {
+            for (int i = 2; i < moves.size(); i += 2) {
                 int d = diffs.get(i);
                 if (d - initial <= -2) {
                     boolean hasPromotion = false;
@@ -165,9 +156,9 @@ public final class TacticalMotifClassifier {
             if (boards.isEmpty()) return false;
             Side pov = boards.get(0).getSideToMove();
     
-            int limit = moves.size() % 2 == 0 ? moves.size() - 2 : moves.size() - 1;
+            int limit = moves.size() - 1;
             for (int i = 0; i < limit; i += 2) {
-                Board board = boards.get(i + 1);
+                Board board = boardAfterMove(puzzleSequence, i);
                 Move move = moves.get(i);
                 Piece movedPiece = board.getPiece(move.getTo());
                 if (movedPiece == Piece.NONE || movedPiece.getPieceType() == PieceType.KING) continue;
@@ -181,10 +172,9 @@ public final class TacticalMotifClassifier {
                     if (piece == Piece.NONE || piece.getPieceSide() == pov) continue;
                     if (piece.getPieceType() == PieceType.PAWN) continue;
     
-                    int movedValue = getPieceValue(movedPiece);
-                    int targetValue = getPieceValue(piece);
-    
-                    if (targetValue > movedValue || (isHanging(board, sq) && getAttackers(board, move.getTo(), pov.flip()).isEmpty())) {
+                    if (getKingValue(piece) > getKingValue(movedPiece)
+                            || (isHanging(board, sq)
+                            && getAttackers(board, move.getTo(), pov.flip()).isEmpty())) {
                         nb++;
                     }
                 }
@@ -196,7 +186,7 @@ public final class TacticalMotifClassifier {
     public static boolean isHangingPiecePuzzle(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            if (boards.size() < 4 || moves.isEmpty()) return false;
+            if (boards.isEmpty() || moves.isEmpty()) return false;
     
             Side pov = boards.get(0).getSideToMove();
             Move opMove = moves.get(0);
@@ -214,11 +204,12 @@ public final class TacticalMotifClassifier {
                     if (opCapture != Piece.NONE && getPieceValue(opCapture) >= getPieceValue(captured) && opMove.getTo().equals(to)) {
                         return false;
                     }
-                    if (moves.size() < 4) {
+                    if (moves.size() < 3) {
                         return true;
                     }
-                    int diff1 = countMaterial(boards.get(3), pov) - countMaterial(boards.get(3), pov.flip());
-                    int diff1Alt = countMaterial(boards.get(1), pov) - countMaterial(boards.get(1), pov.flip());
+                    Board afterReply = boards.get(2);
+                    int diff1 = countMaterial(afterReply, pov) - countMaterial(afterReply, pov.flip());
+                    int diff1Alt = countMaterial(boards.get(0), pov) - countMaterial(boards.get(0), pov.flip());
                     if (diff1 >= diff1Alt) {
                         return true;
                     }
@@ -230,7 +221,7 @@ public final class TacticalMotifClassifier {
     public static boolean isTrappedPiecePuzzle(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            for (int i = 3; i < moves.size(); i += 2) {
+            for (int i = 2; i < moves.size(); i += 2) {
                 Move nodeMove = moves.get(i);
                 Square square = nodeMove.getTo();
                 Board prevBoard = boards.get(i);
@@ -253,8 +244,8 @@ public final class TacticalMotifClassifier {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
             Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
-            for (int i = 3; i < moves.size(); i += 2) {
-                Board board = boards.get(i + 1);
+            for (int i = 2; i < moves.size(); i += 2) {
+                Board board = boardAfterMove(puzzleSequence, i);
                 Board prevBoard = boards.get(i);
                 Move move = moves.get(i);
                 Piece capture = prevBoard.getPiece(move.getTo());
@@ -267,7 +258,7 @@ public final class TacticalMotifClassifier {
                     Board grandpaBoard = boards.get(i - 2);
                     Move prevMove = moves.get(i - 2);
                     if (!grandpaBoard.isKingAttacked() && !prevMove.getTo().equals(move.getFrom())) {
-                        Board initBoard = boards.get(i - 3);
+                        Board initBoard = boards.get(0);
                         Square defenderSquare = prevMove.getTo();
                         List<Square> attackers = getAttackers(initBoard, move.getTo(), pov.flip());
                         if (attackers.contains(defenderSquare) && !initBoard.isKingAttacked()) {

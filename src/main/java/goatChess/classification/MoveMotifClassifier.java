@@ -20,10 +20,7 @@ public final class MoveMotifClassifier {
             for (int i = 0 ; i < moves.size(); i += 2) {
                 Move playerMove = moves.get(i);
                 Board boardBefore = i < boards.size() ? boards.get(i) : null;
-                Board boardAfter = i + 1 < boards.size() ? boards.get(i + 1) : boards.get(i).clone();
-                if (i + 1 >= boards.size()) {
-                    boardAfter.doMove(playerMove);
-                }
+                Board boardAfter = boardAfterMove(puzzleSequence, i);
                 if (boardAfter.getSideToMove() == sideToMove) {
                     continue;
                 } else {
@@ -41,7 +38,7 @@ public final class MoveMotifClassifier {
             if (boards.isEmpty()) return false;
     
             Side sideToMove = boards.get(0).getSideToMove();
-            for (int i = 0; i < moves.size(); i++) {
+            for (int i = 0; i < moves.size(); i += 2) {
                 Board currentBoard = boards.get(i);
                 Board prevBoard = i > 0 ? boards.get(i - 1) : currentBoard;
                 Move playerMove = moves.get(i);
@@ -69,6 +66,10 @@ public final class MoveMotifClassifier {
     
             // boardBeforeLastMove odpowiada mainline[-2].board() z Pythona
             Board boardBeforeLastMove = boards.get(moves.size() - 1);
+            Side pov = boards.get(0).getSideToMove();
+            if (boardBeforeLastMove.getSideToMove() != pov) {
+                return false;
+            }
             if (boardBeforeLastMove.legalMoves().size() < 3) {
                 return false;
             }
@@ -93,19 +94,13 @@ public final class MoveMotifClassifier {
     
             Side sideToMove = boards.get(0).getSideToMove();
     
-            for (int i = 0; i < moves.size(); i++) {
+            for (int i = 0; i < moves.size(); i += 2) {
                 Move playerMove = moves.get(i);
                 Board prevBoard = boards.get(i);
-                Board nextBoard = i + 1 < boards.size() ? boards.get(i + 1) : prevBoard.clone();
-                if (i + 1 >= boards.size()) {
-                    nextBoard.doMove(playerMove);
-                }
+                Board nextBoard = boardAfterMove(puzzleSequence, i);
     
                 if (isCaptureMove(prevBoard, playerMove)) {
                     return false;
-                }
-                if (nextBoard.getSideToMove() != sideToMove) {
-                    continue;
                 }
                 if (prevBoard.isKingAttacked()) {
                     return false;
@@ -149,7 +144,7 @@ public final class MoveMotifClassifier {
             List<Move> moves = puzzleSequence.moveSequence();
             Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
     
-            for (int i = 1; i < moves.size(); i += 2) {
+            for (int i = 0; i < moves.size(); i += 2) {
                 Board prevBoard = boards.get(i);
                 Move move = moves.get(i);
                 Piece movingPiece = prevBoard.getPiece(move.getFrom());
@@ -182,7 +177,7 @@ public final class MoveMotifClassifier {
     public static boolean isSelfInterference(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            for (int i = 3; i < moves.size(); i += 2) {
+            for (int i = 2; i < moves.size(); i += 2) {
                 Board prevBoard = boards.get(i);
                 Move move = moves.get(i);
                 Square square = move.getTo();
@@ -206,14 +201,14 @@ public final class MoveMotifClassifier {
     public static boolean isInterference(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            for (int i = 3; i < moves.size(); i += 2) {
+            for (int i = 2; i < moves.size(); i += 2) {
                 Board prevBoard = boards.get(i);
                 Move move = moves.get(i);
                 Square square = move.getTo();
                 Piece capture = prevBoard.getPiece(square);
                 Move parentMove = moves.get(i - 1);
                 if (capture != Piece.NONE && !square.equals(parentMove.getTo()) && isHanging(prevBoard, square)) {
-                    if (i >= 5) {
+                    if (i >= 4) {
                         Board initBoard = boards.get(i - 3);
                         List<Square> defenders = getAttackers(initBoard, square, capture.getPieceSide());
                         Square defender = defenders.isEmpty() ? null : defenders.get(0);
@@ -234,14 +229,14 @@ public final class MoveMotifClassifier {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
             Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
-            for (int i = 3; i < moves.size(); i += 2) {
+            for (int i = 4; i < moves.size(); i += 2) {
                 Move move = moves.get(i);
                 if (isCaptureMove(boards.get(i), move)) {
                     Square captureSquare = move.getTo();
                     Move opMove = moves.get(i - 1);
                     Board prevPovBoard = boards.get(i - 2);
                     if (!getAttackers(prevPovBoard, captureSquare, pov.flip()).contains(opMove.getFrom())) {
-                        if (!prevPovBoard.getPiece(moves.get(i - 2).getTo()).equals(captureSquare)) {
+                        if (!moves.get(i - 2).getTo().equals(captureSquare)) {
                             Move prevOpMove = moves.get(i - 3);
                             if (prevOpMove.getTo().equals(captureSquare) && isCaptureMove(boards.get(i - 3), prevOpMove)) {
                                 Board prevOpBoard = boards.get(i - 3);
@@ -259,15 +254,18 @@ public final class MoveMotifClassifier {
     public static boolean isClearance(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            for (int i = 3; i < moves.size(); i += 2) {
-                Board board = boards.get(i + 1);
+            for (int i = 2; i < moves.size(); i += 2) {
+                Board board = boardAfterMove(puzzleSequence, i);
                 Board prevBoard = boards.get(i);
                 Move move = moves.get(i);
                 if (prevBoard.getPiece(move.getTo()) == Piece.NONE) {
                     Piece piece = board.getPiece(move.getTo());
                     if (piece != Piece.NONE && isRayPieceType(piece.getPieceType())) {
                         Move prevMove = moves.get(i - 2);
-                        if (prevMove.getPromotion() == Piece.NONE && !prevMove.getTo().equals(move.getFrom()) && !prevMove.getTo().equals(move.getTo()) && !board.isKingAttacked()) {
+                        if ((prevMove.getPromotion() == null || prevMove.getPromotion() == Piece.NONE)
+                                && !prevMove.getTo().equals(move.getFrom())
+                                && !prevMove.getTo().equals(move.getTo())
+                                && (!board.isKingAttacked() || !isKingMove(prevMove, boards.get(i - 2)))) {
                             Set<Square> between = getSquaresBetween(move.getFrom(), move.getTo());
                             if (prevMove.getFrom().equals(move.getTo()) || between.contains(prevMove.getFrom())) {
                                 Board grandpaBoard = boards.get(i - 2);

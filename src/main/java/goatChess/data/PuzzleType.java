@@ -35,6 +35,7 @@ public enum PuzzleType {
     PIN("Związanie", "Ograniczenie ruchu bierki, która zasłania ważniejszą figurę."),
     SKEWER("Szpila", "Atak na cenną figurę, która musi uciekać, odsłaniając słabszą bierkę za nią."),
     DISCOVERED_ATTACK("Atak z odsłony", "Ruch jedną bierką otwiera linię ataku dla innej figury."),
+    DISCOVERED_CHECK("Szach z odsłony", "Ruch jedną bierką odsłania szacha innej figury."),
 
     ADVANCED_PAWN("Zaawansowany pion", "Zadania skupione wokół wykorzystania zaawansowanych pionów."),
     DOUBLE_CHECK("Podwójny szach", "Zadania skupione wokół podwójnego szacha, często z udziałem wieży i hetmana."),
@@ -61,11 +62,29 @@ public enum PuzzleType {
     KNIGHT_ENDGAME("Końcówka skoczkowa", "Zadania skupione wokół końcówek z udziałem skoczków."),
     QUEEN_ENDGAME("Końcówka hetmańska", "Zadania skupione wokół końcówek z udziałem hetmanów."),
     QUEEN_ROOK_ENDGAME("Końcówka hetmańsko-wieżowa", "Zadania skupione wokół końcówek z udziałem hetmanów i wież."),
+    ENDGAME("Gra końcowa", "Zadania rozgrywane w fazie końcowej partii."),
+    ZUGZWANG("Zugzwang", "Pozycja, w której obowiązek wykonania ruchu pogarsza pozycję."),
+
+    BALESTRA_MATE("Mat Balestry", "Specyficzny wzorzec matowy."),
+    BLIND_SWINE_MATE("Mat ślepej świni", "Mat wykonywany przez współpracujące wieże na siódmej linii."),
+    CORNER_MATE("Mat narożny", "Matowanie króla uwięzionego w narożniku."),
+    EPAULETTE_MATE("Mat epoletowy", "Mat, w którym własne bierki króla ograniczają jego ucieczkę."),
+    KILL_BOX_MATE("Mat w pudełku", "Mat z królem zamkniętym w ograniczonym obszarze."),
+    MORPHYS_MATE("Mat Morphy'ego", "Klasyczny wzorzec matowy przypisywany Morphy'emu."),
+    OPERA_MATE("Mat operowy", "Klasyczny mat operowy."),
+    PILLSBURYS_MATE("Mat Pillsbury'ego", "Klasyczny wzorzec matowy Pillsbury'ego."),
+    SWALLOWTAIL_MATE("Mat jaskółczy ogon", "Mat z charakterystycznym ograniczeniem pól ucieczki."),
+    TRIANGLE_MATE("Mat trójkątny", "Mat z trzema ograniczeniami wokół króla."),
+    VUKOVIC_MATE("Mat Vukovicia", "Specyficzny wzorzec matowy Vukovicia."),
 
     KINGSIDE_ATTACK("Atak na skrzydle królewskim", "Zadania skupione wokół ataku na pozycję króla przeciwnika."),
     QUEENSIDE_ATTACK("Atak na skrzydle hetmańskim", "Zadania skupione wokół ataku na pozycję hetmana przeciwnika."),
 
-    ENDGAME("Gra końcowa", "Zadania skupione wokół precyzji w końcówkach."),
+    ONE_MOVE("Jednoruchowe", "Zadania rozwiązujące się w jednym ruchu."),
+    SHORT("Krótkie", "Zadania rozwiązujące się w krótkiej kombinacji."),
+    LONG("Długie", "Zadania wymagające dłuższej kombinacji."),
+    VERY_LONG("Bardzo długie", "Zadania wymagające bardzo długiej kombinacji."),
+
     RANDOM("Losowe zadanie", "Miks różnych motywów taktycznych.");
 
     private final String displayName;

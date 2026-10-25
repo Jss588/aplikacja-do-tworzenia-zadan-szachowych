@@ -15,13 +15,17 @@ public final class SpecialMoveAndEndgameClassifier {
     public static boolean isEnPassant(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            for (int i = 1; i < moves.size(); i += 2) {
+            for (int i = 0; i < moves.size(); i += 2) {
                 Move move = moves.get(i);
                 Board prevBoard = boards.get(i);
                 Piece moved = prevBoard.getPiece(move.getFrom());
                 if (moved != Piece.NONE && moved.getPieceType() == PieceType.PAWN &&
                         move.getFrom().getFile() != move.getTo().getFile() &&
-                        prevBoard.getPiece(move.getTo()) == Piece.NONE) {
+                        prevBoard.getPiece(move.getTo()) == Piece.NONE &&
+                        prevBoard.isMoveLegal(move, true)
+                        && (prevBoard.getEnPassantTarget() == move.getTo()
+                        || prevBoard.getPiece(Square.values()[move.getFrom().getRank().ordinal() * 8
+                        + move.getTo().getFile().ordinal()]).getPieceType() == PieceType.PAWN)) {
                     return true;
                 }
             }
@@ -30,7 +34,7 @@ public final class SpecialMoveAndEndgameClassifier {
 
     public static boolean isCastling(PuzzleSequence puzzleSequence) {
             List<Board> movesList = puzzleSequence.boardStates();
-            for (int i = 1; i < puzzleSequence.moveSequence().size(); i += 2) {
+            for (int i = 0; i < puzzleSequence.moveSequence().size(); i += 2) {
                 if (isCastlingMove(puzzleSequence.moveSequence().get(i), movesList.get(i))) {
                     return true;
                 }
@@ -39,7 +43,7 @@ public final class SpecialMoveAndEndgameClassifier {
         }
 
     public static boolean isPromotion(PuzzleSequence puzzleSequence) {
-            for (int i = 1; i < puzzleSequence.moveSequence().size(); i += 2) {
+            for (int i = 0; i < puzzleSequence.moveSequence().size(); i += 2) {
                 Move m = puzzleSequence.moveSequence().get(i);
                 if (m.getPromotion() != Piece.NONE && m.getPromotion() != null) {
                     return true;
@@ -49,11 +53,11 @@ public final class SpecialMoveAndEndgameClassifier {
         }
 
     public static boolean isUnderPromotion(PuzzleSequence puzzleSequence) {
-            for (int i = 1; i < puzzleSequence.moveSequence().size(); i += 2) {
+            for (int i = 0; i < puzzleSequence.moveSequence().size(); i += 2) {
                 Move m = puzzleSequence.moveSequence().get(i);
-                Board b = puzzleSequence.boardStates().get(i + 1);
+                Board b = boardAfterMove(puzzleSequence, i);
                 if (b.isMated()) {
-                    if (m.getPromotion() == Piece.WHITE_KNIGHT || m.getPromotion() == Piece.BLACK_KNIGHT) {
+                    if (m.getPromotion() != null && m.getPromotion().getPieceType() == PieceType.KNIGHT) {
                         return true;
                     }
                     return false;
@@ -69,8 +73,8 @@ public final class SpecialMoveAndEndgameClassifier {
 
     public static boolean isPieceEndgame(PuzzleSequence puzzleSequence, PieceType pieceType) {
             List<Board> boards = puzzleSequence.boardStates();
+            if (boards.size() < 2) return false;
             for (int idx : List.of(0, 1)) {
-                if (idx >= boards.size()) continue;
                 Board board = boards.get(idx);
                 boolean hasPiece = false;
                 for (Square s : Square.values()) {
@@ -96,8 +100,8 @@ public final class SpecialMoveAndEndgameClassifier {
 
     public static boolean isQueenRookEndgame(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
+            if (boards.size() < 2) return false;
             for (int idx : List.of(0, 1)) {
-                if (idx >= boards.size()) continue;
                 Board board = boards.get(idx);
                 int queens = 0;
                 boolean hasRook = false;

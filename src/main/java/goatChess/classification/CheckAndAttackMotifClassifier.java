@@ -19,10 +19,7 @@ public final class CheckAndAttackMotifClassifier {
     
             for (int i = 0 ; i < moves.size(); i += 2) {
                 Move playerMove = moves.get(i);
-                Board boardAfter = i + 1 < boards.size() ? boards.get(i + 1) : boards.get(i).clone();
-                if (i + 1 >= boards.size()) {
-                    boardAfter.doMove(playerMove);
-                }
+                Board boardAfter = boardAfterMove(puzzleSequence, i);
                 if (boardAfter.getSideToMove() == sideToMove) {
                     continue;
                 } else {
@@ -41,7 +38,7 @@ public final class CheckAndAttackMotifClassifier {
             if (isDiscoveredCheck(puzzleSequence)) return true;
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            for (int i = 3; i < moves.size(); i += 2) {
+            for (int i = 2; i < moves.size(); i += 2) {
                 Move nodeMove = moves.get(i);
                 Board board = boards.get(i);
                 if (isCaptureMove(board, nodeMove)) {
@@ -65,8 +62,8 @@ public final class CheckAndAttackMotifClassifier {
     public static boolean isDiscoveredCheck(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            for (int i = 1; i < moves.size(); i += 2) {
-                Board board = boards.get(i + 1);
+            for (int i = 0; i < moves.size(); i += 2) {
+                Board board = boardAfterMove(puzzleSequence, i);
                 Square kingSquare = getKingSquare(board, board.getSideToMove());
                 if (kingSquare == null) continue;
     
@@ -96,7 +93,7 @@ public final class CheckAndAttackMotifClassifier {
             int kRank = king.getRank().ordinal();
             int kFile = king.getFile().ordinal();
     
-            int pawnRankOffset = enemySide == Side.WHITE ? -1 : 1;
+            int pawnRankOffset = enemySide == Side.WHITE ? 1 : -1;
             int pawnRankIdx = kRank + pawnRankOffset;
             if (pawnRankIdx >= 0 && pawnRankIdx < 8) {
                 checkSquares.add(Square.values()[pawnRankIdx * 8 + kFile]);
@@ -115,8 +112,8 @@ public final class CheckAndAttackMotifClassifier {
                 }
             }
     
-            for (int i = 3; i < moves.size() - 1; i += 2) {
-                Board b = boards.get(i + 1);
+            for (int i = 2; i < moves.size() - 1; i += 2) {
+                Board b = boardAfterMove(puzzleSequence, i);
                 if (b.isKingAttacked()) {
                     return true;
                 }
@@ -127,12 +124,12 @@ public final class CheckAndAttackMotifClassifier {
     public static boolean isSkewerPuzzle(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            for (int i = 3; i < moves.size(); i += 2) {
+            for (int i = 2; i < moves.size(); i += 2) {
                 Board prevBoard = boards.get(i);
                 Move nodeMove = moves.get(i);
                 Piece capture = prevBoard.getPiece(nodeMove.getTo());
                 Piece movedPiece = prevBoard.getPiece(nodeMove.getFrom());
-                Board currentBoard = boards.get(i + 1);
+                Board currentBoard = boardAfterMove(puzzleSequence, i);
     
                 if (capture != Piece.NONE && isStraightMovingPiece(movedPiece) && !currentBoard.isMated()) {
                     Set<Square> between = getSquaresBetween(nodeMove.getFrom(), nodeMove.getTo());
@@ -141,7 +138,9 @@ public final class CheckAndAttackMotifClassifier {
                         continue;
                     }
                     Piece opMovedPiece = prevBoard.getPiece(opMove.getFrom());
-                    if (opMovedPiece != Piece.NONE && getPieceValue(opMovedPiece) > getPieceValue(capture) && isInBadSpot(prevBoard, nodeMove.getTo())) {
+                    if (opMovedPiece != Piece.NONE
+                            && getKingValue(opMovedPiece) > getKingValue(capture)
+                            && isInBadSpot(prevBoard, nodeMove.getTo())) {
                         return true;
                     }
                 }
@@ -153,7 +152,7 @@ public final class CheckAndAttackMotifClassifier {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
             Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
-            for (int i = 1; i < moves.size(); i += 2) {
+            for (int i = 0; i < moves.size(); i += 2) {
                 Board board = boards.get(i);
                 for (Square square : Square.values()) {
                     Piece piece = board.getPiece(square);
@@ -177,7 +176,7 @@ public final class CheckAndAttackMotifClassifier {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
             Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
-            for (int i = 1; i < moves.size(); i += 2) {
+            for (int i = 0; i < moves.size(); i += 2) {
                 Board board = boards.get(i);
                 for (Square pinnedSquare : Square.values()) {
                     Piece pinnedPiece = board.getPiece(pinnedSquare);
@@ -208,12 +207,12 @@ public final class CheckAndAttackMotifClassifier {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
             Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
-            for (int i = 1; i < moves.size(); i += 2) {
+            for (int i = 0; i < moves.size(); i += 2) {
                 Move move = moves.get(i);
                 Square square = move.getTo();
                 if (boards.get(i).getPiece(square) != Piece.NONE && (square == Square.F2 || square == Square.F7)) {
                     Square kingSq = (square == Square.F7) ? Square.E8 : Square.E1;
-                    Piece king = boards.get(i + 1).getPiece(kingSq);
+                    Piece king = boardAfterMove(puzzleSequence, i).getPiece(kingSq);
                     if (king != Piece.NONE && king.getPieceType() == PieceType.KING && king.getPieceSide() != pov) {
                         return true;
                     }
@@ -247,8 +246,8 @@ public final class CheckAndAttackMotifClassifier {
             }
             if (totalPieces < nbPieces) return false;
             boolean hasCheck = false;
-            for (int i = 1; i < moves.size(); i += 2) {
-                if (boards.get(i + 1).isKingAttacked()) {
+            for (int i = 0; i < moves.size(); i += 2) {
+                if (boardAfterMove(puzzleSequence, i).isKingAttacked()) {
                     hasCheck = true;
                     break;
                 }
@@ -257,11 +256,11 @@ public final class CheckAndAttackMotifClassifier {
     
             int score = 0;
             Square corner = Square.values()[backRank * 8 + cornerFile];
-            for (int i = 1; i < moves.size(); i += 2) {
+            for (int i = 0; i < moves.size(); i += 2) {
                 Move move = moves.get(i);
                 int cornerDist = Math.max(Math.abs(corner.getFile().ordinal() - move.getTo().getFile().ordinal()),
                         Math.abs(corner.getRank().ordinal() - move.getTo().getRank().ordinal()));
-                if (boards.get(i + 1).isKingAttacked()) {
+                if (boardAfterMove(puzzleSequence, i).isKingAttacked()) {
                     score += 1;
                 }
                 if (isCaptureMove(boards.get(i), move) && cornerDist <= 3) {

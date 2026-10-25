@@ -94,9 +94,42 @@ public class StockfishClient {
                         results[mpv - 1] = new MoveInfoAndResponse(move, score, response, null);
                     }
                 }
+
                 if (line.startsWith("bestmove")) break;
             }
             return results;
+        } catch (IOException e) {
+            System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public Integer getCentipawnAdvantage(String fen, int depth) {
+        try {
+            sendCommand("ucinewgame");
+            sendCommand("position fen " + fen);
+            sendCommand("go depth " + depth);
+
+            Integer evaluation = null;
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.contains(" score cp ")) {
+                    String score = line.split(" score cp ", 2)[1].split(" ", 2)[0];
+                    try {
+                        evaluation = Integer.parseInt(score);
+                    } catch (NumberFormatException ignored) {
+                    }
+                } else if (line.contains(" score mate ")) {
+                    String mate = line.split(" score mate ", 2)[1].split(" ", 2)[0];
+                    try {
+                        int mateIn = Integer.parseInt(mate);
+                        evaluation = mateIn > 0 ? Integer.MAX_VALUE : Integer.MIN_VALUE;
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                if (line.startsWith("bestmove")) break;
+            }
+            return Math.abs(evaluation);
         } catch (IOException e) {
             System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
             return null;

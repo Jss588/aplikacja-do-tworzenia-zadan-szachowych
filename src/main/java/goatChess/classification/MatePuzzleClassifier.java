@@ -30,6 +30,11 @@ public class MatePuzzleClassifier {
                 puzzleTypeList.add(PuzzleType.TWO_BISHOPS_MATE);
             } else if (isDoveTailMate(puzzleSequence)) {
                 puzzleTypeList.add(PuzzleType.DOVE_TAIL_MATE);
+            } else {
+                PuzzleType additionalMate = AdditionalMateClassifier.classify(puzzleSequence);
+                if (additionalMate != null) {
+                    puzzleTypeList.add(additionalMate);
+                }
             }
         }
     }
@@ -68,13 +73,20 @@ public class MatePuzzleClassifier {
         Square kingSquare = getKingSquare(boardBeforeLast, sideToMove.flip());
         if (kingSquare == null) return false;
 
-        if (boardBeforeLast.legalMoves().stream().anyMatch(m -> m.getFrom() == kingSquare)) return false;
-
         Board finalBoard = boardBeforeLast.clone();
         finalBoard.doMove(lastMove);
 
         Piece movedPiece = finalBoard.getPiece(lastMove.getTo());
-        return (movedPiece == Piece.WHITE_KNIGHT || movedPiece == Piece.BLACK_KNIGHT);
+        if (movedPiece == Piece.NONE || movedPiece.getPieceType() != PieceType.KNIGHT) {
+            return false;
+        }
+        for (Square square : Square.values()) {
+            if (squareDistance(square, kingSquare) == 1
+                    && finalBoard.getPiece(square) == Piece.NONE) {
+                return false;
+            }
+        }
+        return !getAttackers(finalBoard, kingSquare, finalBoard.getSideToMove()).isEmpty();
     }
 
     public static boolean isBackRankMate(PuzzleSequence puzzleSequence) {
@@ -98,8 +110,12 @@ public class MatePuzzleClassifier {
             return false;
         }
 
-        Piece movedPiece = finalBoard.getPiece(lastMove.getTo());
-        return isStraightMovingPiece(movedPiece) && isBackRankSquare(lastMove.getTo());
+        for (Square checker : getAttackers(finalBoard, kingSquare, finalBoard.getSideToMove().flip())) {
+            if (isBackRankSquare(checker)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean isAnastasiaMate(PuzzleSequence puzzleSequence){
@@ -120,7 +136,11 @@ public class MatePuzzleClassifier {
         if (kingSquare == null) return false;
 
         if (isSideFileSquare(kingSquare) && !isBackRankSquare(kingSquare)){
-            if (lastMove.getTo().getFile() == kingSquare.getFile() && isStraightMovingPiece(finalBoard.getPiece(lastMove.getTo()))){
+            Piece movedPiece = finalBoard.getPiece(lastMove.getTo());
+            if (lastMove.getTo().getFile() == kingSquare.getFile()
+                    && movedPiece != Piece.NONE
+                    && (movedPiece.getPieceType() == PieceType.QUEEN
+                    || movedPiece.getPieceType() == PieceType.ROOK)){
                 Board workBoard = finalBoard.clone();
                 if (kingSquare.getFile() != File.FILE_A){
                     workBoard = flipHorizontalBoard(workBoard);
@@ -233,7 +253,7 @@ public class MatePuzzleClassifier {
         List<Square> bishopSquares = getSquaresOfPiecesOfType(finalBoard, PieceType.BISHOP, attackingSide);
         if (kingSquare == null) return false;
 
-        if (bishopSquares.size() < 2 || finalBoard.getPiece(lastMove.getTo()).getPieceType() != PieceType.BISHOP) {
+        if (bishopSquares.size() < 2) {
             return false;
         }
 

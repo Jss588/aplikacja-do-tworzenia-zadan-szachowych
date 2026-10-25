@@ -31,6 +31,7 @@ public final class PositionalMotifPuzzleClassifier {
         if (isHangingPiecePuzzle(sequence)) types.add(PuzzleType.HANGING_PIECE);
         if (isTrappedPiecePuzzle(sequence)) types.add(PuzzleType.TRAPPED_PIECE);
         if (isDiscoveredAttackPuzzle(sequence)) types.add(PuzzleType.DISCOVERED_ATTACK);
+        if (CheckAndAttackMotifClassifier.isDiscoveredCheck(sequence)) types.add(PuzzleType.DISCOVERED_CHECK);
         if (isExposedKingPuzzle(sequence)) types.add(PuzzleType.EXPOSED_KING);
         if (isSkewerPuzzle(sequence)) types.add(PuzzleType.SKEWER);
         if (isCollinearPuzzle(sequence)) types.add(PuzzleType.COLLINEAR_MOVE);
@@ -50,6 +51,8 @@ public final class PositionalMotifPuzzleClassifier {
         else if (isPieceEndgame(sequence, PieceType.BISHOP)) types.add(PuzzleType.BISHOP_ENDGAME);
         else if (isPieceEndgame(sequence, PieceType.KNIGHT)) types.add(PuzzleType.KNIGHT_ENDGAME);
         else if (isQueenRookEndgame(sequence)) types.add(PuzzleType.QUEEN_ROOK_ENDGAME);
+        if (AdditionalMotifClassifier.isEndgame(sequence)) types.add(PuzzleType.ENDGAME);
+        if (AdditionalMotifClassifier.isZugzwang(sequence)) types.add(PuzzleType.ZUGZWANG);
         if (!types.contains(PuzzleType.BACK_RANK_MATE) && !types.contains(PuzzleType.FORK)) {
             if (isKingsideAttack(sequence)) types.add(PuzzleType.KINGSIDE_ATTACK);
             else if (isQueensideAttack(sequence)) types.add(PuzzleType.QUEENSIDE_ATTACK);

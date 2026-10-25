@@ -45,23 +45,27 @@ public class ChessUtils {
         };
     }
 
+    public static int getKingValue(Piece piece) {
+        return piece.getPieceType() == PieceType.KING ? 99 : getPieceValue(piece);
+    }
+
     public static PuzzleSequence createSequence(String fen, List<Move> moves) {
-        List<Board> boards = new java.util.ArrayList<>();
         Board board = new Board();
         board.loadFromFen(fen);
-        for (Move move : moves) {
-            boards.add(board.clone());
-            board.doMove(move);
-        }
-        return new PuzzleSequence(boards, moves);
+        return createSequenceWithPreMoveBoards(board, moves);
     }
 
     public static PuzzleSequence createSequenceFromBoard(Board startBoard, List<Move> moves) {
+        return createSequenceWithPreMoveBoards(startBoard, moves);
+    }
+
+    private static PuzzleSequence createSequenceWithPreMoveBoards(Board startBoard, List<Move> moves) {
         List<Board> boards = new java.util.ArrayList<>();
         Board board = startBoard.clone();
-        for (Move move : moves) {
+        boards.add(board.clone());
+        for (int i = 0; i < moves.size() - 1; i++) {
+            board.doMove(moves.get(i));
             boards.add(board.clone());
-            board.doMove(move);
         }
         return new PuzzleSequence(boards, moves);
     }
@@ -94,18 +98,18 @@ public class ChessUtils {
     }
 
     public static Boolean isAdvancedPawnMove(Move move, Board board) {
-        if (move.getPromotion() != Piece.NONE) return true;
+        if (move.getPromotion() != null && move.getPromotion() != Piece.NONE) return true;
         if (!isPawnMove(move, board)) return false;
         Piece piece = board.getPiece(move.getFrom());
-        if (piece == Piece.WHITE_PAWN && move.getTo().getRank() == Rank.RANK_7) return true;
-        return piece == Piece.BLACK_PAWN && move.getTo().getRank() == Rank.RANK_2;
+        int rank = move.getTo().getRank().ordinal();
+        return piece == Piece.WHITE_PAWN ? rank < 3 : rank > 4;
     }
 
     public static boolean isVeryAdvancedPawnMove(Move move, Board board) {
         if (!isAdvancedPawnMove(move, board)) return false;
         Piece piece = board.getPiece(move.getFrom());
-        if (piece == Piece.WHITE_PAWN && move.getTo().getRank() == Rank.RANK_7) return true;
-        return piece == Piece.BLACK_PAWN && move.getTo().getRank() == Rank.RANK_2;
+        int rank = move.getTo().getRank().ordinal();
+        return piece == Piece.WHITE_PAWN ? rank < 2 : rank > 5;
     }
 
     public static boolean isPawnMove(Move move, Board board) {
@@ -125,7 +129,18 @@ public class ChessUtils {
     }
 
     public static boolean isCaptureMove(Board board, Move move) {
-        return board.getPiece(move.getTo()) != Piece.NONE;
+        if (board.getPiece(move.getTo()) != Piece.NONE) {
+            return true;
+        }
+        Piece moving = board.getPiece(move.getFrom());
+        return moving != Piece.NONE
+                && moving.getPieceType() == PieceType.PAWN
+                && move.getFrom().getFile() != move.getTo().getFile()
+                && board.getEnPassantTarget() == move.getTo()
+                && board.getPiece(Square.values()[move.getFrom().getRank().ordinal()
+                * 8 + move.getTo().getFile().ordinal()]) != Piece.NONE
+                && board.getPiece(Square.values()[move.getFrom().getRank().ordinal()
+                * 8 + move.getTo().getFile().ordinal()]).getPieceType() == PieceType.PAWN;
     }
 
     public static Integer materialDifference(Board board) {
@@ -190,12 +205,13 @@ public class ChessUtils {
     public static List<Square> opponentPiecesSquareAttacks(Board board, Square square) {
         List<Square> attackedSquares = new java.util.ArrayList<>();
         Piece piece = board.getPiece(square);
-        Side puzzleSide = piece.getPieceSide();
         if (piece == Piece.NONE) return attackedSquares;
+        Side puzzleSide = piece.getPieceSide();
 
         for (Square targetSq : Square.values()) {
             if (pieceAttacksSquare(board, square, targetSq, piece)) {
-                if (puzzleSide != board.getPiece(targetSq).getPieceSide() && board.getPiece(targetSq) != Piece.NONE) {
+                Piece target = board.getPiece(targetSq);
+                if (target != Piece.NONE && puzzleSide != target.getPieceSide()) {
                     attackedSquares.add(targetSq);
                 }
             }
@@ -314,12 +330,6 @@ public class ChessUtils {
         Piece targetPiece = board.getPiece(square);
         if (targetPiece == Piece.NONE) return false;
 
-        Side pieceSide = targetPiece.getPieceSide();
-        Side opponentColor = pieceSide.flip();
-
-        List<Square> attackers = getAttackers(board, square, opponentColor);
-        if (attackers.isEmpty()) return false;
-
         return !isDefended(board, square);
     }
 
@@ -339,7 +349,8 @@ public class ChessUtils {
         List<Square> attackers = getAttackers(board, square, opponentColor);
         for (Square attackerSq : attackers) {
             Piece attackerPiece = board.getPiece(attackerSq);
-            if (getPieceValue(attackerPiece) < getPieceValue(targetPiece)) {
+            if (attackerPiece.getPieceType() != PieceType.KING
+                    && getPieceValue(attackerPiece) < getPieceValue(targetPiece)) {
                 return true;
             }
         }
@@ -354,15 +365,9 @@ public class ChessUtils {
         Piece targetPiece = board.getPiece(square);
         if (targetPiece == Piece.NONE) return false;
 
-        Side opponentSide = targetPiece.getPieceSide().flip();
-
-        List<Square> attackers = getAttackers(board, square, opponentSide);
-
-        if (attackers.isEmpty()) {
-            return false;
-        }
-
-        return isHanging(board, square) || canBeTakenByLowerValuePiece(board, square);
+        List<Square> attackers = getAttackers(board, square, targetPiece.getPieceSide().flip());
+        return !attackers.isEmpty()
+                && (isHanging(board, square) || canBeTakenByLowerValuePiece(board, square));
     }
 
     public static boolean isPinned(Board board, Square square) {
@@ -370,28 +375,28 @@ public class ChessUtils {
         if (targetPiece == Piece.NONE) return false;
 
         Side pieceSide = targetPiece.getPieceSide();
-        Side opponentColor = pieceSide.flip();
+        Square kingSquare = getKingSquare(board, pieceSide);
+        if (kingSquare == null) return false;
 
-        List<Square> attackers = getAttackers(board, square, opponentColor);
-        for (Square attackerSq : attackers) {
-            Piece attackerPiece = board.getPiece(attackerSq);
-            if (RAY_PIECE_TYPES.contains(attackerPiece.getPieceType())) {
-                Board tempBoard = board.clone();
-
-                tempBoard.unsetPiece(attackerPiece, attackerSq);
-
-                if (tempBoard.isKingAttacked()) {
-                    return true;
-                }
+        Board withoutTarget = board.clone();
+        withoutTarget.unsetPiece(targetPiece, square);
+        for (Square attackerSquare : Square.values()) {
+            Piece attacker = board.getPiece(attackerSquare);
+            if (attacker != Piece.NONE
+                    && RAY_PIECE_TYPES.contains(attacker.getPieceType())
+                    && attacker.getPieceSide() == pieceSide.flip()
+                    && getSquaresBetween(attackerSquare, kingSquare).contains(square)
+                    && pieceAttacksSquare(withoutTarget, attackerSquare, kingSquare, attacker)) {
+                return true;
             }
         }
         return false;
     }
 
     public static boolean isTrapped(Board board, Square square){
-        if (board.isKingAttacked() || isPinned(board, square)) return false;
         Piece targetPiece = board.getPiece(square);
         if (NOT_TRAPABLE_TYPES.contains(targetPiece.getPieceType())) return false;
+        if (board.isKingAttacked() || isPinned(board, square)) return false;
         if (!isInBadSpot(board, square)) return false;
         for (Move move : board.legalMoves()) {
             if (move.getFrom() == square) {
@@ -409,7 +414,9 @@ public class ChessUtils {
     }
 
     public static boolean isProfitableCaptureMove(Board board, Move move) {
-        return isCaptureMove(board, move) && getPieceValue(board.getPiece(move.getTo())) > getPieceValue(board.getPiece(move.getFrom()));
+        return isCaptureMove(board, move)
+                && board.getPiece(move.getTo()) != Piece.NONE
+                && getPieceValue(board.getPiece(move.getTo())) >= getPieceValue(board.getPiece(move.getFrom()));
     }
 
     public static boolean squaresAreCollinear(Square a, Square b, Square c) {
@@ -486,6 +493,12 @@ public class ChessUtils {
         }
     }
 
+    public static Board boardAfterMove(PuzzleSequence puzzleSequence, int moveIndex) {
+        Board board = puzzleSequence.boardStates().get(moveIndex).clone();
+        board.doMove(puzzleSequence.moveSequence().get(moveIndex));
+        return board;
+    }
+
     public static boolean isBackRankSquare(Square square){
         return BACK_RANK.contains(square.getRank());
     }
@@ -493,7 +506,7 @@ public class ChessUtils {
     public static boolean isSideFileSquare(Square square) { return SIDE_FILES.contains(square.getFile()); }
 
     public static boolean isStraightMovingPiece(Piece piece){
-        return STRAIGHT_PIECE_TYPES.contains(piece.getPieceType());
+        return piece != Piece.NONE && RAY_PIECE_TYPES.contains(piece.getPieceType());
     }
 
     public static boolean isAttractionPiece(Piece piece){

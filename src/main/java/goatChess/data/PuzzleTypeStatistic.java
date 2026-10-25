@@ -6,7 +6,7 @@ public record PuzzleTypeStatistic(PuzzleType puzzleType, int properlyClassified,
         return "puzzleType=" + puzzleType + "\n" +
                 "properlyClassified=" + properlyClassified + "\n" +
                 "allOccurrences=" + allOccurrences + "\n" +
-                "falsePositives=" + falsePositives +
+                "falsePositives=" + falsePositives + "\n" +
                 "fenOfFirstOccurrence=" + fenOfFirstOccurrence;
     }
 
@@ -14,7 +14,7 @@ public record PuzzleTypeStatistic(PuzzleType puzzleType, int properlyClassified,
         if (allOccurrences == 0) {
             return 0;
         } else {
-            return (float) properlyClassified / allOccurrences * 100;
+            return ((float) properlyClassified / allOccurrences) * 100;
         }
     }
 
