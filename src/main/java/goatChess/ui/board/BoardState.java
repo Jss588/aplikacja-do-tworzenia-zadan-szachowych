@@ -8,17 +8,28 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 
-@Getter
-@Setter
+@Getter @Setter
 public class BoardState {
     private Square selectedSquare = null;
     private Square fromSquare = null;
     private Square checkSquare = null;
     private Puzzle currentPuzzle = null;
     private List<Move> bestMoves = new ArrayList<>();
-    private List<Move> correctMoveSequence = null;
+
+    private int puzzleMoveIndex = 0;
+    private Stack<Move> undoneMoves = new Stack<>();
+
     private boolean showArrows = false;
     private int dragX = -1;
     private int dragY = -1;
+
+    private boolean flipped = false;
+    private int score = 1000;
+    private boolean puzzleResolved = false;
+    private Move animatingMove = null;
+    private double animProgress = 0.0;
+    private int animDelay = 15;
+    private double animStep = 0.05;
 }
