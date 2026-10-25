@@ -154,6 +154,8 @@ public class Gra extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
+       // generateMultiplePuzzles();
+
     }
 
     public void updateInfoPanel() {

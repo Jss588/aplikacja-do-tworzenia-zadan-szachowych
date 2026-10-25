@@ -16,7 +16,7 @@ public class StockfishClient {
     private BufferedReader reader;
     private BufferedWriter writer;
 
-    private String enginePath = "C:\\Users\\tonga\\Downloads\\stockfish-windows-x86-64-universal\\stockfish\\stockfish-windows-x86-64-universal.exe";
+    private String enginePath = System.getenv("STOCKFISH_PATH");
 
     private final Object ioLock = new Object();
 
