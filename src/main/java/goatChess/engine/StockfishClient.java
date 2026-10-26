@@ -18,8 +18,6 @@ public class StockfishClient {
     private BufferedWriter writer;
     private String enginePath = System.getenv("STOCKFISH_PATH");
 
-    private final Object ioLock = new Object();
-
     public void startEngine() {
         startEngine(enginePath);
     }
@@ -52,24 +50,13 @@ public class StockfishClient {
     public void stopSearch() {
         try {
             if (writer != null) {
-                synchronized (ioLock) {
-                    writer.write("stop");
-                    writer.newLine();
-                    writer.flush();
-                }
+                writer.write("stop");
+                writer.newLine();
+                writer.flush();
             }
         } catch (IOException ignored) {}
     }
 
-    private void sendCommand(String command) throws IOException {
-        if (writer != null) {
-            synchronized (ioLock) {
-                writer.write(command);
-                writer.newLine();
-                writer.flush();
-            }
-        }
-    }
 
     public synchronized MoveInfo[] getBestMoves(String fen, int depth, int numberOfMoves) {
         try {

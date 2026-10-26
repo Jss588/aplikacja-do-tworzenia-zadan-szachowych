@@ -101,7 +101,7 @@ public class RandomFenGenerator {
             }
             int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
 
-            List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence);
+            List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence, 100);
             System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
             return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
         }
