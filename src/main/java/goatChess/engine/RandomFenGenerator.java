@@ -134,6 +134,7 @@ public class RandomFenGenerator {
 
                 int score1 = moves[0].score();
                 int score2 = moves[1].score();
+                //TODO zobaczyc o co chodzi czy jest w ogole potrzebne?
                 if ((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100)) {
                 } else {
                     if (Math.abs(score1 - score2) < MOVES_CP_DIFFERENCE) {

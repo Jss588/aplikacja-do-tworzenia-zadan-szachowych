@@ -114,6 +114,7 @@ public class StockfishClient {
                         Integer score = null;
                         if (line.contains(" cp ")) {
                             score = Integer.parseInt(line.split(" cp ")[1].split(" ")[0]);
+                            //TODO uwzglednic strone
                         } else if (line.contains(" mate ")) {
                             score = Integer.MAX_VALUE;
                         }

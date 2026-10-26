@@ -15,12 +15,12 @@ import static goatChess.engine.RandomFenGenerator.generateRandomFen;
 public class GeneticAlghoritm {
     private ArrayList<IndividualFitness> population = new ArrayList<>();
     private ArrayList<String> newPopulation = new ArrayList<>();
-    private static final int POPULATION_SIZE = 20;
-    private static final float MUTATION_CHANCE = 0.15F;
-    private static final int NEW_POPULATION = 5;
+    private final int POPULATION_SIZE = 20;
+    private final float MUTATION_CHANCE = 0.15F;
+    private final int NEW_POPULATION = 5;
     private final StockfishClient stockfishClient;
     private final Random rand = new Random();
-
+//TODO zrobic private final
     public GeneticAlghoritm(StockfishClient stockfishClient) {
         this.stockfishClient = stockfishClient;
         for (int i = 0; i < POPULATION_SIZE; i++) {

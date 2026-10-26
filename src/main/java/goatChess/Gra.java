@@ -32,6 +32,10 @@ public class Gra extends JFrame {
     private BoardPanel boardPanel;
     public static final int BOARD_SIZE = 8;
 
+    //parameters
+    private final boolean GENERATE_PUZZLES = false;
+    private static final boolean START_MAIA_ENGINES = false;
+
     public static StockfishClient stockfish = new StockfishClient();
     public static final int NUM_STOCKFISH_BOTS = 8;
     public static StockfishClient[] puzzleStockfish = new StockfishClient[NUM_STOCKFISH_BOTS];
@@ -43,6 +47,7 @@ public class Gra extends JFrame {
     private JTextArea engineTextArea;
 
     public Gra() {
+//TODO refaktorzacja
         super("Goat Chess");
 
         try {
@@ -154,8 +159,9 @@ public class Gra extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
-       // generateMultiplePuzzles();
-
+        if (GENERATE_PUZZLES) {
+            generateMultiplePuzzles();
+        }
     }
 
     public void updateInfoPanel() {
@@ -196,7 +202,9 @@ public class Gra extends JFrame {
     }
 
     public static void generateMultiplePuzzles() {
-        startMaiaEngines();
+        if (START_MAIA_ENGINES){
+            startMaiaEngines();
+        }
         for (int i = 0; i < 8; i++) {
             puzzleStockfish[i] = new StockfishClient();
             puzzleStockfish[i].startEngine();

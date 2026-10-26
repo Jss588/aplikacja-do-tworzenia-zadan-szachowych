@@ -73,18 +73,16 @@ public class MaiaClient {
 
         MoveInfo bestMoveInfo = null;
         String line;
-
         while ((line = reader.readLine()) != null) {
-            if (line.contains("info") && line.contains(" pv ")) {
-                bestMoveInfo = parseLine(line);
-            }
+//            System.out.println("ENGINE: " + line);
+//            if (line.contains("info") && line.contains(" pv ")) {
+//                bestMoveInfo = parseLine(line);
+//            }
 
             if (line.startsWith("bestmove")) {
-                if (bestMoveInfo == null) {
-                    String[] parts = line.split(" ");
-                    if (parts.length > 1) {
-                        bestMoveInfo = createMoveInfoFromUci(parts[1], 0);
-                    }
+                String[] parts = line.split(" ");
+                if (parts.length > 1) {
+                    bestMoveInfo = createMoveInfoFromUci(parts[1], 0);
                 }
                 break;
             }
@@ -94,27 +92,25 @@ public class MaiaClient {
 
 
 
-    private MoveInfo parseLine(String line) {
-        try {
-            int pvIndex = line.lastIndexOf(" pv ");
-            if (pvIndex == -1) return null;
-
-            String movesPart = line.substring(pvIndex + 4).trim();
-            String moveStr = movesPart.split(" ")[0];
-
-            int scoreValue = 0;
-
-            if (line.contains("score cp ")) {
-                int scoreIndex = line.indexOf("score cp ") + 9;
-                scoreValue = Integer.parseInt(line.substring(scoreIndex).split(" ")[0]);
-            }
-            return createMoveInfoFromUci(moveStr, scoreValue);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-
+//    private MoveInfo parseLine(String line) {
+//        try {
+//            int pvIndex = line.lastIndexOf(" pv ");
+//            if (pvIndex == -1) return null;
+//
+//            String movesPart = line.substring(pvIndex + 4).trim();
+//            String moveStr = movesPart.split(" ")[0];
+//
+//            int scoreValue = 0;
+//
+//            if (line.contains("score cp ")) {
+//                int scoreIndex = line.indexOf("score cp ") + 9;
+//                scoreValue = Integer.parseInt(line.substring(scoreIndex).split(" ")[0]);
+//            }
+//            return createMoveInfoFromUci(moveStr, scoreValue);
+//        } catch (Exception e) {
+//            return null;
+//        }
+//    }
 
     private MoveInfo createMoveInfoFromUci(String moveStr, int score) {
         Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
