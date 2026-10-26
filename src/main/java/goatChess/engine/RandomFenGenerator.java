@@ -4,24 +4,17 @@ import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
 import goatChess.classification.PuzzleClassifier;
-import goatChess.data.MoveInfo;
-import goatChess.data.MoveInfoAndResponse;
-import goatChess.data.Puzzle;
-import goatChess.data.PuzzleType;
+import goatChess.data.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
 
 public class RandomFenGenerator {
-    //genetical algorithm parameters
-    private static final int POPULATION = 20;
-    private static final double MUTATION_PROBABILITY = 0.9;
-    private static double CROSS_OVER_PROBABILITY = 0.85;
-
     //FEN generation parameters
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
     private static Boolean blackKingPlaced = false;
@@ -35,7 +28,6 @@ public class RandomFenGenerator {
     private static final int MIN_SECOND_MOVE_CP_VALUE = 200;
     private static final int DEPTH = 18;
     private static final int MINIMUM_PUZZLE_MOVES = 2;
-    private static final String[] PIECES_EXCEPT_KINGS = {"Q", "R", "B", "N", "P", "q", "r", "b", "n", "p"};
 
     public static void resetKingPlacement() {
         blackKingPlaced = false;
@@ -96,8 +88,6 @@ public class RandomFenGenerator {
         return fen.toString();
     }
 
-
-
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
         Board board = new Board();
         while(true){
@@ -146,6 +136,7 @@ public class RandomFenGenerator {
 //                    }
                 }
             }
+
             if (endOfPuzzle) {
                 if (!correctMoveSequence.isEmpty()) {
                     return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);

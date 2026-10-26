@@ -5,25 +5,17 @@ import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.Puzzle;
 import goatChess.data.PuzzleType;
-import org.junit.jupiter.api.BeforeEach;
+import goatChess.data.PuzzleSequence;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static goatChess.classification.ChessUtils.flipHorizontalBoard;
-import static goatChess.classification.ChessUtils.getListOfMovesFromListOfStrings;
+import static goatChess.classification.ChessUtils.*;
 import static goatChess.classification.MatePuzzleClassifier.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MatePuzzleClassifierTest {
-    
-    private Board board;
-
-    @BeforeEach
-    public void setUp() {
-        board = new Board();
-    }
 
     @Test
     public void assertEmptyListOfPuzzleTypesOnNewBoard(){
@@ -33,9 +25,8 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-        
-        board.loadFromFen(startBoardPuzzle.FEN());
-        classifyMatePuzzle(board, startBoardPuzzle.moveSequence(), startBoardPuzzle.puzzleTypes());
+        PuzzleSequence sequence = createSequence(startBoardPuzzle.FEN(), startBoardPuzzle.moveSequence());
+        classifyMatePuzzle(sequence, startBoardPuzzle.puzzleTypes());
         assertTrue(startBoardPuzzle.puzzleTypes().isEmpty());
     }
 
@@ -48,28 +39,25 @@ public class MatePuzzleClassifierTest {
                 new ArrayList<>(),
                 800
         );
-        
-        board.loadFromFen(matePuzzle.FEN());
-        classifyMatePuzzle(board, matePuzzle.moveSequence(), matePuzzle.puzzleTypes());
+        PuzzleSequence sequence = createSequence(matePuzzle.FEN(), matePuzzle.moveSequence());
+        classifyMatePuzzle(sequence, matePuzzle.puzzleTypes());
         assertEquals(matePuzzle.puzzleTypes(), List.of(PuzzleType.MATE, PuzzleType.MATE_IN_4, PuzzleType.SMOTHERED_MATE));
     }
 
     @Test
-    public void shouldAssertTrueOnSmotheredMatePuzzle() {
+    public void shouldDetectSmotheredMatePuzzle() {
         Puzzle isSmotheredMatePuzzle = new Puzzle(
                 "kr6/pp6/8/3N4/8/8/8/1K6 w - - 0 1",
                 List.of(new Move(Square.D5, Square.C7)),
                 List.of(),
                 800
         );
-        
-        board.loadFromFen(isSmotheredMatePuzzle.FEN());
-
-        assertTrue(isSmotheredMate(board, isSmotheredMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isSmotheredMatePuzzle.FEN(), isSmotheredMatePuzzle.moveSequence());
+        assertTrue(isSmotheredMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnComplexSmotheredMatePuzzle() {
+    public void shouldDetectComplexSmotheredMatePuzzle() {
         List<String> movesStringList = List.of("d6f7", "h8g8", "f7h6", "g8h8", "e6g8", "f8g8", "h6f7");
         Puzzle isSmotheredMatePuzzle = new Puzzle(
                 "5r1k/6pp/3NQ3/8/8/8/8/K7 w - - 0 1",
@@ -77,45 +65,49 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-        
-        board.loadFromFen(isSmotheredMatePuzzle.FEN());
-
-        assertTrue(isSmotheredMate(board, isSmotheredMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isSmotheredMatePuzzle.FEN(), isSmotheredMatePuzzle.moveSequence());
+        assertTrue(isSmotheredMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnBackRankMatePuzzle(){
+    public void shouldDetectBackRankMatePuzzle(){
         Puzzle isBackRankMatePuzzle = new Puzzle(
                 "1k6/ppp5/8/8/8/8/8/K2R4 w - - 0 1",
                 List.of(new Move(Square.D1, Square.D8)),
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isBackRankMatePuzzle.FEN());
-
-        assertTrue(isBackRankMate(board, isBackRankMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isBackRankMatePuzzle.FEN(), isBackRankMatePuzzle.moveSequence());
+        assertTrue(isBackRankMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnComplexBackRankMatePuzzle(){
-        List<String> movesStringList = List.of("a5a8", "b7b8", "a8b8", "c6b8", "b8c8", "d4d8", "c8d8", "e3d8", "d8e8", "a3f8", "e8f8");
+    public void shouldDetectComplexBackRankMatePuzzle(){
+        List<String> movesStringList = List.of("a5a8", "b7b8", "a8b8", "c6c8", "b8c8", "d4d8", "c8d8", "e3e8", "d8e8", "a3f8", "e8f8");
         Puzzle isBackRankMatePuzzle = new Puzzle(
                 "7k/1r3ppp/2r5/R7/3r4/b3r3/8/K7 w - - 0 1",
                 getListOfMovesFromListOfStrings(movesStringList),
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isBackRankMatePuzzle.FEN());
-
-        assertTrue(isBackRankMate(board, isBackRankMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isBackRankMatePuzzle.FEN(), isBackRankMatePuzzle.moveSequence());
+        assertTrue(isBackRankMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnAnastasiaMatePuzzle(){
+    public void shouldDetectAnastasiaMatePuzzle(){
+        Puzzle isAnastasiaMatePuzzle = new Puzzle(
+                "5r2/6p1/kp1Np2r/4Pp1p/1P1n1P2/8/6PP/5RK1 w - - 0 32",
+                List.of(new Move(Square.F1, Square.A1)),
+                List.of(),
+                800
+        );
+        PuzzleSequence sequence = createSequence(isAnastasiaMatePuzzle.FEN(), isAnastasiaMatePuzzle.moveSequence());
+        assertTrue(isAnastasiaMate(sequence));
+    }
+
+    @Test
+    public void shouldDetectFlippedAnastasiaMatePuzzle(){
         Puzzle isAnastasiaMatePuzzle = new Puzzle(
                 "5r2/6p1/kp1Np2r/4Pp1p/1P1n1P2/8/6PP/5RK1 w - - 0 32",
                 List.of(new Move(Square.F1, Square.A1)),
@@ -123,31 +115,12 @@ public class MatePuzzleClassifierTest {
                 800
         );
 
-        
-        board.loadFromFen(isAnastasiaMatePuzzle.FEN());
-
-        assertTrue(isAnastasiaMate(board, isAnastasiaMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createFlippedSequence(isAnastasiaMatePuzzle.FEN(), isAnastasiaMatePuzzle.moveSequence());
+        assertTrue(isAnastasiaMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnFlippedAnastasiaMatePuzzle(){
-        Puzzle isAnastasiaMatePuzzle = new Puzzle(
-                "5r2/6p1/kp1Np2r/4Pp1p/1P1n1P2/8/6PP/5RK1 w - - 0 32",
-                List.of(new Move(Square.F1, Square.A1)),
-                List.of(),
-                800
-        );
-
-        
-        board.loadFromFen(isAnastasiaMatePuzzle.FEN());
-
-        flipHorizontalBoard(board);
-
-        assertTrue(isAnastasiaMate(board, isAnastasiaMatePuzzle.moveSequence()));
-    }
-
-    @Test
-    public void shouldAssertTrueOnComplexAnastasiaMatePuzzle(){
+    public void shouldDetectComplexAnastasiaMatePuzzle(){
         List<String> movesStringList = List.of("f6d7", "b8a8", "e3a7", "a8a7", "c3a3", "b4a4", "a3a4");
         Puzzle isAnastasiaMatePuzzle = new Puzzle(
                 "1kr5/ppp5/5N2/8/1r6/2R1Q3/PP6/K7 w - - 0 1",
@@ -155,30 +128,24 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isAnastasiaMatePuzzle.FEN());
-
-        assertTrue(isAnastasiaMate(board, isAnastasiaMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isAnastasiaMatePuzzle.FEN(), isAnastasiaMatePuzzle.moveSequence());
+        assertTrue(isAnastasiaMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnHookMatePuzzle(){
+    public void shouldDetectHookMatePuzzle(){
         Puzzle isHookMatePuzzle = new Puzzle(
                 "2R5/5kp1/6N1/5P2/8/8/PPP5/1K6 w - - 2 2",
                 List.of(new Move(Square.C8, Square.F8)),
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isHookMatePuzzle.FEN());
-
-        assertTrue(isHookMate(board, isHookMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isHookMatePuzzle.FEN(), isHookMatePuzzle.moveSequence());
+        assertTrue(isHookMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnComplexHookMatePuzzle(){
+    public void shouldDetectComplexHookMatePuzzle(){
         List<String> movesStringList = List.of("a3a8", "b7b8", "a8b8", "c7c8", "b8c8", "d7d8", "c8d8", "g8f7", "d8f8");
         Puzzle isHookMatePuzzle = new Puzzle(
                 "6kb/1rrr2pp/6N1/5P2/8/R7/PPP5/1K6 w - - 0 1",
@@ -186,30 +153,24 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isHookMatePuzzle.FEN());
-
-        assertTrue(isHookMate(board, isHookMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isHookMatePuzzle.FEN(), isHookMatePuzzle.moveSequence());
+        assertTrue(isHookMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnArabianMatePuzzle(){
+    public void shouldDetectArabianMatePuzzle(){
         Puzzle isArabianMatePuzzle = new Puzzle(
                 "7k/1R6/5N2/8/8/8/8/1K6 w - - 0 1",
                 List.of(new Move(Square.B7, Square.H7)),
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isArabianMatePuzzle.FEN());
-
-        assertTrue(isArabianMate(board, isArabianMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isArabianMatePuzzle.FEN(), isArabianMatePuzzle.moveSequence());
+        assertTrue(isArabianMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnComplexArabianMatePuzzle(){
+    public void shouldDetectComplexArabianMatePuzzle(){
         List<String> movesStringList = List.of("g5e7", "c7c6", "g3e5", "h5h4", "g8g1");
         Puzzle isArabianMatePuzzle = new Puzzle(
                 "6R1/pppppp1p/7B/6Bp/8/5NB1/8/K3N2k w - - 0 1",
@@ -217,30 +178,24 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isArabianMatePuzzle.FEN());
-
-        assertTrue(isArabianMate(board, isArabianMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isArabianMatePuzzle.FEN(), isArabianMatePuzzle.moveSequence());
+        assertTrue(isArabianMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnBodenMatePuzzle(){
+    public void shouldDetectBodenMatePuzzle(){
         Puzzle isBodenMatePuzzle = new Puzzle(
                 "5kr1/6p1/6B1/4B3/8/8/8/1K6 w - - 0 1",
                 List.of(new Move(Square.E5, Square.D6)),
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isBodenMatePuzzle.FEN());
-
-        assertTrue(isBodenMate(board, isBodenMatePuzzle.moveSequence(), false));
+        PuzzleSequence sequence = createSequence(isBodenMatePuzzle.FEN(), isBodenMatePuzzle.moveSequence());
+        assertTrue(isBodenMate(sequence, false));
     }
 
     @Test
-    public void shouldAssertTrueOnComplexBodenMatePuzzle(){
+    public void shouldDetectComplexBodenMatePuzzle(){
         List<String> movesStringList = List.of("f1h3", "g5g4", "h3g4", "f6f5", "g4f5", "e7e6", "f5e6");
         Puzzle isBodenMatePuzzle = new Puzzle(
                 "1rk5/pp2p3/5p2/B5p1/8/8/8/K4B2 w - - 0 1",
@@ -248,11 +203,8 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isBodenMatePuzzle.FEN());
-
-        assertTrue(isBodenMate(board, isBodenMatePuzzle.moveSequence(), false));
+        PuzzleSequence sequence = createSequence(isBodenMatePuzzle.FEN(), isBodenMatePuzzle.moveSequence());
+        assertTrue(isBodenMate(sequence, false));
     }
 
     @Test
@@ -263,26 +215,20 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isBodenMatePuzzle.FEN());
-
-        assertFalse(isBodenMate(board, isBodenMatePuzzle.moveSequence(), true));
+        PuzzleSequence sequence = createSequence(isBodenMatePuzzle.FEN(), isBodenMatePuzzle.moveSequence());
+        assertFalse(isBodenMate(sequence, true));
     }
 
     @Test
-    public void shouldAssertTrueOnTwoBishopsMatePuzzle(){
+    public void shouldDetectTwoBishopsMatePuzzle(){
         Puzzle isBodenMatePuzzle = new Puzzle(
                 "7k/5K2/6BB/8/8/8/8/8 w - - 0 1",
                 List.of(new Move(Square.H6, Square.G7)),
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isBodenMatePuzzle.FEN());
-
-        assertTrue(isBodenMate(board, isBodenMatePuzzle.moveSequence(), true));
+        PuzzleSequence sequence = createSequence(isBodenMatePuzzle.FEN(), isBodenMatePuzzle.moveSequence());
+        assertTrue(isBodenMate(sequence, true));
     }
 
     @Test
@@ -294,11 +240,8 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isBodenMatePuzzle.FEN());
-
-        assertTrue(isBodenMate(board, isBodenMatePuzzle.moveSequence(), true));
+        PuzzleSequence sequence = createSequence(isBodenMatePuzzle.FEN(), isBodenMatePuzzle.moveSequence());
+        assertTrue(isBodenMate(sequence, true));
     }
 
     @Test
@@ -309,30 +252,24 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isBodenMatePuzzle.FEN());
-
-        assertFalse(isBodenMate(board, isBodenMatePuzzle.moveSequence(), false));
+        PuzzleSequence sequence = createSequence(isBodenMatePuzzle.FEN(), isBodenMatePuzzle.moveSequence());
+        assertFalse(isBodenMate(sequence, false));
     }
 
     @Test
-    public void shouldAssertTrueOnDoveTailMatePuzzle(){
+    public void shouldDetectDoveTailMatePuzzle(){
         Puzzle isDoveTailMatePuzzle = new Puzzle(
                 "8/8/3r4/3kr3/8/2Q5/8/K1R5 w - - 0 1",
                 List.of(new Move(Square.C3, Square.C4)),
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isDoveTailMatePuzzle.FEN());
-
-        assertTrue(isDoveTailMate(board, isDoveTailMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isDoveTailMatePuzzle.FEN(), isDoveTailMatePuzzle.moveSequence());
+        assertTrue(isDoveTailMate(sequence));
     }
 
     @Test
-    public void shouldAssertTrueOnComplexDoveTailMatePuzzle(){
+    public void shouldDetectComplexDoveTailMatePuzzle(){
         List<String> movesStringList = List.of("b3b2", "c6c3", "b2c3", "d7d4", "c3d4", "e8e5", "d4e5");
         Puzzle isDoveTailMatePuzzle = new Puzzle(
                 "4r3/3r1r2/2r2kr1/R7/8/1Q6/8/K3R3 w - - 0 1",
@@ -340,10 +277,7 @@ public class MatePuzzleClassifierTest {
                 List.of(),
                 800
         );
-
-        
-        board.loadFromFen(isDoveTailMatePuzzle.FEN());
-
-        assertTrue(isDoveTailMate(board, isDoveTailMatePuzzle.moveSequence()));
+        PuzzleSequence sequence = createSequence(isDoveTailMatePuzzle.FEN(), isDoveTailMatePuzzle.moveSequence());
+        assertTrue(isDoveTailMate(sequence));
     }
 }
