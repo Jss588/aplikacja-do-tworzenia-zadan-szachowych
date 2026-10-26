@@ -14,12 +14,17 @@ import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
 
 public class RandomFenGenerator {
+    //genetical algorithm parameters
+    private static final int POPULATION = 20;
+    private static final double MUTATION_PROBABILITY = 0.9;
+    private static double CROSS_OVER_PROBABILITY = 0.85;
+
     //FEN generation parameters
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
     private static Boolean blackKingPlaced = false;
     private static Boolean whiteKingPlaced = false;
     private static final int MAX_PIECES = 32;
-    private static final float PIECE_PLACEMENT_PROBABILITY = 0.4f;
+    private static final float PIECE_PLACEMENT_PROBABILITY = 0.2f;
 
     //Puzzle moves parameters
     private static final int MOVES_CP_DIFFERENCE = 100;
@@ -27,6 +32,7 @@ public class RandomFenGenerator {
     private static final int MIN_SECOND_MOVE_CP_VALUE = 200;
     private static final int DEPTH = 18;
     private static final int MINIMUM_PUZZLE_MOVES = 2;
+    private static final String[] PIECES_EXCEPT_KINGS = {"Q", "R", "B", "N", "P", "q", "r", "b", "n", "p"};
 
     public static void resetKingPlacement() {
         blackKingPlaced = false;
@@ -87,17 +93,13 @@ public class RandomFenGenerator {
         return fen.toString();
     }
 
+
+
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
         Board board = new Board();
-        while (true) {
-            String fen;
-            if (true){
-                fen = generateRandomFen();
-            }
-            else {
-                fen = generateFenListFromGame();
-            }
-
+        while(true){
+            GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
+            String fen = alghoritm.StartAlghoritm();
             try {
                 board.loadFromFen(fen);
 
@@ -140,32 +142,31 @@ public class RandomFenGenerator {
         Board tempBoard = board.clone();
         List<Move> correctMoveSequence = new java.util.ArrayList<>();
         boolean endOfPuzzle = false;
-
         int positionAdvantage = 0;
-
         while (!endOfPuzzle) {
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
-            positionAdvantage = moves[0].score();
             if (moves == null || moves[0] == null || moves[1] == null) {
                 endOfPuzzle = true;
             } else {
+                positionAdvantage = moves[0].score();
                 if (moves[0].score() == Integer.MAX_VALUE && moves[1].score() == Integer.MAX_VALUE) {
                     endOfPuzzle = true;
                 }
 
-                if (Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE
-                ) {
-                    endOfPuzzle = true;
+                int score1 = moves[0].score();
+                int score2 = moves[1].score();
+                //TODO zobaczyc o co chodzi czy jest w ogole potrzebne?
+                if ((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100)) {
+                } else {
+                    if (Math.abs(score1 - score2) < MOVES_CP_DIFFERENCE) {
+                        endOfPuzzle = true;
+                    }
+
+//                    if (score2 > MIN_SECOND_MOVE_CP_VALUE) {
+//                        endOfPuzzle = true;
+//                    }
                 }
-
-//                if ((Math.abs(moves[0].score() - moves[1].score()) < MOVES_CP_DIFFERENCE ||
-//                        Math.abs(((float) (moves[0].score())) / ((float) moves[1].score())) < MOVES_CP_PROPORTIONS) ||
-//                        Math.abs(moves[1].score()) > MIN_SECOND_MOVE_CP_VALUE
-//                ) {
-//                    endOfPuzzle = true;
-//                }
             }
-
             if (endOfPuzzle) {
                 if (!correctMoveSequence.isEmpty()) {
                     return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
