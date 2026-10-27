@@ -19,8 +19,9 @@ public class GeneticAlghoritm {
     private final float MUTATION_CHANCE = 0.15F;
     private final int NEW_POPULATION = 5;
     private final StockfishClient stockfishClient;
+    private final int ACCEPTABLE_FITNESS = 10;
     private final Random rand = new Random();
-//TODO zrobic private final
+
     public GeneticAlghoritm(StockfishClient stockfishClient) {
         this.stockfishClient = stockfishClient;
         for (int i = 0; i < POPULATION_SIZE; i++) {
@@ -35,7 +36,7 @@ public class GeneticAlghoritm {
             population.sort(Comparator.comparingDouble(IndividualFitness::fitness));
             System.out.println("Generacja " + generation + " | Najlepszy fitness: " + population.get(0).fitness());
 
-            if (population.get(0).fitness() < 10) {
+            if (population.get(0).fitness() < ACCEPTABLE_FITNESS) {
                 System.out.println(population.get(0).individual());
                 return population.get(0).individual();
             }
@@ -50,26 +51,34 @@ public class GeneticAlghoritm {
     boolean hasTwoKings(String fen) {
         String p = fen.split(" ")[0];
         return p.length() - p.replace("K", "").length() == 1 &&
-                p.length() - p.replace("k", "").length() == 1;
+                p.length() - p.replace("k", "").length() == 1; // 1 + 1 = 2
+    }
+
+    public static float fitnessFromLegalPosition(int move0, int move1){
+        return Math.min(600.0F,
+                Math.max(move1, 0.0F) +
+                        Math.abs(Math.min(0.0F,move0) + Math.abs(1000.0F / (move0 - move1))));
     }
 
     public float FenToFitness(String fen) {
         if (!fen.contains("K") || !fen.contains("k") || !hasTwoKings(fen)) {
             return 1100.0F;
         }
+        // pionki na ostatniej linii i pierwszej
         String[] ranks = fen.trim().split(" ")[0].split("/");
         if (ranks[0].contains("P") || ranks[0].contains("p") ||
                 ranks[7].contains("P") || ranks[7].contains("p")) {
             return 1100.0F;
         }
 
-        try {
+       // try {
             Board board = new Board();
             board.loadFromFen(fen);
 
-            if (board.isKingAttacked()) {
-                return 1000.0F;
-            }
+            //TODO jest duzo zadan gdzie jestesmy szachowani
+//            if (board.isKingAttacked()) {
+//                return 1000.0F;
+//            }
 
             board.setSideToMove(board.getSideToMove().flip());
             boolean opponentChecked = board.isKingAttacked();
@@ -90,12 +99,13 @@ public class GeneticAlghoritm {
                 return 700.0F;
             }
 
-            return Math.min(600.0F,
-                    Math.max(moves[1].score(), 0.0F) +
-                            Math.abs(Math.min(0.0F, moves[0].score()) + Math.abs(1000.0F / (moves[0].score() - moves[1].score()))));
-        } catch (Exception e) {
-            return 1100.0F; // Zabezpieczenie przed błędnym układem bierek
-        }
+            return fitnessFromLegalPosition(moves[0].score(), moves[1].score());
+//            return Math.min(600.0F,
+//                    Math.max(moves[1].score(), 0.0F) +
+//                            Math.abs(Math.min(0.0F, moves[0].score()) + Math.abs(1000.0F / (moves[0].score() - moves[1].score()))));
+//        } catch (Exception e) {
+//            return 1100.0F;
+//        }
     }
 
     public String crossoverFen(String parent1Fen, String parent2Fen) {

@@ -37,6 +37,7 @@ public class MaiaClient {
             sendCommand("uci");
             sendCommand("setoption name Elo value " + elo);
             sendCommand("setoption name Temperature value 0");
+            sendCommand("setoption name MultiPV value 1");
             sendCommand("isready");
 
             String line;

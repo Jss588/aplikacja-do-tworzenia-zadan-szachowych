@@ -105,7 +105,11 @@ public class StockfishClient {
                             score = Integer.parseInt(line.split(" cp ")[1].split(" ")[0]);
                             //TODO uwzglednic strone
                         } else if (line.contains(" mate ")) {
-                            score = Integer.MAX_VALUE;
+                            if (line.contains("-")) {
+                                score = Integer.MIN_VALUE;
+                            } else {
+                                score = Integer.MAX_VALUE;
+                            }
                         }
 
                         String pvPart = line.split(" pv ")[1];
@@ -175,7 +179,11 @@ public class StockfishClient {
                 int scoreIndex = line.indexOf("score cp ") + 9;
                 score = line.substring(scoreIndex).split(" ")[0];
             } else if (line.contains("score mate ")) {
-                return new MoveInfo(move, Integer.MAX_VALUE);
+                if (line.contains("-")) {
+                    return new MoveInfo(move, Integer.MIN_VALUE);
+                } else {
+                    return new MoveInfo(move, Integer.MAX_VALUE);
+                }
             }
             return new MoveInfo(move, Integer.parseInt(score));
 
