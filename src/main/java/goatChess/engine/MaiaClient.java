@@ -12,7 +12,7 @@ import java.io.*;
 @Getter
 @Setter
 
-public class MaiaClient {
+public class MaiaClient implements MaiaInterface{
     private Process engineProcess;
     private BufferedReader reader;
     private BufferedWriter writer;
@@ -24,6 +24,10 @@ public class MaiaClient {
     public final static Integer COMPUTER_PUZZLE_ELO = 2700; // Elo for puzzles that are not solvable by Maia
     public final static Integer ELO_STEP = 100;
     public final static Integer NUM_MAIA_ENGINES = (MAX_MAIA_ELO - MIN_MAIA_ELO) / ELO_STEP + 1; //21 maia engines
+
+    public MaiaClient(int elo){
+        startEngine(elo);
+    }
 
     public void startEngine(int elo) {
         try {
@@ -92,7 +96,6 @@ public class MaiaClient {
     }
 
 
-
 //    private MoveInfo parseLine(String line) {
 //        try {
 //            int pvIndex = line.lastIndexOf(" pv ");
@@ -113,14 +116,14 @@ public class MaiaClient {
 //        }
 //    }
 
-    private MoveInfo createMoveInfoFromUci(String moveStr, int score) {
+    public MoveInfo createMoveInfoFromUci(String moveStr, int score) {
         Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
         Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
         Move move = new Move(from, to);
         return new MoveInfo(move, score);
     }
 
-    private void sendCommand(String command) throws IOException {
+    public void sendCommand(String command) throws IOException {
         if (writer != null) {
             writer.write(command);
             writer.newLine();
