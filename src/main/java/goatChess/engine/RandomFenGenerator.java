@@ -124,17 +124,9 @@ public class RandomFenGenerator {
 
                 int score1 = moves[0].score();
                 int score2 = moves[1].score();
-                //TODO zobaczyc o co chodzi czy jest w ogole potrzebne?
-               // if ((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100)) {
-               // } else {
-                    //Math.abs(score1 - score2) < MOVES_CP_DIFFERENCE
+
                     if (GeneticAlghoritm.fitnessFromLegalPosition(score1, score2) > 10) {
                         endOfPuzzle = true;
-                  //  }
-
-//                    if (score2 > MIN_SECOND_MOVE_CP_VALUE) {
-//                        endOfPuzzle = true;
-//                    }
                 }
             }
 
@@ -171,7 +163,7 @@ public class RandomFenGenerator {
                     board.loadFromFen(fen);
                     if (Gra.maiaClients[i] != null) {
                         MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
-                        //TODO pomyslec
+                        //TODO sprawdzic
                         for (int j = 0; j< (correctMoveSequence.size()/2 + 1); j++){
                             if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(j * 2))) {
                                 if(j == correctMoveSequence.size()/2){
