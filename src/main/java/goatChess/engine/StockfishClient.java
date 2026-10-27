@@ -103,7 +103,6 @@ public class StockfishClient {
                         Integer score = null;
                         if (line.contains(" cp ")) {
                             score = Integer.parseInt(line.split(" cp ")[1].split(" ")[0]);
-                            //TODO uwzglednic strone
                         } else if (line.contains(" mate ")) {
                             if (line.contains("-")) {
                                 score = Integer.MIN_VALUE;

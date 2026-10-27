@@ -39,8 +39,8 @@ public class GeneticAlghoritm {
             if (population.get(0).fitness() < ACCEPTABLE_FITNESS) {
                 System.out.println(population.get(0).individual());
                 //TODO poprawic
-                return "7N/3b3B/8/4K3/8/3R1Pnk/1n4b1/2q2R2 w - - 0 1";
-              //  return population.get(0).individual();
+              //  return "7N/3b3B/8/4K3/8/3R1Pnk/1n4b1/2q2R2 w - - 0 1";
+                return population.get(0).individual();
             }
 
             crossOver();

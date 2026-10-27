@@ -164,16 +164,22 @@ public class RandomFenGenerator {
         if (Gra.maiaClients == null || Gra.maiaClients.length == 0) {
             return MIN_MAIA_ELO;
         }
-
+        Board board = new Board();
         synchronized (Gra.maiaClients) {
             try {
                 for (int i = 0; i < Gra.maiaClients.length; i++) {
+                    board.loadFromFen(fen);
                     if (Gra.maiaClients[i] != null) {
                         MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
                         //TODO pomyslec
-                        for (int j =0; j< correctMoveSequence.size(); j = j + 2){
-                            if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(j))) {
-                                return MIN_MAIA_ELO + (i * ELO_STEP);
+                        for (int j = 0; j< (correctMoveSequence.size()/2 + 1); j++){
+                            if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(j * 2))) {
+                                if(j == correctMoveSequence.size()/2){
+                                    return MIN_MAIA_ELO + (i * ELO_STEP);
+                                }
+                                board.doMove(correctMoveSequence.get(j*2));
+                                board.doMove(correctMoveSequence.get(j*2 + 1));
+                                maiaMove = Gra.maiaClients[i].getTopMove( board.getFen());
                             }
                         }
                     }
