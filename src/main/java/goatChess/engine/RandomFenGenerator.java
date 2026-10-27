@@ -170,9 +170,11 @@ public class RandomFenGenerator {
                 for (int i = 0; i < Gra.maiaClients.length; i++) {
                     if (Gra.maiaClients[i] != null) {
                         MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
-
-                        if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(0))) {
-                            return MIN_MAIA_ELO + (i * ELO_STEP);
+                        //TODO pomyslec
+                        for (int j =0; j< correctMoveSequence.size(); j = j + 2){
+                            if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(j))) {
+                                return MIN_MAIA_ELO + (i * ELO_STEP);
+                            }
                         }
                     }
                 }

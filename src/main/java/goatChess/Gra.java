@@ -33,8 +33,8 @@ public class Gra extends JFrame {
     public static final int BOARD_SIZE = 8;
 
     //parameters
-    private final boolean GENERATE_PUZZLES = false;
-    private static final boolean START_MAIA_ENGINES = false;
+    private final boolean GENERATE_PUZZLES = true;
+    private static final boolean START_MAIA_ENGINES = true;
 
     public static StockfishClient stockfish = new StockfishClient();
     public static final int NUM_STOCKFISH_BOTS = 8;
