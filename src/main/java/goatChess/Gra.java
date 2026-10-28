@@ -4,10 +4,7 @@ import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
 import goatChess.data.Puzzle;
-import goatChess.engine.MaiaClient;
-import goatChess.engine.MaiaClientProxy;
-import goatChess.engine.PuzzleWorker;
-import goatChess.engine.StockfishClient;
+import goatChess.engine.*;
 import goatChess.ui.board.BoardPanel;
 import goatChess.ui.menu.PasekMenu;
 import goatChess.io.CsvParser;
@@ -40,7 +37,7 @@ public class Gra extends JFrame {
     public static StockfishClient stockfish = new StockfishClient();
     public static final int NUM_STOCKFISH_BOTS = 8;
     public static StockfishClient[] puzzleStockfish = new StockfishClient[NUM_STOCKFISH_BOTS];
-    public static MaiaClientProxy[] maiaClients = new MaiaClientProxy[NUM_MAIA_ENGINES];
+    public static MaiaInterface[] maiaClients = new MaiaInterface[NUM_MAIA_ENGINES];
 
     private JLabel infoLabel;
     private JLabel scoreLabel;
