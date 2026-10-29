@@ -29,7 +29,14 @@ public class StockfishClient {
             }
 
             ProcessBuilder pb = new ProcessBuilder(path);
-            engineProcess = pb.start();
+            try {
+                engineProcess = pb.start();
+            } catch (NullPointerException e) {
+                System.out.println("Set the STOCKFISH_PATH environment variable to the path of the Stockfish executable.");
+            } catch (IOException e) {
+                System.out.println("Error starting Stockfish engine: " + e.getMessage());
+            }
+
             reader = new BufferedReader(new InputStreamReader(engineProcess.getInputStream()));
             writer = new BufferedWriter(new OutputStreamWriter(engineProcess.getOutputStream()));
 
