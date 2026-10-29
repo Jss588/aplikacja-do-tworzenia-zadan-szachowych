@@ -160,6 +160,7 @@ public class StockfishClient {
                 }
                 if (line.startsWith("bestmove")) break;
             }
+            assert evaluation != null : "Evaluation should not be null at this point.";
             return Math.abs(evaluation);
         } catch (IOException e) {
             System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
