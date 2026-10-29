@@ -47,6 +47,20 @@ public class StockfishClient {
         }
     }
 
+    private void restartEngine() {
+        try {
+            if (engineProcess != null) {
+                engineProcess.destroyForcibly();
+            }
+
+            startEngine(enginePath);
+            System.out.println("Stockfish restarted");
+
+        } catch (Exception e) {
+            System.out.println("Engine restart error: " + e.getMessage());
+        }
+    }
+
     public void stopSearch() {
         try {
             if (writer != null) {
@@ -81,7 +95,8 @@ public class StockfishClient {
         }
         catch (IOException e){
             System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
-            return null;
+            restartEngine();
+            return getBestMoves(fen, depth, numberOfMoves);
         }
     }
 
@@ -124,7 +139,8 @@ public class StockfishClient {
             return results;
         } catch (IOException e) {
             System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
-            return null;
+            restartEngine();
+            return getTwoBestMovesWithResponses(fen, depth);
         }
     }
 
@@ -156,7 +172,8 @@ public class StockfishClient {
             return Math.abs(evaluation);
         } catch (IOException e) {
             System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
-            return null;
+            restartEngine();
+            return getCentipawnAdvantage(fen, depth);
         }
     }
 
@@ -188,6 +205,7 @@ public class StockfishClient {
 
 
         } catch (Exception e) {
+            restartEngine();
             return null;
         }
     }

@@ -16,7 +16,7 @@ public class GeneticAlghoritm {
     private ArrayList<IndividualFitness> population = new ArrayList<>();
     private ArrayList<String> newPopulation = new ArrayList<>();
     private final int POPULATION_SIZE = 20;
-    private final float MUTATION_CHANCE = 0.15F;
+    private final float MUTATION_CHANCE = 0.3F;
     private final int NEW_POPULATION = 5;
     private final StockfishClient stockfishClient;
     private final int ACCEPTABLE_FITNESS = 10;
@@ -95,12 +95,19 @@ public class GeneticAlghoritm {
 
             MoveInfo[] moves = stockfishClient.getBestMoves(fen, 8, 2);
           //  if (moves == null || moves.length < 2) return 1100.0F;
-
+            if (moves == null || moves.length == 0 || moves[0] == null) {
+                System.out.println("moves[0] jest null lub tablica jest pusta");
+                moves = stockfishClient.getBestMoves(fen, 8, 2);
+            }
             if (moves[0].score().equals(moves[1].score())) {
                 return 700.0F;
             }
 
-            return fitnessFromLegalPosition(moves[0].score(), moves[1].score());
+            String p = fen.split(" ")[0];
+            int kara = p.length() - p.replace("n", "").length();
+            kara += p.length() - p.replace("N", "").length();
+
+            return fitnessFromLegalPosition(moves[0].score(), moves[1].score())  + 400 - kara * 10;
 //            return Math.min(600.0F,
 //                    Math.max(moves[1].score(), 0.0F) +
 //                            Math.abs(Math.min(0.0F, moves[0].score()) + Math.abs(1000.0F / (moves[0].score() - moves[1].score()))));
@@ -179,7 +186,8 @@ public class GeneticAlghoritm {
 
         int pos = rand.nextInt(64);
         if (board[pos] != 'K' && board[pos] != 'k') {
-            char[] possiblePieces = {'.', '.', '.', 'p', 'r', 'n', 'b', 'q', 'P', 'R', 'N', 'B', 'Q'};
+            //char[] possiblePieces = {'.', '.', '.', 'p', 'r', 'n', 'b', 'q', 'P', 'R', 'N', 'B', 'Q'};
+            char[] possiblePieces = {'.', '.', '.', 'n', 'n', 'n', 'n', 'n', 'N', 'N', 'N', 'N', 'N'};
             board[pos] = possiblePieces[rand.nextInt(possiblePieces.length)];
         }
 
