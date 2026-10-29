@@ -1,10 +1,6 @@
 package goatChess.ui.board;
 
-import com.github.bhlangonijr.chesslib.Board;
-import com.github.bhlangonijr.chesslib.Piece;
-import com.github.bhlangonijr.chesslib.Rank;
-import com.github.bhlangonijr.chesslib.Side;
-import com.github.bhlangonijr.chesslib.Square;
+import com.github.bhlangonijr.chesslib.*;
 import com.github.bhlangonijr.chesslib.move.Move;
 
 import javax.swing.*;
@@ -28,10 +24,14 @@ public class BoardController {
 
         Piece movingPiece = board.getPiece(from);
         Move move;
-        if (movingPiece == Piece.WHITE_PAWN && to.getRank() == Rank.RANK_8) {
-            move = new Move(from, to, Piece.WHITE_QUEEN);
-        } else if (movingPiece == Piece.BLACK_PAWN && to.getRank() == Rank.RANK_1) {
-            move = new Move(from, to, Piece.BLACK_QUEEN);
+        if (movingPiece.getPieceType() == PieceType.PAWN && (to.getRank() == Rank.RANK_8 || to.getRank() == Rank.RANK_1)) {
+            PiecePromotionDialog promotionDialog = new PiecePromotionDialog(parent, board.getSideToMove());
+            promotionDialog.setVisible(true);
+            Piece promotionChoice = promotionDialog.getPromotedPiece();
+            if (promotionChoice == null) {
+                return;
+            }
+            move = new Move(from, to, promotionChoice);
         } else {
             move = new Move(from, to);
         }
@@ -62,7 +62,6 @@ public class BoardController {
                     } else {
                         handleSuccess();
                     }
-                    return;
                 } else {
                     if (!state.isPuzzleResolved()) {
                         int puzzleElo = state.getCurrentPuzzle().estimatedELORating();
@@ -77,14 +76,14 @@ public class BoardController {
                         new goatChess.ui.menu.dialog.PuzzleResultDialog(parent, "Błąd",
                                 "To nie jest najlepszy ruch. Zobacz poprawne rozwiązanie!<br>Tracisz: <b>-" + pointsLost + " pkt</b>.", false).setVisible(true);
 
-                        animateRemainingPuzzle(() -> showPostPuzzleDialog());
+                        animateRemainingPuzzle(this::showPostPuzzleDialog);
                     } else {
                         state.getUndoneMoves().clear();
                         board.doMove(move);
                         updateGameState();
                     }
-                    return;
                 }
+                return;
             } else {
                 state.getUndoneMoves().clear();
                 board.doMove(move);
