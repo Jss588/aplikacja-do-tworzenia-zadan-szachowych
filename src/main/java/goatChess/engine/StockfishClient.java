@@ -11,6 +11,7 @@ import java.io.*;
 
 @Getter
 @Setter
+
 public class StockfishClient {
     private Process engineProcess;
     private BufferedReader reader;
@@ -21,72 +22,79 @@ public class StockfishClient {
         startEngine(enginePath);
     }
 
-    public synchronized void startEngine(String path) {
+    public void startEngine(String path) {
         try {
             if (engineProcess != null && engineProcess.isAlive()) {
                 engineProcess.destroyForcibly();
             }
 
             ProcessBuilder pb = new ProcessBuilder(path);
-            engineProcess = pb.start();
+            try {
+                engineProcess = pb.start();
+            } catch (NullPointerException e) {
+                System.out.println("Set the STOCKFISH_PATH environment variable to the path of the Stockfish executable.");
+            } catch (IOException e) {
+                System.out.println("Error starting Stockfish engine: " + e.getMessage());
+            }
+
             reader = new BufferedReader(new InputStreamReader(engineProcess.getInputStream()));
             writer = new BufferedWriter(new OutputStreamWriter(engineProcess.getOutputStream()));
 
-            // Zabezpieczenie przed osieroconymi procesami po zamknięciu aplikacji
-            Runtime.getRuntime().addShutdownHook(new Thread(this::stopEngine));
-
-            // Czekamy na powitanie i potwierdzenie gotowości UCI
             sendCommand("uci");
-            waitForResponse("uciok");
-
             sendCommand("isready");
-            waitForResponse("readyok");
+
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.equals("readyok")) {
+                    break;
+                }
+            }
         } catch (IOException e) {
-            System.err.println("Error starting Stockfish engine: " + e.getMessage());
+            System.out.println("Błąd startu silnika Stockfish: " + e.getMessage());
         }
     }
 
-    public synchronized MoveInfo[] getBestMoves(String fen, int depth, int numberOfMoves) {
-        if (engineProcess == null || !engineProcess.isAlive()) {
-            restartEngine();
-        }
-
+    public void stopSearch() {
         try {
+            if (writer != null) {
+                writer.write("stop");
+                writer.newLine();
+                writer.flush();
+            }
+        } catch (IOException ignored) {}
+    }
+
+
+    public synchronized MoveInfo[] getBestMoves(String fen, int depth, int numberOfMoves) {
+        try {
+            sendCommand("ucinewgame");
             sendCommand("setoption name MultiPV value " + numberOfMoves);
             sendCommand("position fen " + fen);
             sendCommand("go depth " + depth);
 
-            MoveInfo[] moves = new MoveInfo[numberOfMoves];
+            MoveInfo[] moves = new MoveInfo[5];
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.contains("multipv")) {
                     MoveInfo move = parseLine(line);
                     if (move != null) {
                         int mpv = Integer.parseInt(line.split("multipv ")[1].split(" ")[0]);
-                        if (mpv >= 1 && mpv <= numberOfMoves) {
-                            moves[mpv - 1] = move;
-                        }
+                        if (mpv >= 1 && mpv <= 5) moves[mpv - 1] = move;
                     }
                 }
-                if (line.startsWith("bestmove")) break; // Wszystkie linie odczytane, bufor czysty
+                if (line.startsWith("bestmove")) break;
             }
-
-            // Jeśli ruchów brak (np. mat/pat), zwracamy tablicę (zawierającą null-e) bez restartowania silnika!
             return moves;
-
-        } catch (IOException e) {
-            System.err.println("Prawdziwy błąd I/O Stockfisha: " + e.getMessage() + ". Restartowanie silnika...");
-            restartEngine();
-            return getBestMoves(fen, depth, numberOfMoves); // Ponawiamy zapytanie na świeżym procesie
+        }
+        catch (IOException e){
+            System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
+            return null;
         }
     }
 
     public synchronized MoveInfoAndResponse[] getTwoBestMovesWithResponses(String fen, int depth) {
-        if (engineProcess == null || !engineProcess.isAlive()) {
-            restartEngine();
-        }
-
         try {
+            sendCommand("ucinewgame");
             sendCommand("setoption name MultiPV value 2");
             sendCommand("position fen " + fen);
             sendCommand("go depth " + depth);
@@ -95,7 +103,7 @@ public class StockfishClient {
             String line;
 
             while ((line = reader.readLine()) != null) {
-                if (line.contains("multipv") && line.contains("pv")) {
+                if (line.contains("multipv") && line.contains(" pv ")) {
                     int mpv = Integer.parseInt(line.split("multipv ")[1].split(" ")[0]);
 
                     if (mpv >= 1 && mpv <= 2) {
@@ -103,13 +111,15 @@ public class StockfishClient {
                         if (line.contains(" cp ")) {
                             score = Integer.parseInt(line.split(" cp ")[1].split(" ")[0]);
                         } else if (line.contains(" mate ")) {
-                            int mateIn = Integer.parseInt(line.split(" mate ")[1].split(" ")[0]);
-                            score = mateIn > 0 ? (30000 - mateIn) : (-30000 - mateIn);
+                            if (line.contains("-")) {
+                                score = Integer.MIN_VALUE;
+                            } else {
+                                score = Integer.MAX_VALUE;
+                            }
                         }
 
                         String pvPart = line.split(" pv ")[1];
                         String[] moves = pvPart.split(" ");
-
                         Move move = new Move(moves[0], null);
                         Move response = (moves.length > 1) ? new Move(moves[1], null) : null;
 
@@ -118,13 +128,43 @@ public class StockfishClient {
                 }
                 if (line.startsWith("bestmove")) break;
             }
-
             return results;
-
         } catch (IOException e) {
-            System.err.println("Prawdziwy błąd I/O Stockfisha: " + e.getMessage() + ". Restartowanie silnika...");
-            restartEngine();
-            return getTwoBestMovesWithResponses(fen, depth);
+            System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public Integer getCentipawnAdvantage(String fen, int depth) {
+        try {
+            sendCommand("ucinewgame");
+            sendCommand("position fen " + fen);
+            sendCommand("go depth " + depth);
+
+            Integer evaluation = null;
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.contains(" score cp ")) {
+                    String score = line.split(" score cp ", 2)[1].split(" ", 2)[0];
+                    try {
+                        evaluation = Integer.parseInt(score);
+                    } catch (NumberFormatException ignored) {
+                    }
+                } else if (line.contains(" score mate ")) {
+                    String mate = line.split(" score mate ", 2)[1].split(" ", 2)[0];
+                    try {
+                        int mateIn = Integer.parseInt(mate);
+                        evaluation = mateIn > 0 ? Integer.MAX_VALUE : Integer.MIN_VALUE;
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                if (line.startsWith("bestmove")) break;
+            }
+            assert evaluation != null : "Evaluation should not be null at this point.";
+            return Math.abs(evaluation);
+        } catch (IOException e) {
+            System.out.println("Error communicating with Stockfish engine: " + e.getMessage());
+            return null;
         }
     }
 
@@ -141,43 +181,23 @@ public class StockfishClient {
 
             Move move = new Move(from, to);
 
-            int score = 0;
+            String score = "0";
             if (line.contains("score cp ")) {
                 int scoreIndex = line.indexOf("score cp ") + 9;
-                score = Integer.parseInt(line.substring(scoreIndex).split(" ")[0]);
+                score = line.substring(scoreIndex).split(" ")[0];
             } else if (line.contains("score mate ")) {
-                int scoreIndex = line.indexOf("score mate ") + 11;
-                int mateIn = Integer.parseInt(line.substring(scoreIndex).split(" ")[0]);
-                score = mateIn > 0 ? (30000 - mateIn) : (-30000 - mateIn);
+                if (line.contains("-")) {
+                    return new MoveInfo(move, Integer.MIN_VALUE);
+                } else {
+                    return new MoveInfo(move, Integer.MAX_VALUE);
+                }
             }
-            return new MoveInfo(move, score);
+            return new MoveInfo(move, Integer.parseInt(score));
+
+
         } catch (Exception e) {
             return null;
         }
-    }
-
-    private void waitForResponse(String expectedResponse) throws IOException {
-        String line;
-        while ((line = reader.readLine()) != null) {
-            if (line.contains(expectedResponse)) {
-                break;
-            }
-        }
-    }
-
-    private synchronized void restartEngine() {
-        stopEngine();
-        startEngine();
-    }
-
-    public synchronized void stopEngine() {
-        try {
-            if (engineProcess != null && engineProcess.isAlive()) {
-                engineProcess.destroyForcibly();
-            }
-            if (reader != null) reader.close();
-            if (writer != null) writer.close();
-        } catch (IOException ignored) {}
     }
 
     private void sendCommand(String command) throws IOException {
