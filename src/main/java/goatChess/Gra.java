@@ -3,6 +3,7 @@ package goatChess;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
+import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.MoveInfo;
 import goatChess.data.Puzzle;
 import goatChess.engine.MaiaClientProxy;
@@ -178,7 +179,6 @@ public class Gra extends JFrame {
         Side side = board.getSideToMove();
         infoLabel.setText("Ruch: " + (side == Side.WHITE ? "Białe" : "Czarne"));
 
-        // Zmiana koloru tekstu w zależności od punktacji
         int score = boardPanel.getState().getScore();
         scoreLabel.setText("Punkty: " + score);
         if (score > 1000) {
@@ -200,17 +200,96 @@ public class Gra extends JFrame {
         return enginePanel != null && enginePanel.isVisible();
     }
 
-    public void updateEnginePanel(List<MoveInfo> infos) {
+    public void updateEnginePanel(java.util.List<goatChess.data.MoveInfo> infos) {
         if (!isEnginePanelVisible()) return;
         StringBuilder sb = new StringBuilder();
         sb.append("Głębokość: ").append(boardPanel.getENGINE_DEPTH()).append("\n");
         sb.append("====================\n\n");
+
         for (int i = 0; i < infos.size(); i++) {
-            sb.append(i + 1).append(". ").append(infos.get(i).toString()).append("\n");
+            goatChess.data.MoveInfo info = infos.get(i);
+            if (info != null && info.move() != null) {
+                String humanMove = fixNotation(board, info.move());
+                String scoreStr = formatEngineEval(info.score());
+
+                sb.append(i + 1).append(". ")
+                        .append(humanMove).append(" ")
+                        .append("[").append(scoreStr).append("]")
+                        .append("\n");
+            }
         }
         engineTextArea.setText(sb.toString());
     }
 
+
+    public static String formatEngineEval(int eval) {
+        if (eval > Integer.MAX_VALUE - 1000) {
+            int movesToMate = Integer.MAX_VALUE - eval;
+            return "#" + movesToMate;
+        } else if (eval < Integer.MIN_VALUE + 1000) {
+            int movesToMate = Integer.MIN_VALUE +eval;
+            return "#" + movesToMate;
+        } else {
+            return String.format("%.2f", eval / 100.0);
+        }
+    }
+
+    public static String fixNotation(Board board, Move move) {
+        if (move == null) return "";
+
+        Piece piece = board.getPiece(move.getFrom());
+        if (piece == Piece.NONE) {
+            return move.toString();
+        }
+
+        String pieceLetter = "";
+        boolean isPawn = false;
+
+        switch (piece.getPieceType()) {
+            case KNIGHT: pieceLetter = "N"; break;
+            case BISHOP: pieceLetter = "B"; break;
+            case ROOK:   pieceLetter = "R"; break;
+            case QUEEN:  pieceLetter = "Q"; break;
+            case KING:   pieceLetter = "K"; break;
+            case PAWN:
+                isPawn = true;
+                pieceLetter = "";
+                break;
+            default: break;
+        }
+
+        String fromStr = move.getFrom().toString().toLowerCase();
+        String toStr = move.getTo().toString().toLowerCase();
+
+        boolean needDisambiguation = false;
+        java.util.List<Move> legalMoves = board.legalMoves();
+        for (Move m : legalMoves) {
+            if (!m.equals(move) && m.getTo().equals(move.getTo())) {
+                Piece otherPiece = board.getPiece(m.getFrom());
+                if (otherPiece != null && otherPiece.getPieceType() == piece.getPieceType()) {
+                    needDisambiguation = true;
+                    break;
+                }
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(pieceLetter);
+
+        if (isPawn) {
+            if (board.getPiece(move.getTo()) != Piece.NONE || move.getFrom().getFile() != move.getTo().getFile()) {
+                sb.append(fromStr.charAt(0)).append("x");
+            }
+            sb.append(toStr);
+        } else {
+            if (needDisambiguation) {
+                sb.append(fromStr);
+            }
+            sb.append(toStr);
+        }
+
+        return sb.toString();
+    }
     public static void generateMultiplePuzzles() {
         if (START_MAIA_ENGINES) {
             startMaiaEngines();
