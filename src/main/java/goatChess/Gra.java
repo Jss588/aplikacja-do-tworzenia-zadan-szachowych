@@ -31,7 +31,7 @@ public class Gra extends JFrame {
     public static final int BOARD_SIZE = 8;
 
     //parameters
-    private final boolean GENERATE_PUZZLES = false;
+    private final boolean GENERATE_PUZZLES = true;
     private static final boolean START_MAIA_ENGINES = true;
 
     public static StockfishClient stockfish = new StockfishClient();
@@ -203,7 +203,7 @@ public class Gra extends JFrame {
         if (START_MAIA_ENGINES){
             startMaiaEngines();
         }
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 1; i++) {
             puzzleStockfish[i] = new StockfishClient();
             puzzleStockfish[i].startEngine();
             new PuzzleWorker(puzzleStockfish[i], 1000).execute();
