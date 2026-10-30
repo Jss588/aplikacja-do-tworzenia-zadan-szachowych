@@ -13,6 +13,7 @@ import goatChess.io.CsvParser;
 import goatChess.ui.ColorPalette;
 import goatChess.ui.board.BoardPanel;
 import goatChess.ui.menu.PasekMenu;
+import goatChess.ui.menu.dialog.ProfileSelectionDialog;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -36,7 +37,7 @@ public class Gra extends JFrame {
     public static final int BOARD_SIZE = 8;
 
     //parameters
-    private static final boolean GENERATE_PUZZLES = true;
+    private static final boolean GENERATE_PUZZLES = false;
     private static final boolean START_MAIA_ENGINES = true;
 
     public static StockfishClient stockfish = new StockfishClient();
@@ -48,9 +49,11 @@ public class Gra extends JFrame {
     private JLabel scoreLabel;
     private JPanel enginePanel;
     private JTextArea engineTextArea;
+    private String currentProfileName = "Gracz";
 
     public Gra() {
         super("Goat Chess");
+
 
         configureLookAndFeel();
         stockfish.startEngine();
@@ -68,6 +71,21 @@ public class Gra extends JFrame {
         configureWindow();
         setVisible(true);
 
+
+        ProfileSelectionDialog dialog = new ProfileSelectionDialog(null);
+        dialog.setVisible(true);
+
+        String profileName = dialog.getSelectedProfile();
+        int profileScore = dialog.getSelectedScore();
+
+        if (profileName == null || profileName.trim().isEmpty()) {
+            System.exit(0);
+        }
+        currentProfileName = profileName;
+        boardPanel.getState().setScore(profileScore);
+        updateInfoPanel();
+
+
         if (GENERATE_PUZZLES) {
             generateMultiplePuzzles();
         }
@@ -80,7 +98,6 @@ public class Gra extends JFrame {
             e.printStackTrace();
         }
     }
-
     private JPanel createTopPanel() {
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setBackground(Color.WHITE);
@@ -178,6 +195,9 @@ public class Gra extends JFrame {
         infoLabel.setText("Ruch: " + (side == Side.WHITE ? "Białe" : "Czarne"));
 
         int score = boardPanel.getState().getScore();
+
+        goatChess.io.ProfileManager.updateProfile(currentProfileName, score);
+
         scoreLabel.setText("Punkty: " + score);
         if (score > 1000) {
             scoreLabel.setForeground(ColorPalette.TOP_PANEL_POINTS_COLOR_G);
@@ -296,6 +316,27 @@ public class Gra extends JFrame {
             puzzleStockfish[i] = new StockfishClient();
             puzzleStockfish[i].startEngine();
             new PuzzleWorker(puzzleStockfish[i], 1000).execute();
+        }
+    }
+
+    public static void generateMultiplePuzzles(int threadCount, int puzzleCount) {
+        if (START_MAIA_ENGINES) {
+            startMaiaEngines();
+        }
+        int actualThreads = Math.min(threadCount, puzzleStockfish.length);
+
+        int basePuzzlesPerThread = puzzleCount / actualThreads;
+        int remainder = puzzleCount % actualThreads;
+
+        for (int i = 0; i < actualThreads; i++) {
+            puzzleStockfish[i] = new StockfishClient();
+            puzzleStockfish[i].startEngine();
+
+            int countForThisThread = basePuzzlesPerThread + (i < remainder ? 1 : 0);
+
+            if (countForThisThread > 0) {
+                new PuzzleWorker(puzzleStockfish[i], countForThisThread).execute();
+            }
         }
     }
 
