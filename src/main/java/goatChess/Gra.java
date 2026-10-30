@@ -3,11 +3,16 @@ package goatChess;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
+import goatChess.data.MoveInfo;
 import goatChess.data.Puzzle;
-import goatChess.engine.*;
+import goatChess.engine.MaiaClientProxy;
+import goatChess.engine.MaiaInterface;
+import goatChess.engine.PuzzleWorker;
+import goatChess.engine.StockfishClient;
+import goatChess.io.CsvParser;
+import goatChess.ui.ColorPalette;
 import goatChess.ui.board.BoardPanel;
 import goatChess.ui.menu.PasekMenu;
-import goatChess.io.CsvParser;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,6 +22,7 @@ import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -31,7 +37,7 @@ public class Gra extends JFrame {
     public static final int BOARD_SIZE = 8;
 
     //parameters
-    private final boolean GENERATE_PUZZLES = true;
+    private static final boolean GENERATE_PUZZLES = true;
     private static final boolean START_MAIA_ENGINES = true;
 
     public static StockfishClient stockfish = new StockfishClient();
@@ -45,121 +51,127 @@ public class Gra extends JFrame {
     private JTextArea engineTextArea;
 
     public Gra() {
-//TODO refaktorzacja
         super("Goat Chess");
 
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
+        configureLookAndFeel();
         stockfish.startEngine();
         loadPiecesImages();
         this.board = new Board();
 
         setLayout(new BorderLayout(10, 10));
-        getContentPane().setBackground(new Color(245, 245, 250));
+        getContentPane().setBackground(ColorPalette.TOP_PANEL_BACKGROUND_COLOR);
+        add(createTopPanel(), BorderLayout.NORTH);
+        add(createBoardPanel(), BorderLayout.CENTER);
+        add(createEnginePanel(), BorderLayout.EAST);
+        add(createBottomPanel(), BorderLayout.SOUTH);
 
-        // ================= GÓRNY PANEL (Informacje) =================
+        setJMenuBar(new PasekMenu(this, board));
+        configureWindow();
+        setVisible(true);
+
+        if (GENERATE_PUZZLES) {
+            generateMultiplePuzzles();
+        }
+    }
+
+    private static void configureLookAndFeel() {
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private JPanel createTopPanel() {
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setBackground(Color.WHITE);
         topPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(200, 200, 200)), // Kreska na dole
+                BorderFactory.createMatteBorder(0, 0, 1, 0, ColorPalette.TOP_PANEL_COLOR),
                 BorderFactory.createEmptyBorder(15, 25, 15, 25)
         ));
 
         infoLabel = new JLabel("Ruch: Białe");
         infoLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        infoLabel.setForeground(new Color(50, 50, 50));
+        infoLabel.setForeground(ColorPalette.TOP_PANEL_FOREGROUND_COLOR);
         infoLabel.setIcon(UIManager.getIcon("Tree.leafIcon"));
 
         scoreLabel = new JLabel("Punkty: 1000");
         scoreLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        scoreLabel.setForeground(new Color(39, 174, 96));
+        scoreLabel.setForeground(ColorPalette.TOP_PANEL_POINTS_COLOR_S);
 
         topPanel.add(infoLabel, BorderLayout.WEST);
         topPanel.add(scoreLabel, BorderLayout.EAST);
-        add(topPanel, BorderLayout.NORTH);
+        return topPanel;
+    }
 
-
-        // ================= ŚRODEK (Szachownica) =================
+    private JPanel createBoardPanel() {
         this.boardPanel = new BoardPanel(board, this);
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.weightx = 1;
         constraints.weighty = 1;
         constraints.fill = GridBagConstraints.BOTH;
         JPanel boardWrapper = new JPanel(new GridBagLayout());
-        boardWrapper.setBackground(new Color(245, 245, 250));
+        boardWrapper.setBackground(ColorPalette.TOP_PANEL_BACKGROUND_COLOR);
         boardWrapper.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         boardWrapper.add(boardPanel, constraints);
-        add(boardWrapper, BorderLayout.CENTER);
+        return boardWrapper;
+    }
 
-
-        // ================= PRAWY PANEL (Silnik) =================
-        enginePanel = new JPanel(new BorderLayout());
-        enginePanel.setPreferredSize(new Dimension(300, 0));
-        enginePanel.setBackground(new Color(245, 245, 250));
-        enginePanel.setBorder(BorderFactory.createCompoundBorder(
+    private JPanel createEnginePanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setPreferredSize(new Dimension(300, 0));
+        panel.setBackground(ColorPalette.TOP_PANEL_BACKGROUND_COLOR);
+        panel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createEmptyBorder(10, 0, 10, 15),
                 BorderFactory.createTitledBorder(
-                        BorderFactory.createLineBorder(new Color(200, 200, 200)),
+                        BorderFactory.createLineBorder(ColorPalette.TOP_PANEL_COLOR),
                         "Analiza Stockfish",
                         TitledBorder.LEFT,
                         TitledBorder.TOP,
                         new Font("Segoe UI", Font.BOLD, 14),
-                        new Color(100, 100, 100)
+                        ColorPalette.ENGINE_COLOR
                 )
         ));
 
         engineTextArea = new JTextArea();
         engineTextArea.setEditable(false);
-        engineTextArea.setFont(new Font("Consolas", Font.PLAIN, 14)); // Font terminalowy
-        engineTextArea.setBackground(new Color(40, 44, 52)); // Ciemne tło (styl IDE)
-        engineTextArea.setForeground(new Color(171, 178, 191)); // Jasnoszary tekst
+        engineTextArea.setFont(new Font("Consolas", Font.PLAIN, 14));
+        engineTextArea.setBackground(ColorPalette.ENGINE_BACKGORUND_COLOR);
+        engineTextArea.setForeground(ColorPalette.ENGINE_FOREGROUND_COLOR);
         engineTextArea.setMargin(new Insets(10, 10, 10, 10));
 
-        // Ukrycie standardowej ramki ScrollPane, aby lepiej łączyła się z ciemnym tłem
         JScrollPane scrollPane = new JScrollPane(engineTextArea);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        enginePanel.add(scrollPane, BorderLayout.CENTER);
-        add(enginePanel, BorderLayout.EAST);
-        enginePanel.setVisible(false); // Na starcie ukryte
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.setVisible(false);
+        enginePanel = panel;
+        return panel;
+    }
 
-
-        // ================= DOLNY PANEL (Guziki) =================
+    private JPanel createBottomPanel() {
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        bottomPanel.setBackground(new Color(245, 245, 250));
+        bottomPanel.setBackground(ColorPalette.TOP_PANEL_BACKGROUND_COLOR);
         bottomPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 25, 10));
 
         JButton nextPuzzleBtn = new JButton("Następne zadanie");
         nextPuzzleBtn.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        nextPuzzleBtn.setBackground(new Color(41, 128, 185));
+        nextPuzzleBtn.setBackground(ColorPalette.BUTTON_COLOR);
         nextPuzzleBtn.setForeground(Color.BLACK);
         nextPuzzleBtn.setFocusPainted(false);
         nextPuzzleBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         nextPuzzleBtn.setPreferredSize(new Dimension(220, 45));
-
-        nextPuzzleBtn.addActionListener(e -> {
-            Puzzle puzzle = CsvParser.loadPuzzleFromFile();
-            loadPuzzle(puzzle);
-        });
+        nextPuzzleBtn.addActionListener(e -> loadPuzzle(CsvParser.loadPuzzleFromFile()));
 
         bottomPanel.add(nextPuzzleBtn);
-        add(bottomPanel, BorderLayout.SOUTH);
+        return bottomPanel;
+    }
 
-
-        // ================= FINALIZACJA OKNA =================
-        this.setJMenuBar(new PasekMenu(this, board));
+    private void configureWindow() {
         pack();
         setSize(850, 850);
         setMinimumSize(new Dimension(650, 700));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setVisible(true);
-        if (GENERATE_PUZZLES) {
-            generateMultiplePuzzles();
-        }
     }
 
     public void updateInfoPanel() {
@@ -170,11 +182,11 @@ public class Gra extends JFrame {
         int score = boardPanel.getState().getScore();
         scoreLabel.setText("Punkty: " + score);
         if (score > 1000) {
-            scoreLabel.setForeground(new Color(39, 174, 96));
+            scoreLabel.setForeground(ColorPalette.TOP_PANEL_POINTS_COLOR_G);
         } else if (score < 1000) {
-            scoreLabel.setForeground(new Color(192, 57, 43));
+            scoreLabel.setForeground(ColorPalette.TOP_PANEL_POINTS_COLOR_R);
         } else {
-            scoreLabel.setForeground(new Color(50, 50, 50));
+            scoreLabel.setForeground(ColorPalette.TOP_PANEL_POINTS_COLOR_S);
         }
     }
 
@@ -188,7 +200,7 @@ public class Gra extends JFrame {
         return enginePanel != null && enginePanel.isVisible();
     }
 
-    public void updateEnginePanel(java.util.List<goatChess.data.MoveInfo> infos) {
+    public void updateEnginePanel(List<MoveInfo> infos) {
         if (!isEnginePanelVisible()) return;
         StringBuilder sb = new StringBuilder();
         sb.append("Głębokość: ").append(boardPanel.getENGINE_DEPTH()).append("\n");
@@ -200,7 +212,7 @@ public class Gra extends JFrame {
     }
 
     public static void generateMultiplePuzzles() {
-        if (START_MAIA_ENGINES){
+        if (START_MAIA_ENGINES) {
             startMaiaEngines();
         }
         for (int i = 0; i < 1; i++) {
@@ -250,4 +262,5 @@ public class Gra extends JFrame {
         updateInfoPanel();
         this.boardPanel.updateBestMovesAsync(puzzle.FEN());
         this.boardPanel.repaint();
-    }}
+    }
+}
