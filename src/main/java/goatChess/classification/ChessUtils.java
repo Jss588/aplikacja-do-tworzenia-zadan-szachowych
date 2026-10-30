@@ -102,30 +102,30 @@ public class ChessUtils {
         if (!isPawnMove(move, board)) return false;
         Piece piece = board.getPiece(move.getFrom());
         int rank = move.getTo().getRank().ordinal();
-        return piece == Piece.WHITE_PAWN ? rank < 3 : rank > 4;
+        return piece == Piece.WHITE_PAWN ? rank > 4 : rank < 3;
     }
 
     public static boolean isVeryAdvancedPawnMove(Move move, Board board) {
         if (!isAdvancedPawnMove(move, board)) return false;
         Piece piece = board.getPiece(move.getFrom());
         int rank = move.getTo().getRank().ordinal();
-        return piece == Piece.WHITE_PAWN ? rank < 2 : rank > 5;
+        return piece == Piece.WHITE_PAWN ? rank > 5 : rank < 2;
     }
 
     public static boolean isPawnMove(Move move, Board board) {
         Piece piece = board.getPiece(move.getFrom());
-        return piece == Piece.WHITE_PAWN || piece == Piece.BLACK_PAWN;
+        return piece.getPieceType() == PieceType.PAWN;
     }
 
     public static boolean isKingMove(Move move, Board board) {
         Piece piece = board.getPiece(move.getFrom());
-        return piece == Piece.WHITE_KING || piece == Piece.BLACK_KING;
+        return piece.getPieceType() == PieceType.KING;
     }
 
     public static boolean isCastlingMove(Move move, Board board) {
         Piece piece = board.getPiece(move.getFrom());
         int fileDifference = Math.abs(move.getFrom().getFile().ordinal() - move.getTo().getFile().ordinal());
-        return (piece == Piece.WHITE_KING || piece == Piece.BLACK_KING) && fileDifference > 1;
+        return (piece.getPieceType() == PieceType.KING) && fileDifference > 1;
     }
 
     public static boolean isCaptureMove(Board board, Move move) {

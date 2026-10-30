@@ -15,18 +15,22 @@ public final class MoveMotifClassifier {
     public static boolean isAdvancedPawnPuzzle(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();
             List<Move> moves = puzzleSequence.moveSequence();
-            Side sideToMove = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
+
+            assert !boards.isEmpty();
+            assert !moves.isEmpty();
+
+            Side sideToMove = boards.get(0).getSideToMove();
     
-            for (int i = 0 ; i < moves.size(); i += 2) {
+            for (int i = 0 ; i < moves.size(); i++) {
                 Move playerMove = moves.get(i);
-                Board boardBefore = i < boards.size() ? boards.get(i) : null;
+                Board boardBefore = null;
+                if (i < boards.size()) {
+                    boardBefore = boards.get(i);
+                }
+
                 Board boardAfter = boardAfterMove(puzzleSequence, i);
-                if (boardAfter.getSideToMove() == sideToMove) {
-                    continue;
-                } else {
-                    if (boardBefore != null && isAdvancedPawnMove(playerMove, boardBefore)) {
-                        return true;
-                    }
+                if (boardBefore != null && isVeryAdvancedPawnMove(playerMove, boardBefore)) {
+                    return true;
                 }
             }
             return false;

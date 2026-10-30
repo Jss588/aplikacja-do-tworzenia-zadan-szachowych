@@ -6,8 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static goatChess.classification.ChessUtils.createSequence;
-import static goatChess.classification.ChessUtils.getListOfMovesFromListOfStrings;
+import static goatChess.classification.ChessUtils.*;
 import static goatChess.classification.PositionalMotifPuzzleClassifier.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -137,5 +136,35 @@ class PositionalMotifPuzzleClassifierTest {
 
         PuzzleSequence sequence = createSequence(checkEscapeMovePuzzle.FEN(), checkEscapeMovePuzzle.moveSequence());
         assertTrue(isCheckEscapePuzzle(sequence));
+    }
+
+    @Test
+    public void shouldDetectAdvancedPawnPuzzle() {
+        List<String> movesStringList = List.of("c2h7", "g8h7", "g7g8q");
+
+        Puzzle advancedPawnPuzzle = new Puzzle(
+                "1rb3k1/q4rP1/4p2p/3p3p/3P1P2/2P5/2QK3P/3R2R1 w - - 1 30",
+                getListOfMovesFromListOfStrings(movesStringList),
+                new ArrayList<>(),
+                800
+        );
+
+        PuzzleSequence sequence = createSequence(advancedPawnPuzzle.FEN(), advancedPawnPuzzle.moveSequence());
+        assertTrue(isAdvancedPawnPuzzle(sequence));
+    }
+
+    @Test
+    public void shouldDetectAdvancedPawnPuzzle2() {
+        List<String> movesStringList = List.of("f7f5", "g4f5", "d3e2", "f2f1q", "e2f1");
+
+        Puzzle checkEscapeMovePuzzle = new Puzzle(
+                "8/5R2/P7/2p2r2/2Pp2k1/3K4/5p2/8 w - - 2 55",
+                getListOfMovesFromListOfStrings(movesStringList),
+                new ArrayList<>(),
+                800
+        );
+
+        PuzzleSequence sequence = createSequence(checkEscapeMovePuzzle.FEN(), checkEscapeMovePuzzle.moveSequence());
+        assertTrue(isAdvancedPawnPuzzle(sequence));
     }
 }
