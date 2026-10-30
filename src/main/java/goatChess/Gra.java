@@ -4,7 +4,6 @@ import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.move.Move;
-import goatChess.data.MoveInfo;
 import goatChess.data.Puzzle;
 import goatChess.engine.MaiaClientProxy;
 import goatChess.engine.MaiaInterface;
@@ -23,7 +22,6 @@ import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 

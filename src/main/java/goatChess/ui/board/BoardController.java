@@ -190,9 +190,7 @@ public class BoardController {
         if (onComplete != null) onComplete.run();
     }
 
-    public void animateMove(Move move, boolean updateEngineAfter) {
-        animateMove(move, updateEngineAfter, null);
-    }
+
 
     private void updateGameState() {
         if (board.isKingAttacked()) {
