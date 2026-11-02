@@ -7,7 +7,6 @@ import goatChess.classification.PuzzleClassifier;
 import goatChess.data.*;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -15,14 +14,12 @@ import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
 
 public class RandomFenGenerator {
-    //FEN generation parameters
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
     private static Boolean blackKingPlaced = false;
     private static Boolean whiteKingPlaced = false;
     private static final int MAX_PIECES = 32;
     private static final float PIECE_PLACEMENT_PROBABILITY = 0.2f;
 
-    //Puzzle moves parameters
     private static final int MOVES_CP_DIFFERENCE = 100;
     private static final double MOVES_CP_PROPORTIONS = 1.5;
     private static final int MIN_SECOND_MOVE_CP_VALUE = 200;
@@ -46,7 +43,7 @@ public class RandomFenGenerator {
             Move randomMove = legalMoves.get(random.nextInt(legalMoves.size()));
             board.doMove(randomMove);
         }
-       return board.getFen();
+        return board.getFen();
     }
 
     public static String generateRandomFen() {
@@ -96,7 +93,7 @@ public class RandomFenGenerator {
             board.loadFromFen(fen);
             List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
 
-            if (correctMoveSequence == null){
+            if (correctMoveSequence == null || correctMoveSequence.isEmpty()){
                 continue;
             }
             int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
@@ -109,13 +106,13 @@ public class RandomFenGenerator {
 
     private static List<Move> isAPuzzle(StockfishClient stockfish, Board board) {
         Board tempBoard = board.clone();
-        List<Move> correctMoveSequence = new java.util.ArrayList<>();
+        List<Move> correctMoveSequence = new ArrayList<>();
         boolean endOfPuzzle = false;
-        //TODO do przejrzenia
+
         while (!endOfPuzzle) {
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
 
-            if (moves == null || moves[0] == null || moves[1] == null) {
+            if (moves == null || moves.length < 2 || moves[0] == null || moves[1] == null) {
                 endOfPuzzle = true;
             } else {
                 if (moves[0].score() == Integer.MAX_VALUE && moves[1].score() == Integer.MAX_VALUE) {
@@ -125,14 +122,14 @@ public class RandomFenGenerator {
                 int score1 = moves[0].score();
                 int score2 = moves[1].score();
 
-                    if (GeneticAlghoritm.fitnessFromLegalPosition(score1, score2) > 10) {
-                        endOfPuzzle = true;
+                if (GeneticAlghoritm.fitnessFromLegalPosition(score1, score2) > 10) {
+                    endOfPuzzle = true;
                 }
             }
 
             if (endOfPuzzle) {
                 if (!correctMoveSequence.isEmpty()) {
-                    return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
+                    return correctMoveSequence.subList(0, correctMoveSequence.size());
                 }
                 return null;
             }
@@ -142,7 +139,7 @@ public class RandomFenGenerator {
 
             Move opponentMove = moves[0].responseMove();
             if (opponentMove == null) {
-                return correctMoveSequence.subList(0, correctMoveSequence.size());
+                return correctMoveSequence;
             }
 
             correctMoveSequence.add(opponentMove);
@@ -163,15 +160,18 @@ public class RandomFenGenerator {
                     board.loadFromFen(fen);
                     if (Gra.maiaClients[i] != null) {
                         MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
-                        //TODO sprawdzic
-                        for (int j = 0; j< (correctMoveSequence.size()/2 + 1); j++){
-                            if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(j * 2))) {
-                                if(j == correctMoveSequence.size()/2){
+
+                        for (int j = 0; j < (correctMoveSequence.size() / 2 + 1); j++) {
+                            int moveIdx = j * 2;
+                            if (moveIdx >= correctMoveSequence.size()) break;
+
+                            if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(moveIdx))) {
+                                if (moveIdx + 1 >= correctMoveSequence.size()) {
                                     return MIN_MAIA_ELO + (i * ELO_STEP);
                                 }
-                                board.doMove(correctMoveSequence.get(j*2));
-                                board.doMove(correctMoveSequence.get(j*2 + 1));
-                                maiaMove = Gra.maiaClients[i].getTopMove( board.getFen());
+                                board.doMove(correctMoveSequence.get(moveIdx));
+                                board.doMove(correctMoveSequence.get(moveIdx + 1));
+                                maiaMove = Gra.maiaClients[i].getTopMove(board.getFen());
                             }
                         }
                     }

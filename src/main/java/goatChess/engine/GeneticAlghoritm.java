@@ -16,7 +16,7 @@ public class GeneticAlghoritm {
     private ArrayList<IndividualFitness> population = new ArrayList<>();
     private ArrayList<String> newPopulation = new ArrayList<>();
     private final int POPULATION_SIZE = 20;
-    private final float MUTATION_CHANCE = 0.3F;
+    private final float MUTATION_CHANCE = 0.5F;
     private final int NEW_POPULATION = 5;
     private final StockfishClient stockfishClient;
     private final int ACCEPTABLE_FITNESS = 10;
@@ -58,7 +58,7 @@ public class GeneticAlghoritm {
     public static float fitnessFromLegalPosition(int move0, int move1){
         return Math.min(600.0F,
                 Math.max(move1, 0.0F) +
-                        Math.abs(Math.min(0.0F,move0) + Math.abs(1000.0F / (move0 - move1))));
+                        Math.abs(Math.min(0.0F, move0) + Math.abs(1000.0F / (move0 - move1))));
     }
 
     public float FenToFitness(String fen) {
@@ -72,14 +72,9 @@ public class GeneticAlghoritm {
             return 1100.0F;
         }
 
-       // try {
+        try {
             Board board = new Board();
             board.loadFromFen(fen);
-
-            //TODO jest duzo zadan gdzie jestesmy szachowani czy my sie tym przejmujemy?
-//            if (board.isKingAttacked()) {
-//                return 1000.0F;
-//            }
 
             board.setSideToMove(board.getSideToMove().flip());
             boolean opponentChecked = board.isKingAttacked();
@@ -94,26 +89,23 @@ public class GeneticAlghoritm {
             if (legalMoves.size() == 1) return 800.0F;
 
             MoveInfo[] moves = stockfishClient.getBestMoves(fen, 8, 2);
-          //  if (moves == null || moves.length < 2) return 1100.0F;
-            if (moves == null || moves.length == 0 || moves[0] == null) {
-                System.out.println("moves[0] jest null lub tablica jest pusta");
-                moves = stockfishClient.getBestMoves(fen, 8, 2);
+
+            if (moves == null || moves.length < 2 || moves[0] == null || moves[1] == null) {
+                return 1100.0F;
             }
+
             if (moves[0].score().equals(moves[1].score())) {
                 return 700.0F;
             }
 
-            String p = fen.split(" ")[0];
-            int kara = p.length() - p.replace("n", "").length();
-            kara += p.length() - p.replace("N", "").length();
+//            String p = fen.split(" ")[0];
+//            int kara = p.length() - p.replace("n", "").length();
+//            kara += p.length() - p.replace("N", "").length();
 
-            return fitnessFromLegalPosition(moves[0].score(), moves[1].score())  + 400 - kara * 10;
-//            return Math.min(600.0F,
-//                    Math.max(moves[1].score(), 0.0F) +
-//                            Math.abs(Math.min(0.0F, moves[0].score()) + Math.abs(1000.0F / (moves[0].score() - moves[1].score()))));
-//        } catch (Exception e) {
-//            return 1100.0F;
-//        }
+            return fitnessFromLegalPosition(moves[0].score(), moves[1].score()); //+ 4000 - kara * 100;
+        } catch (Exception e) {
+            return 1100.0F;
+        }
     }
 
     public String crossoverFen(String parent1Fen, String parent2Fen) {
