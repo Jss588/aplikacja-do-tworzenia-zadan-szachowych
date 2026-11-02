@@ -19,7 +19,7 @@ public final class MoveMotifClassifier {
             assert !boards.isEmpty();
             assert !moves.isEmpty();
 
-            Side sideToMove = boards.get(0).getSideToMove();
+            //Side sideToMove = boards.get(0).getSideToMove();
     
             for (int i = 0 ; i < moves.size(); i++) {
                 Move playerMove = moves.get(i);

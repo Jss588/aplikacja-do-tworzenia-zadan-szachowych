@@ -14,7 +14,7 @@ public final class PositionalMotifPuzzleClassifier {
         if (detects(sequence, TacticalMotifClassifier::isAttractionPuzzle)) types.add(PuzzleType.ATTRACTION);
         // if (isDeflectionPuzzle(sequence)) types.add(PuzzleType.DEFLECTION);
         if (isOverloadingPuzzle(sequence)) types.add(PuzzleType.OVERLOADING);
-        // if (isAdvancedPawnPuzzle(sequence)) types.add(PuzzleType.ADVANCED_PAWN);
+        if (isAdvancedPawnPuzzle(sequence)) types.add(PuzzleType.ADVANCED_PAWN);
         if (isDoubleCheckPuzzle(sequence)) types.add(PuzzleType.DOUBLE_CHECK);
         if (isQuietMovePuzzle(sequence)) types.add(PuzzleType.QUIET_MOVE);
         // if (isDefensiveMovePuzzle(sequence) || isCheckEscapePuzzle(sequence)) types.add(PuzzleType.DEFENSIVE_MOVE);
