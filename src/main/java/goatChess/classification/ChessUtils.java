@@ -143,11 +143,17 @@ public class ChessUtils {
                 * 8 + move.getTo().getFile().ordinal()]).getPieceType() == PieceType.PAWN;
     }
 
-    public static Integer materialDifference(Board board) {
+    public static int materialDifference(Board board) {
         int whiteMaterial = countMaterial(board, Side.WHITE);
         int blackMaterial = countMaterial(board, Side.BLACK);
 
         return whiteMaterial - blackMaterial;
+    }
+
+    public static int materialDifferenceForSide(Board board, Side pov) {
+        int povMaterial = countMaterial(board, pov);
+        int opponentMaterial = countMaterial(board, pov.flip());
+        return povMaterial - opponentMaterial;
     }
 
     public static int countMaterial(Board board, Side side) {

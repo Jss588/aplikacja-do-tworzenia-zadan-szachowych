@@ -184,39 +184,37 @@ public final class TacticalMotifClassifier {
         }
 
     public static boolean isHangingPiecePuzzle(PuzzleSequence puzzleSequence) {
-            List<Board> boards = puzzleSequence.boardStates();
-            List<Move> moves = puzzleSequence.moveSequence();
-            if (boards.isEmpty() || moves.isEmpty()) return false;
-    
-            Side pov = boards.get(0).getSideToMove();
-            Move opMove = moves.get(0);
-            Square to = opMove.getTo();
-            Board initialBoard = boards.get(0);
-            Piece captured = initialBoard.getPiece(to);
-    
-            if (initialBoard.isKingAttacked() && (captured == Piece.NONE || captured.getPieceType() == PieceType.PAWN)) {
-                return false;
-            }
-    
-            if (captured != Piece.NONE && captured.getPieceType() != PieceType.PAWN) {
-                if (isHanging(initialBoard, to)) {
-                    Piece opCapture = initialBoard.getPiece(opMove.getTo());
-                    if (opCapture != Piece.NONE && getPieceValue(opCapture) >= getPieceValue(captured) && opMove.getTo().equals(to)) {
-                        return false;
-                    }
-                    if (moves.size() < 3) {
-                        return true;
-                    }
-                    Board afterReply = boards.get(2);
-                    int diff1 = countMaterial(afterReply, pov) - countMaterial(afterReply, pov.flip());
-                    int diff1Alt = countMaterial(boards.get(0), pov) - countMaterial(boards.get(0), pov.flip());
-                    if (diff1 >= diff1Alt) {
-                        return true;
-                    }
-                }
-            }
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+        if (boards.isEmpty() || moves.isEmpty()) return false;
+
+        Side pov = boards.get(0).getSideToMove();
+        Move playerMove = moves.get(0);
+        Square to = playerMove.getTo();
+        Board initialBoard = boards.get(0);
+        Piece captured = initialBoard.getPiece(to);
+
+        if (initialBoard.isKingAttacked() && (captured == Piece.NONE || captured.getPieceType() == PieceType.PAWN)) {
             return false;
         }
+
+        if (captured != Piece.NONE && captured.getPieceType() != PieceType.PAWN) {
+            if (isHanging(initialBoard, to)) {
+                if (moves.size() < 3) {
+                    return true;
+                }
+                Board afterReply = boards.size() > 3 ? boards.get(3) : boards.get(boards.size() - 1);
+                Board afterFirstMove = boards.size() > 1 ? boards.get(1) : boards.get(0);
+
+                int diff1 = materialDifferenceForSide(afterReply, pov);
+                int diff1Alt = materialDifferenceForSide(afterFirstMove, pov);
+                if (diff1 >= diff1Alt) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     public static boolean isTrappedPiecePuzzle(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();

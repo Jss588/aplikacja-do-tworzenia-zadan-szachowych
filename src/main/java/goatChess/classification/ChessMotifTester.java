@@ -219,6 +219,8 @@ public class ChessMotifTester {
         System.out.println("Przetestowano: " + summary.testedPuzzles() + " | Pominięto: " + summary.skippedRows() + " | Nieznane tagi: " + summary.unknownTags());
 
         for (PuzzleTypeStatistic statistic : sortedStatistics) {
+            if (statistic.allOccurrences() == 0) continue;
+            if (statistic.getPercentageString().equals("100,00%")) continue;
             System.out.println(statistic);
             System.out.println("Skuteczność: " + statistic.getPercentageString() + " | Błędnie pominięte: " + statistic.getMisclassified());
         }
