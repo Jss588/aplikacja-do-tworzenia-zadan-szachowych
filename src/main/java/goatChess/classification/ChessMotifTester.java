@@ -26,6 +26,9 @@ import java.util.Set;
 public class ChessMotifTester {
     private final String testDatasetPath = System.getenv("TEST_DATASET_PATH");
 
+    // Mapa dla fałszywych pozytywów (opcjonalnie można zostawić)
+    private final Map<PuzzleType, String> firstFalsePositiveFenMap = new HashMap<>();
+
     public static void main(String[] args) throws IOException {
         new ChessMotifTester().loadData();
     }
@@ -65,7 +68,7 @@ public class ChessMotifTester {
         int skippedRows = 0;
         int unknownTags = 0;
 
-        for (int lineNumber = 1; lineNumber < lines.size() && lineNumber <= 1000; lineNumber++) {
+        for (int lineNumber = 1; lineNumber < lines.size() && lineNumber <= 100000; lineNumber++) {
             if (lineNumber % 1000 == 0) {
                 System.out.println("Processing line: " + lineNumber);
             }
@@ -192,20 +195,44 @@ public class ChessMotifTester {
             String fen
     ) {
         for (PuzzleType expected : expectedPuzzleTypes) {
+            boolean classifiedCorrectly = classifiedPuzzleTypes.contains(expected);
             PuzzleTypeStatistic current = getStatistic(statistics, expected);
-            statistics.put(expected, new PuzzleTypeStatistic(expected, current.properlyClassified() + (classifiedPuzzleTypes.contains(expected) ? 1 : 0), current.allOccurrences() + 1, current.falsePositives(), firstFen(current.fenOfFirstOccurrence(), fen)));
+
+            // Ustawiamy pierwszy FEN błędnego pominięcia, jeśli go jeszcze nie ma, a motyw pominięto
+            String firstMisclass = current.fenOfFirstMisclassification();
+            if (!classifiedCorrectly && firstMisclass == null) {
+                firstMisclass = fen;
+            }
+
+            statistics.put(expected, new PuzzleTypeStatistic(
+                    expected,
+                    current.properlyClassified() + (classifiedCorrectly ? 1 : 0),
+                    current.allOccurrences() + 1,
+                    current.falsePositives(),
+                    firstFen(current.fenOfFirstOccurrence(), fen),
+                    firstMisclass
+            ));
         }
 
         for (PuzzleType classified : classifiedPuzzleTypes) {
             if (!expectedPuzzleTypes.contains(classified)) {
                 PuzzleTypeStatistic current = getStatistic(statistics, classified);
-                statistics.put(classified, new PuzzleTypeStatistic(classified, current.properlyClassified(), current.allOccurrences(), current.falsePositives() + 1, current.fenOfFirstOccurrence()));
+                statistics.put(classified, new PuzzleTypeStatistic(
+                        classified,
+                        current.properlyClassified(),
+                        current.allOccurrences(),
+                        current.falsePositives() + 1,
+                        current.fenOfFirstOccurrence(),
+                        current.fenOfFirstMisclassification()
+                ));
+
+                firstFalsePositiveFenMap.putIfAbsent(classified, fen);
             }
         }
     }
 
     private PuzzleTypeStatistic getStatistic(Map<PuzzleType, PuzzleTypeStatistic> statistics, PuzzleType puzzleType) {
-        return statistics.computeIfAbsent(puzzleType, type -> new PuzzleTypeStatistic(type, 0, 0, 0, null));
+        return statistics.computeIfAbsent(puzzleType, type -> new PuzzleTypeStatistic(type, 0, 0, 0, null, null));
     }
 
     private String firstFen(String currentFen, String fen) {
@@ -220,9 +247,14 @@ public class ChessMotifTester {
 
         for (PuzzleTypeStatistic statistic : sortedStatistics) {
             if (statistic.allOccurrences() == 0) continue;
-            if (statistic.getPercentageString().equals("100,00%")) continue;
+            if (statistic.getPercentageString().equals("100,00%")) continue; // W celu sprawdzania jakie nie działają
+
             System.out.println(statistic);
             System.out.println("Skuteczność: " + statistic.getPercentageString() + " | Błędnie pominięte: " + statistic.getMisclassified());
+
+            if (firstFalsePositiveFenMap.containsKey(statistic.puzzleType())) {
+                System.out.println("  -> Pierwszy FEN fałszywego pozytywu: " + firstFalsePositiveFenMap.get(statistic.puzzleType()));
+            }
         }
     }
 
