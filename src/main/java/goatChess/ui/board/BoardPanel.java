@@ -49,7 +49,6 @@ public class BoardPanel extends JPanel {
                     board.undoMove();
                     state.getUndoneMoves().push(lastMove);
 
-                    // Zmniejszamy index tylko wtedy, gdy cofamy oryginalny ruch z zadania
                     if (state.getCurrentPuzzle() != null && wasOnPath && state.getPuzzleMoveIndex() > 0) {
                         state.setPuzzleMoveIndex(state.getPuzzleMoveIndex() - 1);
                     }
@@ -86,7 +85,6 @@ public class BoardPanel extends JPanel {
                             }
                         }
 
-                        // Zamiast zwykłej animacji sprawdzamy, czy to był ostatni ruch zadania
                         controller.animateMove(redoMove, false, () -> {
                             updateBestMovesAsync(board.getFen());
                             if (state.getCurrentPuzzle() != null && isOnPath && state.getPuzzleMoveIndex() == state.getCurrentPuzzle().moveSequence().size() && state.getUndoneMoves().isEmpty()) {
@@ -108,14 +106,12 @@ public class BoardPanel extends JPanel {
                             state.setPuzzleMoveIndex(state.getPuzzleMoveIndex() + 1);
                             controller.animateMove(oppMove, false, () -> {
                                 updateBestMovesAsync(board.getFen());
-                                // Okienko, jeśli odpowiedź komputera kończy zadanie
                                 if (state.getPuzzleMoveIndex() == state.getCurrentPuzzle().moveSequence().size()) {
                                     controller.showPostPuzzleDialog();
                                 }
                             });
                         } else {
                             updateBestMovesAsync(board.getFen());
-                            // Okienko, jeśli ruch gracza kończy zadanie
                             controller.showPostPuzzleDialog();
                         }
                     });
@@ -123,7 +119,6 @@ public class BoardPanel extends JPanel {
             }
         });
 
-        // ======== OBSŁUGA MYSZKI I PRZECIĄGANIA ========
         MouseAdapter mouseHandler = new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
@@ -133,16 +128,14 @@ public class BoardPanel extends JPanel {
                 Piece clickedPiece = board.getPiece(clickedSq);
                 Side sideToMove = board.getSideToMove();
 
-                // Sprawdzenie, czy możemy grać na wolno (Piaskownica)
                 boolean isPlayerTurn = true;
                 if (state.getCurrentPuzzle() != null) {
                     boolean isOnPath = (board.getBackup().size() == state.getPuzzleMoveIndex());
                     if (isOnPath && state.getPuzzleMoveIndex() < state.getCurrentPuzzle().moveSequence().size()) {
                         if (state.getPuzzleMoveIndex() % 2 != 0) {
-                            isPlayerTurn = false; // Tura komputera, zakaz ruchu
+                            isPlayerTurn = false;
                         }
                     }
-                    // Jeśli nie jest na ścieżce, isPlayerTurn pozostaje TRUE i zezwala na wszystko
                 }
 
                 if (state.getSelectedSquare() != null) {
@@ -186,7 +179,6 @@ public class BoardPanel extends JPanel {
                 if (state.getFromSquare() != null && state.getDragX() != -1 && state.getAnimatingMove() == null) {
                     Square toSquare = getSquareAt(e.getX(), e.getY());
 
-                    // Upewniamy się, że nie odłożyliśmy figury na to samo miejsce
                     if (toSquare != Square.NONE && toSquare != state.getFromSquare()) {
                         boolean isLegalDest = false;
                         for (Move m : getLegalMovesForSquare(state.getFromSquare())) {
@@ -198,12 +190,11 @@ public class BoardPanel extends JPanel {
 
                         if (isLegalDest) {
                             controller.tryMove(state.getFromSquare(), toSquare);
-                            state.setSelectedSquare(null); // Zdejmujemy podświetlenie po udanym przeciągnięciu
+                            state.setSelectedSquare(null);
                         }
                     }
                 }
 
-                // Resetujemy parametry przeciągania
                 state.setFromSquare(null);
                 state.setDragX(-1);
                 state.setDragY(-1);
@@ -212,7 +203,6 @@ public class BoardPanel extends JPanel {
 
             @Override
             public void mouseDragged(MouseEvent e) {
-                // Odpowiada za płynne poruszanie ikoną figury wraz z kursorem
                 if (state.getFromSquare() != null) {
                     state.setDragX(e.getX());
                     state.setDragY(e.getY());
@@ -263,7 +253,7 @@ public class BoardPanel extends JPanel {
 
     public void loadFromFenAndUpdate(String fen) {
         board.loadFromFen(fen);
-        state.setFlipped(board.getSideToMove() == Side.BLACK); // Obrót jeśli grają czarne
+        state.setFlipped(board.getSideToMove() == Side.BLACK);
         if (board.isKingAttacked()) {
             state.setCheckSquare(board.getKingSquare(board.getSideToMove()));
         } else {
@@ -272,8 +262,6 @@ public class BoardPanel extends JPanel {
     }
 
     public void updateBestMovesAsync(String fenToAnalyze) {
-        // Debouncing: jeśli timer już odlicza, to resetujemy go od nowa.
-        // Silnik wystartuje dopiero, gdy użytkownik przestanie szybko zmieniać pozycję na planszy.
         if (engineUpdateTimer == null) {
             engineUpdateTimer = new Timer(250, e -> startEngineAnalysis(board.getFen()));
             engineUpdateTimer.setRepeats(false);
@@ -283,9 +271,7 @@ public class BoardPanel extends JPanel {
 
     private void startEngineAnalysis(String fenToAnalyze) {
         if (currentWorker != null && !currentWorker.isDone()) {
-            // Zamiast niszczyć wątek (i potok), prosimy silnik o łagodne przerwanie pracy
             goatChess.Gra.stockfish.stopSearch();
-            // Przez to używamy 'false', żeby nie rzucać brutalnego Thread.interrupt()
             currentWorker.cancel(false);
         }
 

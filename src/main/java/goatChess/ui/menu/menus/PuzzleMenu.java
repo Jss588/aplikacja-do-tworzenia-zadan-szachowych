@@ -1,9 +1,12 @@
 package goatChess.ui.menu.menus;
 
+import com.github.bhlangonijr.chesslib.Piece;
 import goatChess.Gra;
 import goatChess.ui.menu.dialog.PuzzleGenerationDialog;
 
 import javax.swing.*;
+
+import java.util.Map;
 
 import static goatChess.Gra.generateMultiplePuzzles;
 
@@ -19,12 +22,9 @@ public class PuzzleMenu extends JMenu {
             if (dialog.isConfirmed()) {
                 int puzzlesCount = dialog.getNumberOfPuzzles();
                 int threadsCount = dialog.getNumberOfThreads();
+                Map<Piece, Integer> customConfig = dialog.getCustomPieceConfig();
 
-                JOptionPane.showMessageDialog(parent,
-                        "Rozpoczęto generowanie " + puzzlesCount + " zadań przy użyciu " + threadsCount + " wątków.",
-                        "Generator",
-                        JOptionPane.INFORMATION_MESSAGE);
-
+                // Wywołanie zaktualizowanej funkcji generującej:
                 generateMultiplePuzzles(threadsCount, puzzlesCount);
             }
         });

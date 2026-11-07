@@ -1,15 +1,13 @@
 package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Board;
+import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
 import goatChess.classification.PuzzleClassifier;
 import goatChess.data.*;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
@@ -92,6 +90,25 @@ public class RandomFenGenerator {
         Board board = new Board();
         while(true){
             GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
+            String fen = alghoritm.StartAlghoritm();
+            board.loadFromFen(fen);
+            List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
+
+            if (correctMoveSequence == null){
+                continue;
+            }
+            int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
+
+            List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence, 100);
+            System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
+            return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
+        }
+    }
+
+    public static Puzzle generateRandomValidCustomFen(StockfishClient stockfish) {
+        Board board = new Board();
+        while(true){
+            GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish,Gra.customPieces);
             String fen = alghoritm.StartAlghoritm();
             board.loadFromFen(fen);
             List<Move> correctMoveSequence = isAPuzzle(stockfish, board);

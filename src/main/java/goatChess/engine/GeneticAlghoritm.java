@@ -1,15 +1,15 @@
 package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Board;
+import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.Gra;
 import goatChess.data.IndividualFitness;
 import goatChess.data.MoveInfo;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
+import static goatChess.engine.CustomPositionGenerator.generateCustomFen;
 import static goatChess.engine.RandomFenGenerator.generateRandomFen;
 
 public class GeneticAlghoritm {
@@ -26,6 +26,14 @@ public class GeneticAlghoritm {
         this.stockfishClient = stockfishClient;
         for (int i = 0; i < POPULATION_SIZE; i++) {
             String randomFen = generateRandomFen();
+            population.add(new IndividualFitness(randomFen, FenToFitness(randomFen)));
+        }
+    }
+
+    public GeneticAlghoritm(StockfishClient stockfishClient, Map<Piece, Integer> pieces) {
+        this.stockfishClient = stockfishClient;
+        for (int i = 0; i < POPULATION_SIZE; i++) {
+            String randomFen = generateCustomFen(pieces);
             population.add(new IndividualFitness(randomFen, FenToFitness(randomFen)));
         }
     }
@@ -228,7 +236,7 @@ public class GeneticAlghoritm {
             population.set(i, new IndividualFitness(newPopulation.get(i), FenToFitness(newPopulation.get(i))));
         }
         for (int i = POPULATION_SIZE - NEW_POPULATION; i < POPULATION_SIZE; i++){
-            String fen = generateRandomFen();
+            String fen = generateCustomFen(Gra.customPieces);
             population.set(i, new IndividualFitness(fen, FenToFitness(fen)));
         }
     }

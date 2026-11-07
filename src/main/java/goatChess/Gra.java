@@ -32,6 +32,8 @@ import static goatChess.engine.MaiaClient.NUM_MAIA_ENGINES;
 @Setter
 public class Gra extends JFrame {
     public static final Map<Piece, Image> pieceImages = new HashMap<>();
+    public static final Map<Piece, Integer> customPieces = new HashMap<>();
+
     public Board board;
     private BoardPanel boardPanel;
     public static final int BOARD_SIZE = 8;
@@ -243,10 +245,10 @@ public class Gra extends JFrame {
     public static String formatEngineEval(int eval) {
         if (eval > Integer.MAX_VALUE - 1000) {
             int movesToMate = Integer.MAX_VALUE - eval;
-            return "#" + movesToMate;
+            return "#" + Math.max(1,movesToMate);
         } else if (eval < Integer.MIN_VALUE + 1000) {
             int movesToMate = Integer.MIN_VALUE +eval;
-            return "#" + movesToMate;
+            return "#" + Math.max(1,movesToMate);
         } else {
             return String.format("%.2f", eval / 100.0);
         }
