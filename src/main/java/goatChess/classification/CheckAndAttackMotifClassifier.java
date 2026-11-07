@@ -149,59 +149,67 @@ public final class CheckAndAttackMotifClassifier {
         }
 
     public static boolean isPinPreventsAttack(PuzzleSequence puzzleSequence) {
-            List<Board> boards = puzzleSequence.boardStates();
-            List<Move> moves = puzzleSequence.moveSequence();
-            Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
-            for (int i = 0; i < moves.size(); i += 2) {
-                Board board = boards.get(i);
-                for (Square square : Square.values()) {
-                    Piece piece = board.getPiece(square);
-                    if (piece == Piece.NONE || piece.getPieceSide() == pov) continue;
-                    if (isPinned(board, square)) {
-                        for (Square attack : squareAttacks(board, square)) {
-                            Piece attacked = board.getPiece(attack);
-                            if (attacked != Piece.NONE && attacked.getPieceSide() == pov) {
-                                if (getPieceValue(attacked) > getPieceValue(piece) || isHanging(board, attack)) {
-                                    return true;
-                                }
-                            }
+        List<Board> boards = getAllBoardsToCheck(puzzleSequence);
+        Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
+
+        for (Board board : boards) {
+            for (Square square : Square.values()) {
+                Piece piece = board.getPiece(square);
+                if (piece == Piece.NONE || piece.getPieceSide() == pov) continue;
+
+                Set<Square> pinRay = getPinRay(board, square);
+                if (pinRay == null) continue;
+
+                for (Square attack : squareAttacks(board, square)) {
+                    Piece attacked = board.getPiece(attack);
+                    if (attacked != Piece.NONE
+                            && attacked.getPieceSide() == pov
+                            && !pinRay.contains(attack)) {
+                        if (getPieceValue(attacked) > getPieceValue(piece) || isHanging(board, attack)) {
+                            return true;
                         }
                     }
                 }
             }
-            return false;
         }
+        return false;
+    }
 
     public static boolean isPinPreventsEscape(PuzzleSequence puzzleSequence) {
-            List<Board> boards = puzzleSequence.boardStates();
-            List<Move> moves = puzzleSequence.moveSequence();
-            Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
-            for (int i = 0; i < moves.size(); i += 2) {
-                Board board = boards.get(i);
-                for (Square pinnedSquare : Square.values()) {
-                    Piece pinnedPiece = board.getPiece(pinnedSquare);
-                    if (pinnedPiece == Piece.NONE || pinnedPiece.getPieceSide() == pov) continue;
-                    if (isPinned(board, pinnedSquare)) {
-                        for (Square attackerSquare : getAttackers(board, pinnedSquare, pov)) {
-                            Piece attacker = board.getPiece(attackerSquare);
-                            if (attacker != Piece.NONE) {
-                                if (getPieceValue(pinnedPiece) > getPieceValue(attacker)) {
+        List<Board> boards = getAllBoardsToCheck(puzzleSequence);
+        Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
+
+        for (Board board : boards) {
+            for (Square pinnedSquare : Square.values()) {
+                Piece pinnedPiece = board.getPiece(pinnedSquare);
+                if (pinnedPiece == Piece.NONE || pinnedPiece.getPieceSide() == pov) continue;
+
+                Set<Square> pinRay = getPinRay(board, pinnedSquare);
+                if (pinRay == null) continue;
+
+                for (Square attackerSquare : getAttackers(board, pinnedSquare, pov)) {
+                    // Atakujący musi znajdować się na linii związania
+                    if (!pinRay.contains(attackerSquare)) continue;
+
+                    Piece attacker = board.getPiece(attackerSquare);
+                    if (attacker != Piece.NONE) {
+                        if (getPieceValue(pinnedPiece) > getPieceValue(attacker)) {
+                            return true;
+                        }
+                        if (isHanging(board, pinnedSquare) && getAttackers(board, attackerSquare, pov.flip()).isEmpty()) {
+                            for (Square targetSq : squareAttacks(board, pinnedSquare)) {
+                                // Sprawdzamy czy próba ucieczki prowadzi poza linię związania
+                                if (!pinRay.contains(targetSq)) {
                                     return true;
-                                }
-                                if (isHanging(board, pinnedSquare) && getAttackers(board, attackerSquare, pov.flip()).isEmpty()) {
-                                    for (Move m : board.legalMoves()) {
-                                        if (m.getFrom() == pinnedSquare && !isPinned(board, m.getTo())) {
-                                            return true;
-                                        }
-                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-            return false;
         }
+        return false;
+    }
 
     public static boolean isAttackingF2F7(PuzzleSequence puzzleSequence) {
             List<Board> boards = puzzleSequence.boardStates();

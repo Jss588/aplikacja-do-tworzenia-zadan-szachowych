@@ -167,4 +167,19 @@ class PositionalMotifPuzzleClassifierTest {
         PuzzleSequence sequence = createSequence(checkEscapeMovePuzzle.FEN(), checkEscapeMovePuzzle.moveSequence());
         assertTrue(isAdvancedPawnPuzzle(sequence));
     }
+
+    @Test
+    public void shouldDetectPinPuzzle() {
+        List<String> movesStringList = List.of("d4a1", "a7a5", "f1c1");
+
+        Puzzle pinPuzzle = new Puzzle(
+                "2kr3r/p4p2/1p2p2p/1N1p2p1/3Q4/1P1P4/2q2PPP/5RK1 w - - 0 21",
+                getListOfMovesFromListOfStrings(movesStringList),
+                new ArrayList<>(),
+                800
+        );
+
+        PuzzleSequence sequence = createSequence(pinPuzzle.FEN(), pinPuzzle.moveSequence());
+        assertTrue(isPinPreventsEscape(sequence));
+    }
 }

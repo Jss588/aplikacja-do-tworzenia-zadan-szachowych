@@ -24,7 +24,7 @@ public final class PositionalMotifPuzzleClassifier {
         if (isHangingPiecePuzzle(sequence)) types.add(PuzzleType.HANGING_PIECE);
         if (isTrappedPiecePuzzle(sequence)) types.add(PuzzleType.TRAPPED_PIECE);
         if (isDiscoveredAttackPuzzle(sequence)) types.add(PuzzleType.DISCOVERED_ATTACK);
-        if (CheckAndAttackMotifClassifier.isDiscoveredCheck(sequence)) types.add(PuzzleType.DISCOVERED_CHECK);
+        if (isDiscoveredCheck(sequence)) types.add(PuzzleType.DISCOVERED_CHECK);
         if (isExposedKingPuzzle(sequence)) types.add(PuzzleType.EXPOSED_KING);
         if (isSkewerPuzzle(sequence)) types.add(PuzzleType.SKEWER);
         if (isCollinearPuzzle(sequence)) types.add(PuzzleType.COLLINEAR_MOVE);

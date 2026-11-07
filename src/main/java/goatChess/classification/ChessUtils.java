@@ -505,6 +505,49 @@ public class ChessUtils {
         return board;
     }
 
+    public static Set<Square> getPinRay(Board board, Square square) {
+        Piece targetPiece = board.getPiece(square);
+        if (targetPiece == Piece.NONE) return null;
+
+        Side pieceSide = targetPiece.getPieceSide();
+        Square kingSquare = getKingSquare(board, pieceSide);
+        if (kingSquare == null) return null;
+
+        Board withoutTarget = board.clone();
+        withoutTarget.unsetPiece(targetPiece, square);
+
+        for (Square attackerSquare : Square.values()) {
+            Piece attacker = board.getPiece(attackerSquare);
+            if (attacker != Piece.NONE
+                    && RAY_PIECE_TYPES.contains(attacker.getPieceType())
+                    && attacker.getPieceSide() == pieceSide.flip()
+                    && getSquaresBetween(attackerSquare, kingSquare).contains(square)
+                    && pieceAttacksSquare(withoutTarget, attackerSquare, kingSquare, attacker)) {
+
+                Set<Square> ray = new HashSet<>();
+                ray.add(kingSquare);
+                ray.add(attackerSquare);
+                ray.addAll(getSquaresBetween(kingSquare, attackerSquare));
+                return ray;
+            }
+        }
+        return null;
+    }
+
+    public static List<Board> getAllBoardsToCheck(PuzzleSequence puzzleSequence) {
+        List<Board> boards = new ArrayList<>(puzzleSequence.boardStates());
+        List<Move> moves = puzzleSequence.moveSequence();
+        if (!moves.isEmpty() && !boards.isEmpty()) {
+            int lastIndex = moves.size() - 1;
+            if (lastIndex < boards.size()) {
+                Board finalBoard = boards.get(lastIndex).clone();
+                finalBoard.doMove(moves.get(lastIndex));
+                boards.add(finalBoard);
+            }
+        }
+        return boards;
+    }
+
     public static boolean isBackRankSquare(Square square){
         return BACK_RANK.contains(square.getRank());
     }
