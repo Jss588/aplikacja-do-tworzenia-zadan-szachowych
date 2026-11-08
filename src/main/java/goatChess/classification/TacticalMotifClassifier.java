@@ -65,56 +65,58 @@ public final class TacticalMotifClassifier {
         }
 
     public static boolean isDeflectionPuzzle(PuzzleSequence puzzleSequence) {
-            List<Board> boards = puzzleSequence.boardStates();
-            List<Move> moves = puzzleSequence.moveSequence();
-    
-            for (int i = 2; i < moves.size(); i += 2){
-                Move playerMove = moves.get(i);
-                Board parentBoard = boards.get(i);
-    
-                Piece capturedPiece = parentBoard.getPiece(playerMove.getTo());
-                boolean isPromotion = playerMove.getPromotion() != null && playerMove.getPromotion() != Piece.NONE;
-    
-                if (capturedPiece == Piece.NONE && !isPromotion) {
-                    continue;
-                }
-    
-                Piece capturingPiece = parentBoard.getPiece(playerMove.getFrom());
-                if (capturingPiece == null || capturingPiece == Piece.NONE) {
-                    continue;
-                }
-    
-                if (capturedPiece != Piece.NONE && getPieceValue(capturedPiece) > getPieceValue(capturingPiece)) {
-                    continue;
-                }
-    
-                Square square = playerMove.getTo();
-                Move prevOpMove = moves.get(i - 1);
-                Board grandpaBoard = boards.get(i - 2);
-                Move prevPlayerMove = moves.get(i - 2);
-                Board grandpaParentBoard = boards.get(0);
-    
-                Piece prevPlayerCapture = grandpaParentBoard.getPiece(prevPlayerMove.getTo());
-                Piece prevPlayerMovingPiece = grandpaParentBoard.getPiece(prevPlayerMove.getFrom());
-    
-                boolean condition1 = prevPlayerCapture == Piece.NONE || (prevPlayerMovingPiece != null && prevPlayerMovingPiece != Piece.NONE && getPieceValue(prevPlayerCapture) < getPieceValue(prevPlayerMovingPiece));
-                boolean condition2 = !square.equals(prevOpMove.getTo());
-                boolean condition3 = !square.equals(prevPlayerMove.getTo());
-                boolean condition4 = prevOpMove.getTo().equals(prevPlayerMove.getTo()) || grandpaBoard.isKingAttacked();
-    
-                List<Square> grandpaAttacks = squareAttacks(grandpaBoard, prevOpMove.getFrom());
-                boolean promotionCondition = isPromotion && playerMove.getTo().getFile() == prevOpMove.getFrom().getFile() && grandpaAttacks.contains(playerMove.getFrom());
-                boolean condition5 = grandpaAttacks.contains(square) || promotionCondition;
-    
-                List<Square> parentAttacks = squareAttacks(boards.get(i - 1), prevOpMove.getTo());
-                boolean condition6 = !parentAttacks.contains(square);
-    
-                if (condition1 && condition2 && condition3 && condition4 && condition5 && condition6) {
-                    return true;
-                }
+        List<Board> boards = puzzleSequence.boardStates();
+        List<Move> moves = puzzleSequence.moveSequence();
+
+        for (int i = 3; i < moves.size(); i += 2) {
+            if (i >= boards.size()) break;
+
+            Move playerMove = moves.get(i);
+            Board parentBoard = boards.get(i); // Stan planszy przed ruchem gracza
+
+            Piece capturedPiece = parentBoard.getPiece(playerMove.getTo());
+            boolean isPromotion = playerMove.getPromotion() != null && playerMove.getPromotion() != Piece.NONE;
+
+            if (capturedPiece == Piece.NONE && !isPromotion) {
+                continue;
             }
-            return false;
+
+            Piece capturingPiece = parentBoard.getPiece(playerMove.getFrom());
+            if (capturingPiece == null || capturingPiece == Piece.NONE) {
+                continue;
+            }
+
+            if (capturedPiece != Piece.NONE && getPieceValue(capturedPiece) > getPieceValue(capturingPiece)) {
+                continue;
+            }
+
+            Square square = playerMove.getTo();
+            Move prevOpMove = moves.get(i - 1);
+            Board grandpaBoard = boards.get(i - 1); // Plansza po poprzednim ruchu gracza / przed odpowiedzią przeciwnika
+            Move prevPlayerMove = moves.get(i - 2);
+            Board grandpaParentBoard = boards.get(i - 2); // Plansza przed poprzednim ruchem gracza
+
+            Piece prevPlayerCapture = grandpaParentBoard.getPiece(prevPlayerMove.getTo());
+            Piece prevPlayerMovingPiece = grandpaParentBoard.getPiece(prevPlayerMove.getFrom());
+
+            boolean condition1 = prevPlayerCapture == Piece.NONE || (prevPlayerMovingPiece != null && prevPlayerMovingPiece != Piece.NONE && getPieceValue(prevPlayerCapture) < getPieceValue(prevPlayerMovingPiece));
+            boolean condition2 = !square.equals(prevOpMove.getTo());
+            boolean condition3 = !square.equals(prevPlayerMove.getTo());
+            boolean condition4 = prevOpMove.getTo().equals(prevPlayerMove.getTo()) || grandpaBoard.isKingAttacked();
+
+            List<Square> grandpaAttacks = squareAttacks(grandpaBoard, prevOpMove.getFrom());
+            boolean promotionCondition = isPromotion && playerMove.getTo().getFile() == prevOpMove.getFrom().getFile() && grandpaAttacks.contains(playerMove.getFrom());
+            boolean condition5 = grandpaAttacks.contains(square) || promotionCondition;
+
+            List<Square> parentAttacks = squareAttacks(grandpaBoard, prevOpMove.getTo());
+            boolean condition6 = !parentAttacks.contains(square);
+
+            if (condition1 && condition2 && condition3 && condition4 && condition5 && condition6) {
+                return true;
+            }
         }
+        return false;
+    }
 
     public static boolean isOverloadingPuzzle(PuzzleSequence puzzleSequence){
             return false;
