@@ -26,7 +26,6 @@ import java.util.Set;
 public class ChessMotifTester {
     private final String testDatasetPath = System.getenv("TEST_DATASET_PATH");
 
-    // Mapa dla fałszywych pozytywów (opcjonalnie można zostawić)
     private final Map<PuzzleType, String> firstFalsePositiveFenMap = new HashMap<>();
 
     public static void main(String[] args) throws IOException {

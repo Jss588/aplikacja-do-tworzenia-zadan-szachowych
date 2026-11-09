@@ -69,5 +69,4 @@ public class PuzzleClassifier {
         }
         return boardStates;
     }
-
 }
