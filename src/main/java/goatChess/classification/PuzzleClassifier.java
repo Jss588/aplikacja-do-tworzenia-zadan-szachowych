@@ -44,6 +44,7 @@ public class PuzzleClassifier {
         }
     }
 
+    @SuppressWarnings("unused")
     public static List<Board> generateBoardStates(Board board, List<Move> bestMoveSequence) {
         List<Board> boardStates = new ArrayList<>();
         Board currentBoard = board.clone();
@@ -69,5 +70,4 @@ public class PuzzleClassifier {
         }
         return boardStates;
     }
-
 }
