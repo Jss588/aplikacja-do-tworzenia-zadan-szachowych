@@ -65,11 +65,11 @@ public final class TacticalMotifClassifier {
         }
 
     public static boolean isDeflectionPuzzle(PuzzleSequence puzzleSequence) {
-        List<Board> boards = puzzleSequence.boardStates();
+        List<Board> boards = getAllBoardsToCheck(puzzleSequence);
         List<Move> moves = puzzleSequence.moveSequence();
 
-        for (int i = 3; i < moves.size(); i += 2) {
-            if (i >= boards.size()) break;
+        for (int i = 2; i < moves.size(); i += 2) {
+            if (i >= boards.size() || i - 1 < 0 || i - 2 < 0) break;
 
             Move playerMove = moves.get(i);
             Board parentBoard = boards.get(i);
