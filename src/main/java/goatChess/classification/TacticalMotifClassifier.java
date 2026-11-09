@@ -118,7 +118,7 @@ public final class TacticalMotifClassifier {
         return false;
     }
 
-    public static boolean isOverloadingPuzzle(PuzzleSequence puzzleSequence){
+    public static boolean isOverloadingPuzzle(@SuppressWarnings("unused") PuzzleSequence puzzleSequence){
         return false;
     }
 
@@ -210,9 +210,7 @@ public final class TacticalMotifClassifier {
 
                 int diff1 = materialDifferenceForSide(afterReply, pov);
                 int diff1Alt = materialDifferenceForSide(afterFirstMove, pov);
-                if (diff1 >= diff1Alt) {
-                    return true;
-                }
+                return diff1 >= diff1Alt;
             }
         }
         return false;

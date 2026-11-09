@@ -26,6 +26,7 @@ import java.util.Set;
 public class ChessMotifTester {
     private final String testDatasetPath = System.getenv("TEST_DATASET_PATH");
 
+    @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
     private final Map<PuzzleType, String> firstFalsePositiveFenMap = new HashMap<>();
 
     public static void main(String[] args) throws IOException {
@@ -56,10 +57,9 @@ public class ChessMotifTester {
         return Files.readAllLines(path);
     }
 
-    private StockfishClient startStockfish() {
+    private void startStockfish() {
         StockfishClient stockfishClient = new StockfishClient();
         stockfishClient.startEngine();
-        return stockfishClient;
     }
 
     private ProcessingSummary processDataset(List<String> lines, Map<PuzzleType, PuzzleTypeStatistic> statistics) {

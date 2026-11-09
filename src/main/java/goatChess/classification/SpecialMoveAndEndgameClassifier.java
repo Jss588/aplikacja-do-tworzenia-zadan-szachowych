@@ -57,10 +57,7 @@ public final class SpecialMoveAndEndgameClassifier {
             Move m = puzzleSequence.moveSequence().get(i);
             Board b = boardAfterMove(puzzleSequence, i);
             if (b.isMated()) {
-                if (m.getPromotion() != null && m.getPromotion().getPieceType() == PieceType.KNIGHT) {
-                    return true;
-                }
-                return false;
+                return m.getPromotion() != null && m.getPromotion().getPieceType() == PieceType.KNIGHT;
             } else if (m.getPromotion() != Piece.NONE && m.getPromotion() != null) {
                 PieceType promoType = m.getPromotion().getPieceType();
                 if (promoType != PieceType.QUEEN) {

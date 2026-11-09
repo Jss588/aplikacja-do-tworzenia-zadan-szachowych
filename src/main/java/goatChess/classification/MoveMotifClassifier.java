@@ -92,8 +92,6 @@ public final class MoveMotifClassifier {
         List<Move> moves = puzzleSequence.moveSequence();
         if (boards.isEmpty()) return false;
 
-        Side sideToMove = boards.get(0).getSideToMove();
-
         for (int i = 0; i < moves.size(); i += 2) {
             Move playerMove = moves.get(i);
             Board prevBoard = boards.get(i);

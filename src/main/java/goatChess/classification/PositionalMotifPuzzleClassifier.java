@@ -6,6 +6,7 @@ import goatChess.data.PuzzleType;
 
 import java.util.List;
 
+@SuppressWarnings("unused")
 public final class PositionalMotifPuzzleClassifier {
     private PositionalMotifPuzzleClassifier() {
     }
