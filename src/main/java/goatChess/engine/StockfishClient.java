@@ -111,11 +111,8 @@ public class StockfishClient {
                         if (line.contains(" cp ")) {
                             score = Integer.parseInt(line.split(" cp ")[1].split(" ")[0]);
                         } else if (line.contains(" mate ")) {
-                            if (line.contains("-")) {
-                                score = Integer.MIN_VALUE;
-                            } else {
-                                score = Integer.MAX_VALUE;
-                            }
+                            int mateVal = Integer.parseInt(line.split(" mate ")[1].split(" ")[0]);
+                            score = (mateVal > 0) ? (Integer.MAX_VALUE - mateVal) : (Integer.MIN_VALUE + mateVal);
                         }
 
                         String pvPart = line.split(" pv ")[1];
@@ -181,18 +178,17 @@ public class StockfishClient {
 
             Move move = new Move(from, to);
 
-            String score = "0";
+            String score;
             if (line.contains("score cp ")) {
                 int scoreIndex = line.indexOf("score cp ") + 9;
                 score = line.substring(scoreIndex).split(" ")[0];
+                return new MoveInfo(move, Integer.parseInt(score));
             } else if (line.contains("score mate ")) {
-                if (line.contains("-")) {
-                    return new MoveInfo(move, Integer.MIN_VALUE);
-                } else {
-                    return new MoveInfo(move, Integer.MAX_VALUE);
-                }
+                int mateVal = Integer.parseInt(line.split("score mate ")[1].split(" ")[0]);
+                int encodedScore = (mateVal > 0) ? (Integer.MAX_VALUE - mateVal) : (Integer.MIN_VALUE + mateVal);
+                return new MoveInfo(move, encodedScore);
             }
-            return new MoveInfo(move, Integer.parseInt(score));
+            return new MoveInfo(move, 0);
 
 
         } catch (Exception e) {
