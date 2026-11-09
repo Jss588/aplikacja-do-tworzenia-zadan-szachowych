@@ -3,13 +3,17 @@ package goatChess;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
+import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.Puzzle;
-import goatChess.engine.MaiaClient;
+import goatChess.engine.MaiaClientProxy;
+import goatChess.engine.MaiaInterface;
 import goatChess.engine.PuzzleWorker;
 import goatChess.engine.StockfishClient;
+import goatChess.io.CsvParser;
+import goatChess.ui.ColorPalette;
 import goatChess.ui.board.BoardPanel;
 import goatChess.ui.menu.PasekMenu;
-import goatChess.io.CsvParser;
+import goatChess.ui.menu.dialog.ProfileSelectionDialog;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -32,143 +36,175 @@ public class Gra extends JFrame {
     private BoardPanel boardPanel;
     public static final int BOARD_SIZE = 8;
 
+    //parameters
+    private static final boolean GENERATE_PUZZLES = false;
+    private static final boolean START_MAIA_ENGINES = true;
+
     public static StockfishClient stockfish = new StockfishClient();
     public static final int NUM_STOCKFISH_BOTS = 8;
     public static StockfishClient[] puzzleStockfish = new StockfishClient[NUM_STOCKFISH_BOTS];
-    public static MaiaClient[] maiaClients = new MaiaClient[NUM_MAIA_ENGINES];
+    public static MaiaInterface[] maiaClients = new MaiaInterface[NUM_MAIA_ENGINES];
 
     private JLabel infoLabel;
     private JLabel scoreLabel;
     private JPanel enginePanel;
     private JTextArea engineTextArea;
+    private String currentProfileName = "Gracz";
 
     public Gra() {
         super("Goat Chess");
 
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
 
+        configureLookAndFeel();
         stockfish.startEngine();
         loadPiecesImages();
         this.board = new Board();
 
         setLayout(new BorderLayout(10, 10));
-        getContentPane().setBackground(new Color(245, 245, 250));
+        getContentPane().setBackground(ColorPalette.TOP_PANEL_BACKGROUND_COLOR);
+        add(createTopPanel(), BorderLayout.NORTH);
+        add(createBoardPanel(), BorderLayout.CENTER);
+        add(createEnginePanel(), BorderLayout.EAST);
+        add(createBottomPanel(), BorderLayout.SOUTH);
 
-        // ================= GÓRNY PANEL (Informacje) =================
+        setJMenuBar(new PasekMenu(this, board));
+        configureWindow();
+        setVisible(true);
+
+
+        ProfileSelectionDialog dialog = new ProfileSelectionDialog(null);
+        dialog.setVisible(true);
+
+        String profileName = dialog.getSelectedProfile();
+        int profileScore = dialog.getSelectedScore();
+
+        if (profileName == null || profileName.trim().isEmpty()) {
+            System.exit(0);
+        }
+        currentProfileName = profileName;
+        boardPanel.getState().setScore(profileScore);
+        updateInfoPanel();
+
+
+        if (GENERATE_PUZZLES) {
+            generateMultiplePuzzles();
+        }
+    }
+
+    private static void configureLookAndFeel() {
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    private JPanel createTopPanel() {
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setBackground(Color.WHITE);
         topPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(200, 200, 200)), // Kreska na dole
+                BorderFactory.createMatteBorder(0, 0, 1, 0, ColorPalette.TOP_PANEL_COLOR),
                 BorderFactory.createEmptyBorder(15, 25, 15, 25)
         ));
 
         infoLabel = new JLabel("Ruch: Białe");
         infoLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        infoLabel.setForeground(new Color(50, 50, 50));
+        infoLabel.setForeground(ColorPalette.TOP_PANEL_FOREGROUND_COLOR);
         infoLabel.setIcon(UIManager.getIcon("Tree.leafIcon"));
 
         scoreLabel = new JLabel("Punkty: 1000");
         scoreLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        scoreLabel.setForeground(new Color(39, 174, 96));
+        scoreLabel.setForeground(ColorPalette.TOP_PANEL_POINTS_COLOR_S);
 
         topPanel.add(infoLabel, BorderLayout.WEST);
         topPanel.add(scoreLabel, BorderLayout.EAST);
-        add(topPanel, BorderLayout.NORTH);
+        return topPanel;
+    }
 
-
-        // ================= ŚRODEK (Szachownica) =================
+    private JPanel createBoardPanel() {
         this.boardPanel = new BoardPanel(board, this);
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.weightx = 1;
         constraints.weighty = 1;
         constraints.fill = GridBagConstraints.BOTH;
         JPanel boardWrapper = new JPanel(new GridBagLayout());
-        boardWrapper.setBackground(new Color(245, 245, 250));
+        boardWrapper.setBackground(ColorPalette.TOP_PANEL_BACKGROUND_COLOR);
         boardWrapper.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         boardWrapper.add(boardPanel, constraints);
-        add(boardWrapper, BorderLayout.CENTER);
+        return boardWrapper;
+    }
 
-
-        // ================= PRAWY PANEL (Silnik) =================
-        enginePanel = new JPanel(new BorderLayout());
-        enginePanel.setPreferredSize(new Dimension(300, 0));
-        enginePanel.setBackground(new Color(245, 245, 250));
-        enginePanel.setBorder(BorderFactory.createCompoundBorder(
+    private JPanel createEnginePanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setPreferredSize(new Dimension(300, 0));
+        panel.setBackground(ColorPalette.TOP_PANEL_BACKGROUND_COLOR);
+        panel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createEmptyBorder(10, 0, 10, 15),
                 BorderFactory.createTitledBorder(
-                        BorderFactory.createLineBorder(new Color(200, 200, 200)),
+                        BorderFactory.createLineBorder(ColorPalette.TOP_PANEL_COLOR),
                         "Analiza Stockfish",
                         TitledBorder.LEFT,
                         TitledBorder.TOP,
                         new Font("Segoe UI", Font.BOLD, 14),
-                        new Color(100, 100, 100)
+                        ColorPalette.ENGINE_COLOR
                 )
         ));
 
         engineTextArea = new JTextArea();
         engineTextArea.setEditable(false);
-        engineTextArea.setFont(new Font("Consolas", Font.PLAIN, 14)); // Font terminalowy
-        engineTextArea.setBackground(new Color(40, 44, 52)); // Ciemne tło (styl IDE)
-        engineTextArea.setForeground(new Color(171, 178, 191)); // Jasnoszary tekst
+        engineTextArea.setFont(new Font("Consolas", Font.PLAIN, 14));
+        engineTextArea.setBackground(ColorPalette.ENGINE_BACKGORUND_COLOR);
+        engineTextArea.setForeground(ColorPalette.ENGINE_FOREGROUND_COLOR);
         engineTextArea.setMargin(new Insets(10, 10, 10, 10));
 
-        // Ukrycie standardowej ramki ScrollPane, aby lepiej łączyła się z ciemnym tłem
         JScrollPane scrollPane = new JScrollPane(engineTextArea);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        enginePanel.add(scrollPane, BorderLayout.CENTER);
-        add(enginePanel, BorderLayout.EAST);
-        enginePanel.setVisible(false); // Na starcie ukryte
+        panel.add(scrollPane, BorderLayout.CENTER);
+        panel.setVisible(false);
+        enginePanel = panel;
+        return panel;
+    }
 
-
-        // ================= DOLNY PANEL (Guziki) =================
+    private JPanel createBottomPanel() {
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        bottomPanel.setBackground(new Color(245, 245, 250));
+        bottomPanel.setBackground(ColorPalette.TOP_PANEL_BACKGROUND_COLOR);
         bottomPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 25, 10));
 
         JButton nextPuzzleBtn = new JButton("Następne zadanie");
         nextPuzzleBtn.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        nextPuzzleBtn.setBackground(new Color(41, 128, 185));
+        nextPuzzleBtn.setBackground(ColorPalette.BUTTON_COLOR);
         nextPuzzleBtn.setForeground(Color.BLACK);
         nextPuzzleBtn.setFocusPainted(false);
         nextPuzzleBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         nextPuzzleBtn.setPreferredSize(new Dimension(220, 45));
-
-        nextPuzzleBtn.addActionListener(e -> {
-            Puzzle puzzle = CsvParser.loadPuzzleFromFile();
-            loadPuzzle(puzzle);
-        });
+        nextPuzzleBtn.addActionListener(e -> loadPuzzle(CsvParser.loadPuzzleFromFile()));
 
         bottomPanel.add(nextPuzzleBtn);
-        add(bottomPanel, BorderLayout.SOUTH);
+        return bottomPanel;
+    }
 
-
-        // ================= FINALIZACJA OKNA =================
-        this.setJMenuBar(new PasekMenu(this, board));
+    private void configureWindow() {
         pack();
         setSize(850, 850);
         setMinimumSize(new Dimension(650, 700));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setVisible(true);
     }
 
     public void updateInfoPanel() {
         Side side = board.getSideToMove();
         infoLabel.setText("Ruch: " + (side == Side.WHITE ? "Białe" : "Czarne"));
 
-        // Zmiana koloru tekstu w zależności od punktacji
         int score = boardPanel.getState().getScore();
+
+        goatChess.io.ProfileManager.updateProfile(currentProfileName, score);
+
         scoreLabel.setText("Punkty: " + score);
         if (score > 1000) {
-            scoreLabel.setForeground(new Color(39, 174, 96));
+            scoreLabel.setForeground(ColorPalette.TOP_PANEL_POINTS_COLOR_G);
         } else if (score < 1000) {
-            scoreLabel.setForeground(new Color(192, 57, 43));
+            scoreLabel.setForeground(ColorPalette.TOP_PANEL_POINTS_COLOR_R);
         } else {
-            scoreLabel.setForeground(new Color(50, 50, 50));
+            scoreLabel.setForeground(ColorPalette.TOP_PANEL_POINTS_COLOR_S);
         }
     }
 
@@ -187,26 +223,127 @@ public class Gra extends JFrame {
         StringBuilder sb = new StringBuilder();
         sb.append("Głębokość: ").append(boardPanel.getENGINE_DEPTH()).append("\n");
         sb.append("====================\n\n");
+
         for (int i = 0; i < infos.size(); i++) {
-            sb.append(i + 1).append(". ").append(infos.get(i).toString()).append("\n");
+            goatChess.data.MoveInfo info = infos.get(i);
+            if (info != null && info.move() != null) {
+                String humanMove = fixNotation(board, info.move());
+                String scoreStr = formatEngineEval(info.score());
+
+                sb.append(i + 1).append(". ")
+                        .append(humanMove).append(" ")
+                        .append("[").append(scoreStr).append("]")
+                        .append("\n");
+            }
         }
         engineTextArea.setText(sb.toString());
     }
 
+
+    public static String formatEngineEval(int eval) {
+        if (eval > Integer.MAX_VALUE - 1000) {
+            int movesToMate = Integer.MAX_VALUE - eval;
+            return "#" + movesToMate;
+        } else if (eval < Integer.MIN_VALUE + 1000) {
+            int movesToMate = Integer.MIN_VALUE +eval;
+            return "#" + movesToMate;
+        } else {
+            return String.format("%.2f", eval / 100.0);
+        }
+    }
+
+    public static String fixNotation(Board board, Move move) {
+        if (move == null) return "";
+
+        Piece piece = board.getPiece(move.getFrom());
+        if (piece == Piece.NONE) {
+            return move.toString();
+        }
+
+        String pieceLetter = "";
+        boolean isPawn = false;
+
+        switch (piece.getPieceType()) {
+            case KNIGHT: pieceLetter = "N"; break;
+            case BISHOP: pieceLetter = "B"; break;
+            case ROOK:   pieceLetter = "R"; break;
+            case QUEEN:  pieceLetter = "Q"; break;
+            case KING:   pieceLetter = "K"; break;
+            case PAWN:
+                isPawn = true;
+                pieceLetter = "";
+                break;
+            default: break;
+        }
+
+        String fromStr = move.getFrom().toString().toLowerCase();
+        String toStr = move.getTo().toString().toLowerCase();
+
+        boolean needDisambiguation = false;
+        java.util.List<Move> legalMoves = board.legalMoves();
+        for (Move m : legalMoves) {
+            if (!m.equals(move) && m.getTo().equals(move.getTo())) {
+                Piece otherPiece = board.getPiece(m.getFrom());
+                if (otherPiece != null && otherPiece.getPieceType() == piece.getPieceType()) {
+                    needDisambiguation = true;
+                    break;
+                }
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(pieceLetter);
+
+        if (isPawn) {
+            if (board.getPiece(move.getTo()) != Piece.NONE || move.getFrom().getFile() != move.getTo().getFile()) {
+                sb.append(fromStr.charAt(0)).append("x");
+            }
+            sb.append(toStr);
+        } else {
+            if (needDisambiguation) {
+                sb.append(fromStr);
+            }
+            sb.append(toStr);
+        }
+
+        return sb.toString();
+    }
     public static void generateMultiplePuzzles() {
-        startMaiaEngines();
-        for (int i = 0; i < 8; i++) {
+        if (START_MAIA_ENGINES) {
+            startMaiaEngines();
+        }
+        for (int i = 0; i < 1; i++) {
             puzzleStockfish[i] = new StockfishClient();
             puzzleStockfish[i].startEngine();
             new PuzzleWorker(puzzleStockfish[i], 1000).execute();
         }
     }
 
+    public static void generateMultiplePuzzles(int threadCount, int puzzleCount) {
+        if (START_MAIA_ENGINES) {
+            startMaiaEngines();
+        }
+        int actualThreads = Math.min(threadCount, puzzleStockfish.length);
+
+        int basePuzzlesPerThread = puzzleCount / actualThreads;
+        int remainder = puzzleCount % actualThreads;
+
+        for (int i = 0; i < actualThreads; i++) {
+            puzzleStockfish[i] = new StockfishClient();
+            puzzleStockfish[i].startEngine();
+
+            int countForThisThread = basePuzzlesPerThread + (i < remainder ? 1 : 0);
+
+            if (countForThisThread > 0) {
+                new PuzzleWorker(puzzleStockfish[i], countForThisThread).execute();
+            }
+        }
+    }
+
     private static void startMaiaEngines() {
         for (int i = 0; i < NUM_MAIA_ENGINES; i++) {
             int rating = 600 + (i * 100);
-            maiaClients[i] = new MaiaClient();
-            maiaClients[i].startEngine(rating);
+            maiaClients[i] = new MaiaClientProxy(rating);
         }
     }
 
@@ -243,4 +380,5 @@ public class Gra extends JFrame {
         updateInfoPanel();
         this.boardPanel.updateBestMovesAsync(puzzle.FEN());
         this.boardPanel.repaint();
-    }}
+    }
+}
