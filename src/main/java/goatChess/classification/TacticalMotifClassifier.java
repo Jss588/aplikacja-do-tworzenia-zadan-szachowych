@@ -69,7 +69,7 @@ public final class TacticalMotifClassifier {
         List<Move> moves = puzzleSequence.moveSequence();
 
         for (int i = 2; i < moves.size(); i += 2) {
-            if (i >= boards.size() || i - 1 < 0 || i - 2 < 0) break;
+            if (i >= boards.size() || i - 1 < 0) break;
 
             Move playerMove = moves.get(i);
             Board parentBoard = boards.get(i);
