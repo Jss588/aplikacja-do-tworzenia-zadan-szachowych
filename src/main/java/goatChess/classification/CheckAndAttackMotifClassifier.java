@@ -122,31 +122,37 @@ public final class CheckAndAttackMotifClassifier {
         }
 
     public static boolean isSkewerPuzzle(PuzzleSequence puzzleSequence) {
-            List<Board> boards = puzzleSequence.boardStates();
-            List<Move> moves = puzzleSequence.moveSequence();
-            for (int i = 2; i < moves.size(); i += 2) {
-                Board prevBoard = boards.get(i);
-                Move nodeMove = moves.get(i);
-                Piece capture = prevBoard.getPiece(nodeMove.getTo());
-                Piece movedPiece = prevBoard.getPiece(nodeMove.getFrom());
-                Board currentBoard = boardAfterMove(puzzleSequence, i);
-    
-                if (capture != Piece.NONE && isStraightMovingPiece(movedPiece) && !currentBoard.isMated()) {
-                    Set<Square> between = getSquaresBetween(nodeMove.getFrom(), nodeMove.getTo());
-                    Move opMove = moves.get(i - 1);
-                    if (opMove.getTo().equals(nodeMove.getTo()) || !between.contains(opMove.getFrom())) {
-                        continue;
-                    }
-                    Piece opMovedPiece = prevBoard.getPiece(opMove.getFrom());
-                    if (opMovedPiece != Piece.NONE
-                            && getKingValue(opMovedPiece) > getKingValue(capture)
-                            && isInBadSpot(prevBoard, nodeMove.getTo())) {
-                        return true;
-                    }
+        List<Board> boards = getAllBoardsToCheck(puzzleSequence);
+        List<Move> moves = puzzleSequence.moveSequence();
+
+        for (int i = 2; i < moves.size(); i += 2) {
+            if (i >= boards.size() || i + 1 >= boards.size()) break;
+
+            Move playerMove = moves.get(i);
+            Board prevBoard = boards.get(i);       // Stan planszy przed ruchem gracza
+            Board currentBoard = boards.get(i + 1); // Stan planszy po ruchu gracza
+
+            Piece capture = prevBoard.getPiece(playerMove.getTo());
+            Piece movedPiece = prevBoard.getPiece(playerMove.getFrom());
+
+            if (capture != Piece.NONE && movedPiece != Piece.NONE && isRayPieceType(movedPiece.getPieceType()) && !currentBoard.isMated()) {
+                Set<Square> between = getSquaresBetween(playerMove.getFrom(), playerMove.getTo());
+                Move opMove = moves.get(i - 1);
+
+                if (opMove.getTo().equals(playerMove.getTo()) || !between.contains(opMove.getFrom())) {
+                    continue;
+                }
+
+                Piece opMovedPiece = prevBoard.getPiece(opMove.getTo());
+                if (opMovedPiece != Piece.NONE
+                        && getKingValue(opMovedPiece) > getKingValue(capture)
+                        && isInBadSpot(prevBoard, playerMove.getTo())) {
+                    return true;
                 }
             }
-            return false;
         }
+        return false;
+    }
 
     public static boolean isPinPreventsAttack(PuzzleSequence puzzleSequence) {
         List<Board> boards = getAllBoardsToCheck(puzzleSequence);

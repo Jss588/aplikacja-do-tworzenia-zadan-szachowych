@@ -72,7 +72,7 @@ public final class TacticalMotifClassifier {
             if (i >= boards.size()) break;
 
             Move playerMove = moves.get(i);
-            Board parentBoard = boards.get(i); // Stan planszy przed ruchem gracza
+            Board parentBoard = boards.get(i);
 
             Piece capturedPiece = parentBoard.getPiece(playerMove.getTo());
             boolean isPromotion = playerMove.getPromotion() != null && playerMove.getPromotion() != Piece.NONE;
@@ -92,9 +92,9 @@ public final class TacticalMotifClassifier {
 
             Square square = playerMove.getTo();
             Move prevOpMove = moves.get(i - 1);
-            Board grandpaBoard = boards.get(i - 1); // Plansza po poprzednim ruchu gracza / przed odpowiedzią przeciwnika
+            Board grandpaBoard = boards.get(i - 1);
             Move prevPlayerMove = moves.get(i - 2);
-            Board grandpaParentBoard = boards.get(i - 2); // Plansza przed poprzednim ruchem gracza
+            Board grandpaParentBoard = boards.get(i - 2);
 
             Piece prevPlayerCapture = grandpaParentBoard.getPiece(prevPlayerMove.getTo());
             Piece prevPlayerMovingPiece = grandpaParentBoard.getPiece(prevPlayerMove.getFrom());

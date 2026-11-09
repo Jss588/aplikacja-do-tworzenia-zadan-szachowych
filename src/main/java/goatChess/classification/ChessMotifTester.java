@@ -249,12 +249,14 @@ public class ChessMotifTester {
             if (statistic.allOccurrences() == 0) continue;
             //if (statistic.getPercentageString().equals("100,00%")) continue; // W celu sprawdzania jakie nie działają
 
-            System.out.println(statistic);
-            System.out.println("Skuteczność: " + statistic.getPercentageString() + " | Błędnie pominięte: " + statistic.getMisclassified());
+//            System.out.println(statistic);
+//            System.out.println("Skuteczność: " + statistic.getPercentageString() + " | Błędnie pominięte: " + statistic.getMisclassified());
+//
+//            if (firstFalsePositiveFenMap.containsKey(statistic.puzzleType())) {
+//                System.out.println("Pierwszy FEN fałszywego pozytywu: " + firstFalsePositiveFenMap.get(statistic.puzzleType()));
+//            }
 
-            if (firstFalsePositiveFenMap.containsKey(statistic.puzzleType())) {
-                System.out.println("Pierwszy FEN fałszywego pozytywu: " + firstFalsePositiveFenMap.get(statistic.puzzleType()));
-            }
+            System.out.println(statistic.puzzleType() + ": " + statistic.getPercentageString());
         }
     }
 
