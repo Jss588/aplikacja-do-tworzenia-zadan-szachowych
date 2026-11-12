@@ -6,14 +6,12 @@ import goatChess.Gra;
 import goatChess.classification.PuzzleClassifier;
 import goatChess.data.*;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
 
+@SuppressWarnings("unused")
 public class RandomFenGenerator {
     //FEN generation parameters
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
@@ -34,6 +32,7 @@ public class RandomFenGenerator {
         whiteKingPlaced = false;
     }
 
+    @SuppressWarnings("unused")
     public static String generateFenListFromGame(){
         Board board = new Board();
         Random random = new Random();
@@ -91,8 +90,8 @@ public class RandomFenGenerator {
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
         Board board = new Board();
         while(true){
-            GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
-            String fen = alghoritm.StartAlghoritm();
+            GeneticAlghoritm algorithm = new GeneticAlghoritm(stockfish);
+            String fen = algorithm.StartAlghoritm();
             board.loadFromFen(fen);
             List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
 
@@ -111,7 +110,8 @@ public class RandomFenGenerator {
         Board tempBoard = board.clone();
         List<Move> correctMoveSequence = new java.util.ArrayList<>();
         boolean endOfPuzzle = false;
-        //TODO do przejrzenia
+
+        //noinspection ConstantValue
         while (!endOfPuzzle) {
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
 
@@ -152,18 +152,19 @@ public class RandomFenGenerator {
         return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
     }
 
-    private static int estimatePuzzleRating(String fen, List<Move> correctMoveSequence) { //TODO: Add more sophisticated rating estimation based on Maia3 engine analysis of the entire move sequence, not just the first move
+    private static int estimatePuzzleRating(String fen, List<Move> correctMoveSequence) {
         if (Gra.maiaClients == null || Gra.maiaClients.length == 0) {
             return MIN_MAIA_ELO;
         }
         Board board = new Board();
+        //noinspection SynchronizeOnNonFinalField
         synchronized (Gra.maiaClients) {
             try {
                 for (int i = 0; i < Gra.maiaClients.length; i++) {
                     board.loadFromFen(fen);
                     if (Gra.maiaClients[i] != null) {
                         MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
-                        //TODO sprawdzic
+
                         for (int j = 0; j< (correctMoveSequence.size()/2 + 1); j++){
                             if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(j * 2))) {
                                 if(j == correctMoveSequence.size()/2){

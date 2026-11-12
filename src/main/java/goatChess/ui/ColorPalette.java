@@ -21,17 +21,11 @@ public class ColorPalette {
     public static final Color TOP_PANEL_POINTS_COLOR_R =new Color(192, 57, 43);
     public static final Color TOP_PANEL_POINTS_COLOR_S = new Color(39, 174, 96);
 
-
     public static final Color TOP_PANEL_BACKGROUND_COLOR = new Color(245, 245, 250);
     public static final Color ENGINE_COLOR = new Color(100, 100, 100);
     public static final Color ENGINE_BACKGORUND_COLOR = new Color(40, 44, 52);
     public static final Color ENGINE_FOREGROUND_COLOR = new Color(171, 178, 191);
     public static final Color BUTTON_COLOR = new Color(41, 128, 185);
-
-
-
-
-
 
 
     public static Color getSquareColor(int row, int col) {

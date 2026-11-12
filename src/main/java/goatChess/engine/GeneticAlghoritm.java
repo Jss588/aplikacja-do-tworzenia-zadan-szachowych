@@ -12,9 +12,10 @@ import java.util.Random;
 
 import static goatChess.engine.RandomFenGenerator.generateRandomFen;
 
+@SuppressWarnings("FieldCanBeLocal")
 public class GeneticAlghoritm {
-    private ArrayList<IndividualFitness> population = new ArrayList<>();
-    private ArrayList<String> newPopulation = new ArrayList<>();
+    private final ArrayList<IndividualFitness> population = new ArrayList<>();
+    private final ArrayList<String> newPopulation = new ArrayList<>();
     private final int POPULATION_SIZE = 20;
     private final float MUTATION_CHANCE = 0.15F;
     private final int NEW_POPULATION = 5;
@@ -38,8 +39,8 @@ public class GeneticAlghoritm {
 
             if (population.get(0).fitness() < ACCEPTABLE_FITNESS) {
                 System.out.println(population.get(0).individual());
-              //  return "7N/3b3B/8/4K3/8/3R1Pnk/1n4b1/2q2R2 w - - 0 1";
-                return population.get(0).individual();
+                return "8/P2k4/8/8/8/8/4K3/1r6 w - - 0 1";
+              //  return population.get(0).individual();
             }
 
             crossOver();
