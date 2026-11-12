@@ -125,7 +125,6 @@ public class RandomFenGenerator {
                 List<Move> correctMoveSequence = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.sequence() : null;
                 int positionEstimation = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.positionEstimation() : 0;
 
-
                 if (correctMoveSequence == null) continue;
                 int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
 
@@ -179,7 +178,7 @@ public class RandomFenGenerator {
 
             Move opponentMove = moves[0].responseMove();
             if (opponentMove == null) {
-                return correctMoveSequence.subList(0, correctMoveSequence.size());
+                return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
             }
 
             correctMoveSequence.add(opponentMove);

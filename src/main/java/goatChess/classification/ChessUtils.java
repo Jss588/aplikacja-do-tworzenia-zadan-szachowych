@@ -586,16 +586,34 @@ public class ChessUtils {
         return newBoard;
     }
 
-    public static List<Move> getListOfMovesFromListOfStrings(List<String> moveStrings) {
+    public static List<Move> getListOfMovesFromListOfStrings(List<String> moveStrings, String fen) {
         List<Move> moves = new ArrayList<>();
         for (String moveString : moveStrings) {
-            String upperMove = moveString.toUpperCase();
-            moves.add(new Move(
-                    Square.fromValue(upperMove.substring(0, 2)),
-                    Square.fromValue(upperMove.substring(2, 4))
-            ));
+            moves.add(getMoveFromString(moveString, fen));
         }
         return moves;
+    }
+
+    public static Side getSideFromFen(String fen) {
+        String[] parts = fen.split(" ");
+        if (parts.length < 2) {
+            throw new IllegalArgumentException("Invalid FEN string: " + fen);
+        }
+        return parts[1].equals("w") ? Side.WHITE : Side.BLACK;
+    }
+
+    public static Move getMoveFromString(String moveStr, String fen) {
+        Move move;
+        if (moveStr.length() < 5) {
+            Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
+            Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
+            move = new Move(from, to);
+        }
+        else {
+            Side sideToMove = ChessUtils.getSideFromFen(fen);
+            move = new Move(moveStr, sideToMove);
+        }
+        return move;
     }
 
     public static int squareDistance(Square a, Square b) {
