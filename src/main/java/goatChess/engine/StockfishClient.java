@@ -15,6 +15,7 @@ import java.io.*;
 @Setter
 
 public class StockfishClient {
+    public static final int STOCKFISH_ARROW_LIMIT = 5;
     private Process engineProcess;
     private BufferedReader reader;
     private BufferedWriter writer;
@@ -74,14 +75,14 @@ public class StockfishClient {
             sendCommand("position fen " + fen);
             sendCommand("go depth " + depth);
 
-            MoveInfo[] moves = new MoveInfo[5];
+            MoveInfo[] moves = new MoveInfo[STOCKFISH_ARROW_LIMIT];
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.contains("multipv")) {
                     MoveInfo move = parseLine(line);
                     if (move != null) {
                         int mpv = Integer.parseInt(line.split("multipv ")[1].split(" ")[0]);
-                        if (mpv >= 1 && mpv <= 5) moves[mpv - 1] = move;
+                        if (mpv >= 1 && mpv <= STOCKFISH_ARROW_LIMIT) moves[mpv - 1] = move;
                     }
                 }
                 if (line.startsWith("bestmove")) break;
