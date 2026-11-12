@@ -598,6 +598,14 @@ public class ChessUtils {
         return moves;
     }
 
+    public static Side getSideFromFen(String fen) {
+        String[] parts = fen.split(" ");
+        if (parts.length < 2) {
+            throw new IllegalArgumentException("Invalid FEN string: " + fen);
+        }
+        return parts[1].equals("w") ? Side.WHITE : Side.BLACK;
+    }
+
     public static int squareDistance(Square a, Square b) {
         int fileDistance = Math.abs(a.getFile().ordinal() - b.getFile().ordinal());
         int rankDistance = Math.abs(a.getRank().ordinal() - b.getRank().ordinal());

@@ -1,7 +1,9 @@
 package goatChess.engine;
 
+import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.classification.ChessUtils;
 import goatChess.data.MoveInfo;
 import goatChess.data.MoveInfoAndResponse;
 import lombok.Getter;
@@ -117,8 +119,11 @@ public class StockfishClient {
 
                         String pvPart = line.split(" pv ")[1];
                         String[] moves = pvPart.split(" ");
-                        Move move = new Move(moves[0], null);
-                        Move response = (moves.length > 1) ? new Move(moves[1], null) : null;
+
+                        Side sideToMove = ChessUtils.getSideFromFen(fen);
+
+                        Move move = new Move(moves[0], sideToMove);
+                        Move response = (moves.length > 1) ? new Move(moves[1], sideToMove.flip()) : null;
 
                         results[mpv - 1] = new MoveInfoAndResponse(move, score, response, null);
                     }

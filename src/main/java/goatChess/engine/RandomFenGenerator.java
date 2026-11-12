@@ -179,7 +179,7 @@ public class RandomFenGenerator {
 
             Move opponentMove = moves[0].responseMove();
             if (opponentMove == null) {
-                return correctMoveSequence.subList(0, correctMoveSequence.size());
+                return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
             }
 
             correctMoveSequence.add(opponentMove);
