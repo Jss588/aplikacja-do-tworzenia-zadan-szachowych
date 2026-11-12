@@ -7,7 +7,6 @@ import goatChess.classification.PuzzleClassifier;
 import goatChess.data.*;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -15,6 +14,11 @@ import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
 
 public class RandomFenGenerator {
+    //genetical algorithm parameters
+    private static final int POPULATION = 20;
+    private static final double MUTATION_PROBABILITY = 0.9;
+    private static double CROSS_OVER_PROBABILITY = 0.85;
+
     //FEN generation parameters
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
     private static Boolean blackKingPlaced = false;
@@ -28,6 +32,7 @@ public class RandomFenGenerator {
     private static final int MIN_SECOND_MOVE_CP_VALUE = 200;
     private static final int DEPTH = 18;
     private static final int MINIMUM_PUZZLE_MOVES = 2;
+    private static final String[] PIECES_EXCEPT_KINGS = {"Q", "R", "B", "N", "P", "q", "r", "b", "n", "p"};
 
     public static void resetKingPlacement() {
         blackKingPlaced = false;
@@ -88,51 +93,83 @@ public class RandomFenGenerator {
         return fen.toString();
     }
 
+
+
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
         Board board = new Board();
         while(true){
             GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
             String fen = alghoritm.StartAlghoritm();
-            board.loadFromFen(fen);
-            List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
+            try {
+                board.loadFromFen(fen);
 
-            if (correctMoveSequence == null){
-                continue;
+                if (!fen.contains("K") || !fen.contains("k")) continue;
+
+                boolean sideToMoveChecked = board.isKingAttacked();
+
+                board.setSideToMove(board.getSideToMove().flip());
+                boolean opponentChecked = board.isKingAttacked();
+                board.setSideToMove(board.getSideToMove().flip());
+
+                if (sideToMoveChecked && opponentChecked) continue;
+                if (opponentChecked) continue;
+
+                List<Move> legalMoves = board.legalMoves();
+                if (legalMoves.size() < MINIMUM_PUZZLE_MOVES) continue;
+                boolean hasLegalMoves = !board.legalMoves().isEmpty();
+
+                if (sideToMoveChecked && !hasLegalMoves) continue;
+                if (!sideToMoveChecked && !hasLegalMoves) continue;
+
+                MoveSequenceAndEstimation moveSequenceAndEstimation = isAPuzzle(stockfish, board);
+                List<Move> correctMoveSequence = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.sequence() : null;
+                int positionEstimation = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.positionEstimation() : 0;
+
+
+                if (correctMoveSequence == null) continue;
+                int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
+
+                List<PuzzleType> puzzleTypeList = classifyPuzzleTypes(board, correctMoveSequence, positionEstimation);
+                System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
+                return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
+
+            } catch (Exception ignored) {
             }
-            int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
-
-            List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence, 100);
-            System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
-            return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
         }
     }
 
-    private static List<Move> isAPuzzle(StockfishClient stockfish, Board board) {
+    private static MoveSequenceAndEstimation isAPuzzle(StockfishClient stockfish, Board board) {
         Board tempBoard = board.clone();
         List<Move> correctMoveSequence = new java.util.ArrayList<>();
         boolean endOfPuzzle = false;
-        //TODO do przejrzenia
+        int positionAdvantage = 0;
         while (!endOfPuzzle) {
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
-
             if (moves == null || moves[0] == null || moves[1] == null) {
                 endOfPuzzle = true;
             } else {
+                positionAdvantage = moves[0].score();
                 if (moves[0].score() == Integer.MAX_VALUE && moves[1].score() == Integer.MAX_VALUE) {
                     endOfPuzzle = true;
                 }
 
                 int score1 = moves[0].score();
                 int score2 = moves[1].score();
-
-                    if (GeneticAlghoritm.fitnessFromLegalPosition(score1, score2) > 10) {
+                //TODO zobaczyc o co chodzi czy jest w ogole potrzebne?
+                if ((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100)) {
+                } else {
+                    if (Math.abs(score1 - score2) < MOVES_CP_DIFFERENCE) {
                         endOfPuzzle = true;
+                    }
+
+//                    if (score2 > MIN_SECOND_MOVE_CP_VALUE) {
+//                        endOfPuzzle = true;
+//                    }
                 }
             }
-
             if (endOfPuzzle) {
                 if (!correctMoveSequence.isEmpty()) {
-                    return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
+                    return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
                 }
                 return null;
             }
@@ -149,30 +186,22 @@ public class RandomFenGenerator {
             tempBoard.doMove(opponentMove);
         }
 
-        return correctMoveSequence.subList(0, correctMoveSequence.size() - 1);
+        return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
     }
 
     private static int estimatePuzzleRating(String fen, List<Move> correctMoveSequence) { //TODO: Add more sophisticated rating estimation based on Maia3 engine analysis of the entire move sequence, not just the first move
         if (Gra.maiaClients == null || Gra.maiaClients.length == 0) {
             return MIN_MAIA_ELO;
         }
-        Board board = new Board();
+
         synchronized (Gra.maiaClients) {
             try {
                 for (int i = 0; i < Gra.maiaClients.length; i++) {
-                    board.loadFromFen(fen);
                     if (Gra.maiaClients[i] != null) {
                         MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
-                        //TODO sprawdzic
-                        for (int j = 0; j< (correctMoveSequence.size()/2 + 1); j++){
-                            if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(j * 2))) {
-                                if(j == correctMoveSequence.size()/2){
-                                    return MIN_MAIA_ELO + (i * ELO_STEP);
-                                }
-                                board.doMove(correctMoveSequence.get(j*2));
-                                board.doMove(correctMoveSequence.get(j*2 + 1));
-                                maiaMove = Gra.maiaClients[i].getTopMove( board.getFen());
-                            }
+
+                        if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(0))) {
+                            return MIN_MAIA_ELO + (i * ELO_STEP);
                         }
                     }
                 }

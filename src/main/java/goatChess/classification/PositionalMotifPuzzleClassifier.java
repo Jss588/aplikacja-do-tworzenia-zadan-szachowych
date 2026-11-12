@@ -6,33 +6,34 @@ import goatChess.data.PuzzleType;
 
 import java.util.List;
 
+@SuppressWarnings("unused")
 public final class PositionalMotifPuzzleClassifier {
     private PositionalMotifPuzzleClassifier() {
     }
 
     public static void classifyPositionalMotifPuzzle(PuzzleSequence sequence, List<PuzzleType> types) {
         if (detects(sequence, TacticalMotifClassifier::isAttractionPuzzle)) types.add(PuzzleType.ATTRACTION);
-        // if (isDeflectionPuzzle(sequence)) types.add(PuzzleType.DEFLECTION);
-        if (isOverloadingPuzzle(sequence)) types.add(PuzzleType.OVERLOADING);
-        // if (isAdvancedPawnPuzzle(sequence)) types.add(PuzzleType.ADVANCED_PAWN);
+        if (isDeflectionPuzzle(sequence)) types.add(PuzzleType.DEFLECTION);
+        //if (isOverloadingPuzzle(sequence)) types.add(PuzzleType.OVERLOADING);
+        if (isAdvancedPawnPuzzle(sequence)) types.add(PuzzleType.ADVANCED_PAWN);
         if (isDoubleCheckPuzzle(sequence)) types.add(PuzzleType.DOUBLE_CHECK);
         if (isQuietMovePuzzle(sequence)) types.add(PuzzleType.QUIET_MOVE);
-        // if (isDefensiveMovePuzzle(sequence) || isCheckEscapePuzzle(sequence)) types.add(PuzzleType.DEFENSIVE_MOVE);
+        if (isDefensiveMovePuzzle(sequence) || isCheckEscapePuzzle(sequence)) types.add(PuzzleType.DEFENSIVE_MOVE);
         if (isSacrifice(sequence)) types.add(PuzzleType.SACRIFICE);
         if (isXRayPuzzle(sequence)) types.add(PuzzleType.X_RAY_ATTACK);
         if (isForkPuzzle(sequence)) types.add(PuzzleType.FORK);
-        // if (isHangingPiecePuzzle(sequence)) types.add(PuzzleType.HANGING_PIECE);
+        if (isHangingPiecePuzzle(sequence)) types.add(PuzzleType.HANGING_PIECE);
         if (isTrappedPiecePuzzle(sequence)) types.add(PuzzleType.TRAPPED_PIECE);
         if (isDiscoveredAttackPuzzle(sequence)) types.add(PuzzleType.DISCOVERED_ATTACK);
-        // if (CheckAndAttackMotifClassifier.isDiscoveredCheck(sequence)) types.add(PuzzleType.DISCOVERED_CHECK);
+        if (isDiscoveredCheck(sequence)) types.add(PuzzleType.DISCOVERED_CHECK);
         if (isExposedKingPuzzle(sequence)) types.add(PuzzleType.EXPOSED_KING);
         if (isSkewerPuzzle(sequence)) types.add(PuzzleType.SKEWER);
         if (isCollinearPuzzle(sequence)) types.add(PuzzleType.COLLINEAR_MOVE);
         if (isSelfInterference(sequence) || isInterference(sequence)) types.add(PuzzleType.INTERFERENCE);
-        // if (isIntermezzo(sequence)) types.add(PuzzleType.INTERMEZZO);
-        // if (isPinPreventsAttack(sequence) || isPinPreventsEscape(sequence)) types.add(PuzzleType.PIN);
+        //if (isIntermezzo(sequence)) types.add(PuzzleType.INTERMEZZO);
+        if (isPinPreventsAttack(sequence) || isPinPreventsEscape(sequence)) types.add(PuzzleType.PIN);
         if (isAttackingF2F7(sequence)) types.add(PuzzleType.ATTACKING_F2_F7);
-        // if (isClearance(sequence)) types.add(PuzzleType.CLEARANCE);
+        if (isClearance(sequence)) types.add(PuzzleType.CLEARANCE);
         if (isEnPassant(sequence)) types.add(PuzzleType.EN_PASSANT);
         if (isCastling(sequence)) types.add(PuzzleType.CASTLING);
         if (isPromotion(sequence)) types.add(PuzzleType.PROMOTION);
@@ -44,12 +45,10 @@ public final class PositionalMotifPuzzleClassifier {
         else if (isPieceEndgame(sequence, PieceType.BISHOP)) types.add(PuzzleType.BISHOP_ENDGAME);
         else if (isPieceEndgame(sequence, PieceType.KNIGHT)) types.add(PuzzleType.KNIGHT_ENDGAME);
         else if (isQueenRookEndgame(sequence)) types.add(PuzzleType.QUEEN_ROOK_ENDGAME);
-        // if (AdditionalMotifClassifier.isEndgame(sequence)) types.add(PuzzleType.ENDGAME);
-        // if (AdditionalMotifClassifier.isZugzwang(sequence)) types.add(PuzzleType.ZUGZWANG);
-        if (!types.contains(PuzzleType.BACK_RANK_MATE) && !types.contains(PuzzleType.FORK)) {
-            // if (isKingsideAttack(sequence)) types.add(PuzzleType.KINGSIDE_ATTACK);
-            // else if (isQueensideAttack(sequence)) types.add(PuzzleType.QUEENSIDE_ATTACK);
-        }
+//        if (!types.contains(PuzzleType.BACK_RANK_MATE) && !types.contains(PuzzleType.FORK)) {
+//             if (isKingsideAttack(sequence)) types.add(PuzzleType.KINGSIDE_ATTACK);
+//             else if (isQueensideAttack(sequence)) types.add(PuzzleType.QUEENSIDE_ATTACK);
+//        }
     }
 
     private static boolean detects(PuzzleSequence sequence, MotifDetector detector) {

@@ -183,6 +183,32 @@ public class MatePuzzleClassifierTest {
     }
 
     @Test
+    public void shouldDetectArabianMatePuzzle2(){
+        List<String> movesStringList = List.of("e4f6", "g8h8", "c7h7");
+        Puzzle isArabianMatePuzzle = new Puzzle(
+                "5bk1/2R4p/6p1/3b4/4NP1P/4P1K1/r7/8 w - - 3 46",
+                getListOfMovesFromListOfStrings(movesStringList),
+                List.of(),
+                800
+        );
+        PuzzleSequence sequence = createSequence(isArabianMatePuzzle.FEN(), isArabianMatePuzzle.moveSequence());
+        assertTrue(isArabianMate(sequence));
+    }
+
+    @Test
+    public void shouldDetectArabianMatePuzzle3(){
+        List<String> movesStringList = List.of("d4b5", "a3a2", "b5c3", "a2a1", "b4b1");
+        Puzzle isArabianMatePuzzle = new Puzzle(
+                "Q7/8/3B4/2p5/1rkn4/K7/8/8 b - - 2 54",
+                getListOfMovesFromListOfStrings(movesStringList),
+                List.of(),
+                800
+        );
+        PuzzleSequence sequence = createSequence(isArabianMatePuzzle.FEN(), isArabianMatePuzzle.moveSequence());
+        assertTrue(isArabianMate(sequence));
+    }
+
+    @Test
     public void shouldDetectBodenMatePuzzle(){
         Puzzle isBodenMatePuzzle = new Puzzle(
                 "5kr1/6p1/6B1/4B3/8/8/8/1K6 w - - 0 1",

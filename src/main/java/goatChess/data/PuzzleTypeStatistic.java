@@ -1,13 +1,21 @@
 package goatChess.data;
 
-public record PuzzleTypeStatistic(PuzzleType puzzleType, int properlyClassified, int allOccurrences, int falsePositives, String fenOfFirstOccurrence) {
+public record PuzzleTypeStatistic(
+        PuzzleType puzzleType,
+        int properlyClassified,
+        int allOccurrences,
+        int falsePositives,
+        String fenOfFirstOccurrence,
+        String fenOfFirstMisclassification
+) {
     @Override
     public String toString() {
         return "puzzleType=" + puzzleType + "\n" +
                 "properlyClassified=" + properlyClassified + "\n" +
                 "allOccurrences=" + allOccurrences + "\n" +
                 "falsePositives=" + falsePositives + "\n" +
-                "fenOfFirstOccurrence=" + fenOfFirstOccurrence;
+                "fenOfFirstOccurrence=" + fenOfFirstOccurrence + "\n" +
+                "fenOfFirstMisclassification=" + fenOfFirstMisclassification;
     }
 
     public float calculatePercentage() {

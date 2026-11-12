@@ -22,19 +22,14 @@ public class MatePuzzleClassifier {
                 puzzleTypeList.add(PuzzleType.ANASTASIA_MATE);
             } else if (isHookMate(puzzleSequence)) {
                 puzzleTypeList.add(PuzzleType.HOOK_MATE);
-            // } else if (isArabianMate(puzzleSequence)) {
-            //     puzzleTypeList.add(PuzzleType.ARABIAN_MATE);
+            } else if (isArabianMate(puzzleSequence)) {
+                 puzzleTypeList.add(PuzzleType.ARABIAN_MATE);
             } else if (isBodenMate(puzzleSequence, false)) {
                 puzzleTypeList.add(PuzzleType.BODEN_MATE);
             } else if (isBodenMate(puzzleSequence, true)) {
                 puzzleTypeList.add(PuzzleType.TWO_BISHOPS_MATE);
             } else if (isDoveTailMate(puzzleSequence)) {
                 puzzleTypeList.add(PuzzleType.DOVE_TAIL_MATE);
-            // } else {
-            //     PuzzleType additionalMate = AdditionalMateClassifier.classify(puzzleSequence);
-            //     if (additionalMate != null) {
-            //         puzzleTypeList.add(additionalMate);
-            //     }
             }
         }
     }
