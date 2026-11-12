@@ -79,7 +79,7 @@ public class StockfishClient {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.contains("multipv")) {
-                    MoveInfo move = parseLine(line);
+                    MoveInfo move = parseLine(line, fen);
                     if (move != null) {
                         int mpv = Integer.parseInt(line.split("multipv ")[1].split(" ")[0]);
                         if (mpv >= 1 && mpv <= STOCKFISH_ARROW_LIMIT) moves[mpv - 1] = move;
@@ -171,7 +171,7 @@ public class StockfishClient {
         }
     }
 
-    private MoveInfo parseLine(String line) {
+    private MoveInfo parseLine(String line, String fen) {
         try {
             int pvIndex = line.lastIndexOf(" pv ");
             if (pvIndex == -1) return null;
@@ -179,10 +179,16 @@ public class StockfishClient {
             String movesPart = line.substring(pvIndex + 4).trim();
             String moveStr = movesPart.split(" ")[0];
 
-            Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
-            Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
-
-            Move move = new Move(from, to);
+            Move move;
+            if (moveStr.length() < 5) {
+                Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
+                Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
+                move = new Move(from, to);
+            }
+            else {
+                Side sideToMove = ChessUtils.getSideFromFen(fen);
+                move = new Move(moveStr, sideToMove);
+            }
 
             String score;
             if (line.contains("score cp ")) {
