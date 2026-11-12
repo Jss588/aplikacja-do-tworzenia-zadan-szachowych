@@ -12,7 +12,7 @@ import goatChess.engine.StockfishClient;
 import goatChess.io.CsvParser;
 import goatChess.ui.ColorPalette;
 import goatChess.ui.board.BoardPanel;
-import goatChess.ui.menu.MenuBar;
+import goatChess.ui.menu.PasekMenu;
 import goatChess.ui.menu.dialog.ProfileSelectionDialog;
 import lombok.Getter;
 import lombok.Setter;
@@ -67,7 +67,7 @@ public class Gra extends JFrame {
         add(createEnginePanel(), BorderLayout.EAST);
         add(createBottomPanel(), BorderLayout.SOUTH);
 
-        setJMenuBar(new MenuBar(this, board));
+        setJMenuBar(new PasekMenu(this, board));
         configureWindow();
         setVisible(true);
 
