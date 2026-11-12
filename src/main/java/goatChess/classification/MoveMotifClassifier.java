@@ -94,16 +94,16 @@ public final class MoveMotifClassifier {
 
         for (int i = 0; i < moves.size(); i += 2) {
             Move playerMove = moves.get(i);
-            Board prevBoard = boards.get(i);
+            Board currentBoard = boards.get(i);
             Board nextBoard = boardAfterMove(puzzleSequence, i);
 
-            if (isCaptureMove(prevBoard, playerMove)) {
+            if (isCaptureMove(currentBoard, playerMove)) {
                 return false;
             }
-            if (prevBoard.isKingAttacked()) {
+            if (currentBoard.isKingAttacked()) {
                 return false;
             }
-            if (prevBoard.legalMoves().size() < 3) {
+            if (currentBoard.legalMoves().size() < 3) {
                 return false;
             } else if (nextBoard.isKingAttacked()) {
                 return true;

@@ -116,7 +116,7 @@ class PositionalMotifPuzzleClassifierTest {
 
     @Test
     public void shouldDetectDefensiveMovePuzzle2() {
-        String fen = "8/7k/5p2/8/1p6/1P6/3K4/8 b - - 0 1";
+        String fen = "8/7R/5p2/p7/7P/2p5/3k2N1/1K6 b - - 0 48";
         List<String> movesStringList = List.of("c3c2", "b1a2", "c2c1q", "h7d7", "d2e2");
 
         Puzzle defensiveMovePuzzle = new Puzzle(
@@ -132,8 +132,8 @@ class PositionalMotifPuzzleClassifierTest {
 
     @Test
     public void shouldDetectCheckEscapePuzzle() {
-        String fen = "5k2/5R2/3b3N/3B2B1/8/8/8/7K b - - 1 1";
-        List<String> movesStringList = List.of("f8e8", "f7e7", "e8d8");
+        String fen = "2r4k/8/8/2bb4/n6n/8/8/1K6 b - - 0 1";
+        List<String> movesStringList = List.of("c8b8", "b1c1", "c5a1", "c1d1", "a4b2", "d1e1", "h4g1", "e1f1");
 
         Puzzle checkEscapeMovePuzzle = new Puzzle(
                 fen,

@@ -76,8 +76,10 @@ public class MatePuzzleClassifier {
             return false;
         }
         for (Square square : Square.values()) {
-            if (squareDistance(square, kingSquare) == 1
-                    && finalBoard.getPiece(square) == Piece.NONE) {
+            if (squareDistance(square, kingSquare) == 1 &&
+                    finalBoard.getPiece(square) == Piece.NONE &&
+                    square != Square.NONE
+            ) {
                 return false;
             }
         }
