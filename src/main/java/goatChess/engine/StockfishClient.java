@@ -1,7 +1,6 @@
 package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Side;
-import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.classification.ChessUtils;
 import goatChess.data.MoveInfo;
@@ -138,6 +137,7 @@ public class StockfishClient {
         }
     }
 
+    @SuppressWarnings("unused")
     public Integer getCentipawnAdvantage(String fen, int depth) {
         try {
             sendCommand("ucinewgame");
@@ -179,16 +179,7 @@ public class StockfishClient {
             String movesPart = line.substring(pvIndex + 4).trim();
             String moveStr = movesPart.split(" ")[0];
 
-            Move move;
-            if (moveStr.length() < 5) {
-                Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
-                Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
-                move = new Move(from, to);
-            }
-            else {
-                Side sideToMove = ChessUtils.getSideFromFen(fen);
-                move = new Move(moveStr, sideToMove);
-            }
+            Move move = ChessUtils.getMoveFromString(moveStr, fen);
 
             String score;
             if (line.contains("score cp ")) {

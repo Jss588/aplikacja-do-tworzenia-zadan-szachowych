@@ -125,7 +125,6 @@ public class RandomFenGenerator {
                 List<Move> correctMoveSequence = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.sequence() : null;
                 int positionEstimation = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.positionEstimation() : 0;
 
-
                 if (correctMoveSequence == null) continue;
                 int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
 
