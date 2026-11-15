@@ -62,7 +62,7 @@ public class EngineSettingsDialog extends JDialog {
         boardPanel.setENGINE_DEPTH(newDepth);
         boardPanel.setNUMBER_OF_BEST_MOVES(newMovesCount);
 
-        boardPanel.updateBestMovesAsync(boardPanel.getBoard().getFen());
+        boardPanel.updateBestMovesAsync();
 
         dispose();
     }

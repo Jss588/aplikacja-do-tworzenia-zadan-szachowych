@@ -244,7 +244,8 @@ public class ChessMotifTester {
         System.out.println("\nResults for dataset: " + testDatasetPath);
         System.out.println("Przetestowano: " + summary.testedPuzzles() + " | Pominięto: " + summary.skippedRows() + " | Nieznane tagi: " + summary.unknownTags());
 
-        for (PuzzleTypeStatistic statistic : sortedStatistics) {
+        for (PuzzleTypeStatistic statistic : sortedStatistics) //noinspection CommentedOutCode
+        {
             if (statistic.allOccurrences() == 0) continue;
             //if (statistic.getPercentageString().equals("100,00%")) continue; // W celu sprawdzania jakie nie działają
 

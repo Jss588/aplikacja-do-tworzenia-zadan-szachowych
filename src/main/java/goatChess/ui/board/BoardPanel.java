@@ -9,7 +9,6 @@ import lombok.Setter;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.util.ArrayList;
 import java.util.List;
 
 import static goatChess.Gra.BOARD_SIZE;
@@ -44,7 +43,9 @@ public class BoardPanel extends JPanel {
 
                 if (!board.getBackup().isEmpty()) {
                     boolean wasOnPath = (board.getBackup().size() == state.getPuzzleMoveIndex());
+                    @SuppressWarnings("DataFlowIssue")
                     Move lastMove = board.getBackup().peek().getMove();
+                    assert lastMove != null : "Last move should not be null when undoing a move.";
 
                     board.undoMove();
                     state.getUndoneMoves().push(lastMove);
@@ -57,7 +58,7 @@ public class BoardPanel extends JPanel {
                     state.setCheckSquare(board.isKingAttacked() ? board.getKingSquare(board.getSideToMove()) : null);
                     parent.updateInfoPanel();
                     repaint();
-                    updateBestMovesAsync(board.getFen());
+                    updateBestMovesAsync();
                 }
             }
         });
@@ -88,7 +89,7 @@ public class BoardPanel extends JPanel {
 
                         // Zamiast zwykłej animacji sprawdzamy, czy to był ostatni ruch zadania
                         controller.animateMove(redoMove, false, () -> {
-                            updateBestMovesAsync(board.getFen());
+                            updateBestMovesAsync();
                             if (state.getCurrentPuzzle() != null && isOnPath && state.getPuzzleMoveIndex() == state.getCurrentPuzzle().moveSequence().size() && state.getUndoneMoves().isEmpty()) {
                                 controller.showPostPuzzleDialog();
                             }
@@ -96,7 +97,8 @@ public class BoardPanel extends JPanel {
                     } else {
                         state.getUndoneMoves().clear();
                     }
-                } else if (hasPuzzleMoves && isOnPath) {
+                } else //noinspection ConstantValue
+                    if (hasPuzzleMoves && isOnPath) {
                     state.setPuzzleResolved(true);
 
                     Move expectedMove = state.getCurrentPuzzle().moveSequence().get(state.getPuzzleMoveIndex());
@@ -107,14 +109,14 @@ public class BoardPanel extends JPanel {
                             Move oppMove = state.getCurrentPuzzle().moveSequence().get(state.getPuzzleMoveIndex());
                             state.setPuzzleMoveIndex(state.getPuzzleMoveIndex() + 1);
                             controller.animateMove(oppMove, false, () -> {
-                                updateBestMovesAsync(board.getFen());
+                                updateBestMovesAsync();
                                 // Okienko, jeśli odpowiedź komputera kończy zadanie
                                 if (state.getPuzzleMoveIndex() == state.getCurrentPuzzle().moveSequence().size()) {
                                     controller.showPostPuzzleDialog();
                                 }
                             });
                         } else {
-                            updateBestMovesAsync(board.getFen());
+                            updateBestMovesAsync();
                             // Okienko, jeśli ruch gracza kończy zadanie
                             controller.showPostPuzzleDialog();
                         }
@@ -271,7 +273,7 @@ public class BoardPanel extends JPanel {
         }
     }
 
-    public void updateBestMovesAsync(String fenToAnalyze) {
+    public void updateBestMovesAsync() {
         // Debouncing: jeśli timer już odlicza, to resetujemy go od nowa.
         // Silnik wystartuje dopiero, gdy użytkownik przestanie szybko zmieniać pozycję na planszy.
         if (engineUpdateTimer == null) {

@@ -13,12 +13,14 @@ import java.util.Random;
 import static goatChess.engine.RandomFenGenerator.generateRandomFen;
 
 public class GeneticAlghoritm {
-    private ArrayList<IndividualFitness> population = new ArrayList<>();
-    private ArrayList<String> newPopulation = new ArrayList<>();
+    private final ArrayList<IndividualFitness> population = new ArrayList<>();
+    private final ArrayList<String> newPopulation = new ArrayList<>();
     private final int POPULATION_SIZE = 20;
+    @SuppressWarnings("FieldCanBeLocal")
     private final float MUTATION_CHANCE = 0.15F;
     private final int NEW_POPULATION = 5;
     private final StockfishClient stockfishClient;
+    @SuppressWarnings("FieldCanBeLocal")
     private final int ACCEPTABLE_FITNESS = 10;
     private final Random rand = new Random();
 

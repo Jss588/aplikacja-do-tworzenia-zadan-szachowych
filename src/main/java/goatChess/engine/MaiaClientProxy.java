@@ -6,7 +6,7 @@ import java.io.IOException;
 
 public class MaiaClientProxy implements MaiaInterface{
     private MaiaClient maiaClient;
-    private int elo;
+    private final int elo;
 
     public MaiaClientProxy(int elo){
         this.elo=elo;

@@ -7,7 +7,6 @@ import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.ui.ColorPalette;
 
 import java.awt.*;
-import java.awt.geom.AffineTransform;
 import java.util.List;
 
 import static goatChess.Gra.pieceImages;
@@ -133,7 +132,7 @@ public class BoardPainter {
         }
     }
 
-    private void drawParametricArrow(Graphics2D g2, int x1, int y1, int x2, int y2, int arrowLength, int arrowWidth, float thickness, int tileSize) {
+    private void drawParametricArrow(Graphics2D g2, int x1, int y1, int x2, int y2, int arrowLength, @SuppressWarnings("unused") int arrowWidth, float thickness, int tileSize) {
         double dx = x2 - x1;
         double dy = y2 - y1;
         double distance = Math.hypot(dx, dy);
@@ -161,9 +160,9 @@ public class BoardPainter {
 
 
 
-        int[] xPoints = {0, -arrowLength, -arrowLength};
-        int[] yPoints = {0, arrowWidth, -arrowWidth};
-       // g2.fillPolygon(xPoints, yPoints, 3);
+//        int[] xPoints = {0, -arrowLength, -arrowLength};
+//        int[] yPoints = {0, arrowWidth, -arrowWidth};
+//       // g2.fillPolygon(xPoints, yPoints, 3);
 
         g2.setStroke(oldStroke);
     }

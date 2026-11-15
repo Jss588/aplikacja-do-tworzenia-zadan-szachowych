@@ -13,6 +13,7 @@ import goatChess.ui.menu.dialog.PuzzleResultDialog;
 
 import javax.swing.*;
 
+@SuppressWarnings("ClassCanBeRecord")
 public class BoardController {
     private final Board board;
     private final BoardPanel panel;
@@ -33,7 +34,7 @@ public class BoardController {
         if (move == null) return;
 
         if (!board.legalMoves().contains(move) || handleLegalMove(move)) {
-            panel.updateBestMovesAsync(board.getFen());
+            panel.updateBestMovesAsync();
         }
     }
 
@@ -89,7 +90,7 @@ public class BoardController {
                 if (state.getPuzzleMoveIndex() >= state.getCurrentPuzzle().moveSequence().size()) {
                     handleSuccess();
                 } else {
-                    panel.updateBestMovesAsync(board.getFen());
+                    panel.updateBestMovesAsync();
                 }
             });
         } else {
@@ -157,7 +158,7 @@ public class BoardController {
             Puzzle puzzle = CsvParser.loadPuzzleFromFile();
             parent.loadPuzzle(puzzle);
         } else {
-            panel.updateBestMovesAsync(board.getFen());
+            panel.updateBestMovesAsync();
         }
     }
 
@@ -185,7 +186,7 @@ public class BoardController {
         updateGameState();
         panel.repaint();
         if (updateEngineAfter) {
-            panel.updateBestMovesAsync(board.getFen());
+            panel.updateBestMovesAsync();
         }
         if (onComplete != null) onComplete.run();
     }

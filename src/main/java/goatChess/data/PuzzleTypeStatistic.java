@@ -30,7 +30,4 @@ public record PuzzleTypeStatistic(
         return String.format("%.2f%%", calculatePercentage());
     }
 
-    public int getMisclassified() {
-        return allOccurrences - properlyClassified;
-    }
 }
