@@ -3,21 +3,20 @@ package goatChess.engine;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
-import goatChess.classification.PuzzleClassifier;
 import goatChess.data.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
 
+@SuppressWarnings("unused")
 public class RandomFenGenerator {
     //genetical algorithm parameters
     private static final int POPULATION = 20;
     private static final double MUTATION_PROBABILITY = 0.9;
-    private static double CROSS_OVER_PROBABILITY = 0.85;
+    private static final double CROSS_OVER_PROBABILITY = 0.85;
 
     //FEN generation parameters
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
@@ -142,6 +141,7 @@ public class RandomFenGenerator {
         List<Move> correctMoveSequence = new java.util.ArrayList<>();
         boolean endOfPuzzle = false;
         int positionAdvantage = 0;
+        //noinspection ConstantValue
         while (!endOfPuzzle) {
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
             if (moves == null || moves[0] == null || moves[1] == null) {
@@ -155,15 +155,10 @@ public class RandomFenGenerator {
                 int score1 = moves[0].score();
                 int score2 = moves[1].score();
                 //TODO zobaczyc o co chodzi czy jest w ogole potrzebne?
-                if ((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100)) {
-                } else {
+                if (!((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100))) {
                     if (Math.abs(score1 - score2) < MOVES_CP_DIFFERENCE) {
                         endOfPuzzle = true;
                     }
-
-//                    if (score2 > MIN_SECOND_MOVE_CP_VALUE) {
-//                        endOfPuzzle = true;
-//                    }
                 }
             }
             if (endOfPuzzle) {
@@ -193,6 +188,7 @@ public class RandomFenGenerator {
             return MIN_MAIA_ELO;
         }
 
+        //noinspection SynchronizeOnNonFinalField
         synchronized (Gra.maiaClients) {
             try {
                 for (int i = 0; i < Gra.maiaClients.length; i++) {

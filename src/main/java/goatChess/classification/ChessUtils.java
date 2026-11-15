@@ -117,6 +117,7 @@ public class ChessUtils {
         return piece.getPieceType() == PieceType.PAWN;
     }
 
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean isKingMove(Move move, Board board) {
         Piece piece = board.getPiece(move.getFrom());
         return piece.getPieceType() == PieceType.KING;
@@ -273,26 +274,23 @@ public class ChessUtils {
         int absRankDiff = Math.abs(rankDiff);
         int absFileDiff = Math.abs(fileDiff);
 
-        switch (piece.getPieceType()) {
-            case PAWN:
+        return switch (piece.getPieceType()) {
+            case PAWN -> {
                 if (absFileDiff == 1) {
-                    if (piece.getPieceSide() == Side.WHITE && rankDiff == 1) return true;
-                    return piece.getPieceSide() == Side.BLACK && rankDiff == -1;
+                    if (piece.getPieceSide() == Side.WHITE && rankDiff == 1) yield true;
+                    yield piece.getPieceSide() == Side.BLACK && rankDiff == -1;
                 }
-                return false;
-            case KNIGHT:
-                return (absRankDiff == 2 && absFileDiff == 1) || (absRankDiff == 1 && absFileDiff == 2);
-            case KING:
-                return absRankDiff <= 1 && absFileDiff <= 1;
-            case ROOK:
-                return (from.getFile() == to.getFile() || from.getRank() == to.getRank()) && isPathClear(board, from, to);
-            case BISHOP:
-                return absRankDiff == absFileDiff && isPathClear(board, from, to);
-            case QUEEN:
-                return (from.getFile() == to.getFile() || from.getRank() == to.getRank() || absRankDiff == absFileDiff) && isPathClear(board, from, to);
-            default:
-                return false;
-        }
+                yield false;
+            }
+            case KNIGHT -> (absRankDiff == 2 && absFileDiff == 1) || (absRankDiff == 1 && absFileDiff == 2);
+            case KING -> absRankDiff <= 1 && absFileDiff <= 1;
+            case ROOK ->
+                    (from.getFile() == to.getFile() || from.getRank() == to.getRank()) && isPathClear(board, from, to);
+            case BISHOP -> absRankDiff == absFileDiff && isPathClear(board, from, to);
+            case QUEEN ->
+                    (from.getFile() == to.getFile() || from.getRank() == to.getRank() || absRankDiff == absFileDiff) && isPathClear(board, from, to);
+            default -> false;
+        };
     }
 
     public static boolean isPathClear(Board board, Square from, Square to) {
@@ -554,6 +552,7 @@ public class ChessUtils {
 
     public static boolean isSideFileSquare(Square square) { return SIDE_FILES.contains(square.getFile()); }
 
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean isStraightMovingPiece(Piece piece){
         return piece != Piece.NONE && RAY_PIECE_TYPES.contains(piece.getPieceType());
     }
