@@ -10,8 +10,14 @@ import static goatChess.classification.ChessUtils.*;
 
 /** Detectors for move-based positional motifs. */
 public final class MoveMotifClassifier {
+    /**
+     * Prevents instantiation because all motif checks are static utilities.
+     */
     private MoveMotifClassifier() {}
 
+    /**
+     * Checks whether the sequence contains a very advanced pawn move.
+     */
     public static boolean isAdvancedPawnPuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -33,6 +39,9 @@ public final class MoveMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks for a non-capturing, non-checking, non-king move that creates a subtle threat.
+     */
     public static boolean isQuietMovePuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -60,6 +69,9 @@ public final class MoveMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether the final player move calmly removes a threat without capturing or checking.
+     */
     public static boolean isDefensiveMovePuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -87,6 +99,9 @@ public final class MoveMotifClassifier {
         return !isAdvancedPawnMove(lastMove, boardBeforeLastMove);
     }
 
+    /**
+     * Checks whether a legal non-capturing move gives check after a position without an initial check.
+     */
     public static boolean isCheckEscapePuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -112,6 +127,9 @@ public final class MoveMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks for repeated occupation of a line where a later capture reveals an attack through the intervening piece.
+     */
     public static boolean isXRayPuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -137,6 +155,9 @@ public final class MoveMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks for a non-capturing sliding-piece move that aligns with an opposing sliding piece.
+     */
     public static boolean isCollinearPuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -172,6 +193,9 @@ public final class MoveMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a preceding move blocks the movers own line defender before a capture.
+     */
     public static boolean isSelfInterference(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -196,6 +220,9 @@ public final class MoveMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether an intervening move blocks a defenders line and enables a later capture.
+     */
     public static boolean isInterference(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -223,7 +250,10 @@ public final class MoveMotifClassifier {
         return false;
     }
 
-    public static boolean isIntermezzo(PuzzleSequence puzzleSequence) {
+    /**
+     * Checks for an unexpected legal capture inserted before the expected recapture.
+     */
+    public static boolean isIntermezzo(PuzzleSequence puzzleSequence) { // Intermezzo - wtrącenie
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
         Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
@@ -249,6 +279,9 @@ public final class MoveMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a move vacates a line or square so a later sliding move can use it.
+     */
     public static boolean isClearance(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();

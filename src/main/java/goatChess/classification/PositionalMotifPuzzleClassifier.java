@@ -6,11 +6,20 @@ import goatChess.data.PuzzleType;
 
 import java.util.List;
 
+/**
+ * Coordinates the individual motif detectors and appends the detected puzzle types.
+ */
 @SuppressWarnings("unused")
 public final class PositionalMotifPuzzleClassifier {
+    /**
+     * Prevents instantiation because classification entry points are static.
+     */
     private PositionalMotifPuzzleClassifier() {
     }
 
+    /**
+     * Runs all enabled motif detectors and appends every matching puzzle type.
+     */
     public static void classifyPositionalMotifPuzzle(PuzzleSequence sequence, List<PuzzleType> types) {
         if (detects(sequence, TacticalMotifClassifier::isAttractionPuzzle)) types.add(PuzzleType.ATTRACTION);
         if (isDeflectionPuzzle(sequence)) types.add(PuzzleType.DEFLECTION);
@@ -51,10 +60,18 @@ public final class PositionalMotifPuzzleClassifier {
 //        }
     }
 
+    /**
+     * Invokes a detector using the common motif detector interface.
+     */
     private static boolean detects(PuzzleSequence sequence, MotifDetector detector) {
         return detector.detects(sequence);
     }
 
+    /**
+     * Invokes a detector using the common motif detector interface.
+     * @param s the puzzle sequence to classify
+     * @return true if the puzzle is of the specified type, false otherwise
+     */
     public static boolean isAttractionPuzzle(PuzzleSequence s) { return TacticalMotifClassifier.isAttractionPuzzle(s); }
     public static boolean isDeflectionPuzzle(PuzzleSequence s) { return TacticalMotifClassifier.isDeflectionPuzzle(s); }
     public static boolean isOverloadingPuzzle(PuzzleSequence s) { return TacticalMotifClassifier.isOverloadingPuzzle(s); }

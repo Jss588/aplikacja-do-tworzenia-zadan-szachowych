@@ -10,8 +10,14 @@ import static goatChess.classification.ChessUtils.*;
 
 /** Detectors for special moves and material-limited endgames. */
 public final class SpecialMoveAndEndgameClassifier {
+    /**
+     * Prevents instantiation because all detectors are static utilities.
+     */
     private SpecialMoveAndEndgameClassifier() {}
 
+    /**
+     * Checks whether any player move is a legal en passant capture.
+     */
     public static boolean isEnPassant(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -32,6 +38,9 @@ public final class SpecialMoveAndEndgameClassifier {
         return false;
     }
 
+    /**
+     * Checks whether any player move is recognized as castling.
+     */
     public static boolean isCastling(PuzzleSequence puzzleSequence) {
         List<Board> movesList = puzzleSequence.boardStates();
         for (int i = 0; i < puzzleSequence.moveSequence().size(); i += 2) {
@@ -42,6 +51,9 @@ public final class SpecialMoveAndEndgameClassifier {
         return false;
     }
 
+    /**
+     * Checks whether any player move contains a promotion piece.
+     */
     public static boolean isPromotion(PuzzleSequence puzzleSequence) {
         for (int i = 0; i < puzzleSequence.moveSequence().size(); i += 2) {
             Move m = puzzleSequence.moveSequence().get(i);
@@ -52,6 +64,9 @@ public final class SpecialMoveAndEndgameClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a promotion uses a non-queen piece, including a mating knight promotion.
+     */
     public static boolean isUnderPromotion(PuzzleSequence puzzleSequence) {
         for (int i = 0; i < puzzleSequence.moveSequence().size(); i += 2) {
             Move m = puzzleSequence.moveSequence().get(i);
@@ -68,6 +83,9 @@ public final class SpecialMoveAndEndgameClassifier {
         return false;
     }
 
+    /**
+     * Checks whether both initial sides contain only kings, pawns, and the requested piece type.
+     */
     public static boolean isPieceEndgame(PuzzleSequence puzzleSequence, PieceType pieceType) {
         List<Board> boards = puzzleSequence.boardStates();
         if (boards.size() < 2) return false;
@@ -95,6 +113,9 @@ public final class SpecialMoveAndEndgameClassifier {
         return true;
     }
 
+    /**
+     * Checks whether both initial positions contain exactly one queen, at least one rook, kings, and pawns only.
+     */
     public static boolean isQueenRookEndgame(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         if (boards.size() < 2) return false;

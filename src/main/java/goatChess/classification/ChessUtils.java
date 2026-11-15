@@ -586,6 +586,9 @@ public class ChessUtils {
         return newBoard;
     }
 
+    /**
+     * Converts a list of coordinate move strings into chess library move objects.
+     */
     public static List<Move> getListOfMovesFromListOfStrings(List<String> moveStrings, String fen) {
         List<Move> moves = new ArrayList<>();
         for (String moveString : moveStrings) {
@@ -594,6 +597,9 @@ public class ChessUtils {
         return moves;
     }
 
+    /**
+     * Reads the side to move from the active-color field of a FEN string.
+     */
     public static Side getSideFromFen(String fen) {
         String[] parts = fen.split(" ");
         if (parts.length < 2) {
@@ -602,6 +608,9 @@ public class ChessUtils {
         return parts[1].equals("w") ? Side.WHITE : Side.BLACK;
     }
 
+    /**
+     * Parses a coordinate move string using the FEN side when promotion information is present.
+     */
     public static Move getMoveFromString(String moveStr, String fen) {
         Move move;
         if (moveStr.length() < 5) {
@@ -616,16 +625,25 @@ public class ChessUtils {
         return move;
     }
 
+    /**
+     * Returns the Chebyshev distance between two squares.
+     */
     public static int squareDistance(Square a, Square b) {
         int fileDistance = Math.abs(a.getFile().ordinal() - b.getFile().ordinal());
         int rankDistance = Math.abs(a.getRank().ordinal() - b.getRank().ordinal());
         return Math.max(fileDistance, rankDistance);
     }
 
+    /**
+     * Returns the difference between two squares on the file axis.
+     */
     public static int horizontalDistance(Square a, Square b) {
         return Math.abs(a.getFile().ordinal() - b.getFile().ordinal());
     }
 
+    /**
+     * Returns the difference between two squares on the rank axis.
+     */
     public static int verticalDistance(Square a, Square b) {
         return Math.abs(a.getRank().ordinal() - b.getRank().ordinal());
     }

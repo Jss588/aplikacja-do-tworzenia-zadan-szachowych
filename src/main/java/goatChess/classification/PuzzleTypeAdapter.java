@@ -4,6 +4,9 @@ import goatChess.data.PuzzleType;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Translates dataset tag names into the corresponding puzzle type values.
+ */
 public class PuzzleTypeAdapter {
     private static final Map<String, PuzzleType> TAG_TO_PUZZLE_TYPE = new HashMap<>();
 
@@ -85,6 +88,9 @@ public class PuzzleTypeAdapter {
         TAG_TO_PUZZLE_TYPE.put("veryLong", PuzzleType.VERY_LONG);
     }
 
+    /**
+     * Looks up the puzzle type associated with a dataset tag, or returns null when unknown.
+     */
     public static PuzzleType fromDatasetTag(String tag) {
         return TAG_TO_PUZZLE_TYPE.get(tag);
     }

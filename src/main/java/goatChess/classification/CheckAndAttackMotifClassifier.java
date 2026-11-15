@@ -10,8 +10,14 @@ import static goatChess.classification.ChessUtils.*;
 
 /** Detectors for checks, attacks, pins and king-side attack motifs. */
 public final class CheckAndAttackMotifClassifier {
+    /**
+     * Prevents instantiation because all motif checks are static utilities.
+     */
     private CheckAndAttackMotifClassifier() {}
 
+    /**
+     * Checks whether any player move leaves the opposing king attacked by at least two pieces.
+     */
     public static boolean isDoubleCheckPuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -31,6 +37,9 @@ public final class CheckAndAttackMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks for a discovered check or a capture enabled by a preceding line-opening move.
+     */
     public static boolean isDiscoveredAttackPuzzle(PuzzleSequence puzzleSequence) {
         if (isDiscoveredCheck(puzzleSequence)) return true;
         List<Board> boards = puzzleSequence.boardStates();
@@ -56,6 +65,9 @@ public final class CheckAndAttackMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a player move reveals an attack on the opposing king from another piece.
+     */
     public static boolean isDiscoveredCheck(PuzzleSequence puzzleSequence) {
         List<Move> moves = puzzleSequence.moveSequence();
         for (int i = 0; i < moves.size(); i += 2) {
@@ -74,6 +86,9 @@ public final class CheckAndAttackMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether the opposing king becomes exposed and later comes under attack.
+     */
     public static boolean isExposedKingPuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -117,6 +132,9 @@ public final class CheckAndAttackMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks for a line attack that forces a valuable piece to move and exposes a lower-value piece.
+     */
     public static boolean isSkewerPuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = getAllBoardsToCheck(puzzleSequence);
         List<Move> moves = puzzleSequence.moveSequence();
@@ -150,6 +168,9 @@ public final class CheckAndAttackMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a pinned opposing piece cannot make a valuable attack outside its pin line.
+     */
     public static boolean isPinPreventsAttack(PuzzleSequence puzzleSequence) {
         List<Board> boards = getAllBoardsToCheck(puzzleSequence);
         Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
@@ -177,6 +198,9 @@ public final class CheckAndAttackMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a pinned piece restricts an opposing attack or escape option.
+     */
     public static boolean isPinPreventsEscape(PuzzleSequence puzzleSequence) {
         List<Board> boards = getAllBoardsToCheck(puzzleSequence);
         Side pov = boards.isEmpty() ? Side.WHITE : boards.get(0).getSideToMove();
@@ -211,6 +235,9 @@ public final class CheckAndAttackMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a move attacks the f2 or f7 weakness next to the opposing king.
+     */
     public static boolean isAttackingF2F7(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -229,14 +256,23 @@ public final class CheckAndAttackMotifClassifier {
         return false;
     }
 
+    /**
+     * Evaluates whether the sequence contains a sustained attack against a king-side castled position.
+     */
     public static boolean isKingsideAttack(PuzzleSequence puzzleSequence) {
         return isSideAttack(puzzleSequence, 7, List.of(6, 7), 20);
     }
 
+    /**
+     * Evaluates whether the sequence contains a sustained attack against a queen-side castled position.
+     */
     public static boolean isQueensideAttack(PuzzleSequence puzzleSequence) {
         return isSideAttack(puzzleSequence, 0, List.of(0, 1, 2), 18);
     }
 
+    /**
+     * Scores checks and nearby captures to identify a concentrated attack on one side of the board.
+     */
     private static boolean isSideAttack(PuzzleSequence puzzleSequence, int cornerFile, List<Integer> kingFiles, int nbPieces) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
