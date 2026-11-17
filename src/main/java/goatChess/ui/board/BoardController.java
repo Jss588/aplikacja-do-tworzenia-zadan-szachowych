@@ -13,12 +13,23 @@ import goatChess.ui.menu.dialog.PuzzleResultDialog;
 
 import javax.swing.*;
 
+/**
+ * Obsługuje ruchy użytkownika, przebieg zadań szachowych i animacje ruchów.
+ */
 public class BoardController {
     private final Board board;
     private final BoardPanel panel;
     private final BoardState state;
     private final Gra parent;
 
+    /**
+     * Tworzy kontroler powiązany z planszą i jej komponentami interfejsu.
+     *
+     * @param board plansza, na której wykonywane są ruchy
+     * @param panel panel odświeżany po zmianie stanu planszy
+     * @param state współdzielony stan interfejsu planszy
+     * @param parent główne okno aplikacji używane do aktualizacji informacji i dialogów
+     */
     public BoardController(Board board, BoardPanel panel, BoardState state, Gra parent) {
         this.board = board;
         this.panel = panel;
@@ -26,6 +37,12 @@ public class BoardController {
         this.parent = parent;
     }
 
+    /**
+     * Próbuje wykonać ruch z pola początkowego na pole docelowe.
+     *
+     * @param from pole, z którego ma zostać zabrana figura
+     * @param to pole, na które ma zostać przesunięta figura
+     */
     public void tryMove(Square from, Square to) {
         if (state.getAnimatingMove() != null) return;
 
@@ -37,6 +54,13 @@ public class BoardController {
         }
     }
 
+    /**
+     * Tworzy ruch, wyświetlając dialog wyboru figury przy promocji pionka.
+     *
+     * @param from pole początkowe ruchu
+     * @param to pole docelowe ruchu
+     * @return utworzony ruch albo {@code null}, jeśli użytkownik anulował promocję
+     */
     private Move createMove(Square from, Square to) {
         Piece movingPiece = board.getPiece(from);
         boolean isPromotion = movingPiece.getPieceType() == PieceType.PAWN
@@ -49,6 +73,13 @@ public class BoardController {
         return promotionChoice == null ? null : new Move(from, to, promotionChoice);
     }
 
+    /**
+     * Wykonuje legalny ruch i rozstrzyga, czy należy obsłużyć go jako ruch zadania.
+     *
+     * @param move legalny ruch przeznaczony do wykonania
+     * @return {@code true}, gdy wykonano zwykły ruch wymagający analizy silnika;
+     *         {@code false}, gdy ruch należy do obsługi zadania
+     */
     private boolean handleLegalMove(Move move) {
         Puzzle puzzle = state.getCurrentPuzzle();
         boolean isOnPuzzlePath = board.getBackup().size() == state.getPuzzleMoveIndex();
@@ -63,6 +94,12 @@ public class BoardController {
         return true;
     }
 
+    /**
+     * Porównuje ruch użytkownika z oczekiwanym ruchem zadania.
+     *
+     * @param move ruch wykonany przez użytkownika
+     * @param puzzle aktualnie rozwiązywane zadanie
+     */
     private void handlePuzzleMove(Move move, Puzzle puzzle) {
         Move expectedMove = puzzle.moveSequence().get(state.getPuzzleMoveIndex());
         if (move.equals(expectedMove)) {
@@ -76,6 +113,12 @@ public class BoardController {
         }
     }
 
+    /**
+     * Wykonuje poprawny ruch zadania i animuje odpowiedź przeciwnika.
+     *
+     * @param move poprawny ruch użytkownika
+     * @param puzzle zadanie zawierające sekwencję rozwiązania
+     */
     private void playCorrectPuzzleMove(Move move, Puzzle puzzle) {
         state.getUndoneMoves().clear();
         board.doMove(move);
@@ -97,6 +140,11 @@ public class BoardController {
         }
     }
 
+    /**
+     * Kończy zadanie po błędnym ruchu i prezentuje poprawne rozwiązanie.
+     *
+     * @param puzzle zadanie, w którym popełniono błąd
+     */
     private void resolvePuzzleFailure(Puzzle puzzle) {
         int pointsLost = calculatePuzzlePoints(puzzle, false);
         state.setScore(Math.max(0, state.getScore() - pointsLost));
@@ -109,6 +157,9 @@ public class BoardController {
         animateRemainingPuzzle(this::showPostPuzzleDialog);
     }
 
+    /**
+     * Obsługuje poprawne ukończenie bieżącego zadania i nalicza punkty.
+     */
     private void handleSuccess() {
         if (!state.isPuzzleResolved()) {
             int pointsGained = calculatePuzzlePoints(state.getCurrentPuzzle(), true);
@@ -122,6 +173,13 @@ public class BoardController {
         showPostPuzzleDialog();
     }
 
+    /**
+     * Oblicza zmianę punktów na podstawie rankingu zadania i użytkownika.
+     *
+     * @param puzzle zadanie, którego poziom trudności wpływa na wynik
+     * @param success określa, czy zadanie zostało rozwiązane poprawnie
+     * @return liczba punktów do dodania lub odjęcia, zawsze co najmniej 1
+     */
     private int calculatePuzzlePoints(Puzzle puzzle, boolean success) {
         int puzzleElo = puzzle.estimatedELORating();
         int userElo = state.getScore();
@@ -130,6 +188,12 @@ public class BoardController {
         return (int) Math.max(1, Math.round(32 * scoreChange));
     }
 
+    /**
+     * Odtwarza animacją wszystkie pozostałe ruchy rozwiązania zadania.
+     *
+     * @param onComplete działanie uruchamiane po odtworzeniu całej sekwencji;
+     *                   może być {@code null}
+     */
     public void animateRemainingPuzzle(Runnable onComplete) {
         Puzzle puzzle = state.getCurrentPuzzle();
         if (puzzle == null || state.getPuzzleMoveIndex() >= puzzle.moveSequence().size()) {
@@ -142,6 +206,9 @@ public class BoardController {
         animateMove(expectedMove, false, () -> animateRemainingPuzzle(onComplete));
     }
 
+    /**
+     * Wyświetla wybór pomiędzy analizą zakończonego zadania a kolejnym zadaniem.
+     */
     public void showPostPuzzleDialog() {
         Object[] options = {"Analiza", "Następne zadanie"};
         int choice = JOptionPane.showOptionDialog(parent,
@@ -161,6 +228,14 @@ public class BoardController {
         }
     }
 
+    /**
+     * Uruchamia animację pojedynczego ruchu i wykonuje go po jej zakończeniu.
+     *
+     * @param move ruch przeznaczony do animowania
+     * @param updateEngineAfter określa, czy po ruchu uruchomić analizę silnika
+     * @param onComplete działanie wykonywane po zakończeniu ruchu;
+     *                   może być {@code null}
+     */
     public void animateMove(Move move, boolean updateEngineAfter, Runnable onComplete) {
         state.setAnimatingMove(move);
         state.setAnimProgress(0.0);
@@ -177,6 +252,15 @@ public class BoardController {
         timer.start();
     }
 
+    /**
+     * Finalizuje animację, wykonuje ruch i odświeża powiązane komponenty.
+     *
+     * @param timer timer sterujący zakończoną animacją
+     * @param move ruch wykonywany po animacji
+     * @param updateEngineAfter określa, czy uruchomić analizę silnika
+     * @param onComplete działanie wykonywane po aktualizacji stanu;
+     *                   może być {@code null}
+     */
     private void finishAnimatedMove(Timer timer, Move move, boolean updateEngineAfter, Runnable onComplete) {
         timer.stop();
         board.doMove(move);
@@ -192,6 +276,9 @@ public class BoardController {
 
 
 
+    /**
+     * Aktualizuje informację o szachu oraz panel informacyjny głównego okna.
+     */
     private void updateGameState() {
         if (board.isKingAttacked()) {
             state.setCheckSquare(board.getKingSquare(board.getSideToMove()));

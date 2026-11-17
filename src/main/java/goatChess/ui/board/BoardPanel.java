@@ -14,6 +14,12 @@ import java.util.List;
 
 import static goatChess.Gra.BOARD_SIZE;
 
+/**
+ * Główny komponent Swing prezentujący planszę i obsługujący interakcję użytkownika.
+ *
+ * <p>Panel łączy dane planszy, stan widoku, obsługę ruchów oraz asynchroniczną
+ * analizę najlepszych ruchów przez silnik szachowy.</p>
+ */
 @Getter @Setter
 public class BoardPanel extends JPanel {
     private final Board board;
@@ -26,6 +32,12 @@ public class BoardPanel extends JPanel {
     private int ENGINE_DEPTH = 18;
     private Timer engineUpdateTimer;
 
+    /**
+     * Tworzy panel planszy i konfiguruje obsługę klawiatury oraz myszy.
+     *
+     * @param board plansza zawierająca aktualną pozycję szachową
+     * @param parent główne okno aplikacji używane przez kontroler planszy
+     */
     public BoardPanel(Board board, Gra parent) {
         this.board = board;
         this.controller = new BoardController(board, this, state, parent);
@@ -225,10 +237,23 @@ public class BoardPanel extends JPanel {
         addMouseMotionListener(mouseHandler);
     }
 
+    /**
+     * Oblicza rozmiar kwadratowego pola tak, aby plansza mieściła się w panelu.
+     *
+     * @return długość boku pola planszy w pikselach
+     */
     public int getTileSize() {
         return Math.min(getWidth(), getHeight()) / BOARD_SIZE;
     }
 
+    /**
+     * Zamienia współrzędne myszy na pole szachowe, uwzględniając obrót planszy.
+     *
+     * @param x współrzędna X względem lewego brzegu panelu
+     * @param y współrzędna Y względem górnego brzegu panelu
+     * @return pole odpowiadające współrzędnym albo {@link Square#NONE}, gdy punkt
+     *         znajduje się poza planszą
+     */
     private Square getSquareAt(int x, int y) {
         int tileSize = getTileSize();
         int fileIndex = x / tileSize;
@@ -246,12 +271,24 @@ public class BoardPanel extends JPanel {
         return Square.squareAt(index);
     }
 
+    /**
+     * Rysuje panel oraz jego zawartość szachową.
+     *
+     * @param g kontekst graficzny przekazany przez mechanizm Swing
+     */
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         painter.paint(g, board, state, this, getTileSize());
     }
 
+    /**
+     * Pobiera legalne ruchy wychodzące z podanego pola.
+     *
+     * @param square pole, z którego mają rozpoczynać się ruchy
+     * @return lista legalnych ruchów z pola; pusta lista dla pola pustego,
+     *         nieprawidłowego lub bez legalnych ruchów
+     */
     public List<Move> getLegalMovesForSquare(Square square) {
         if (square == null || square == Square.NONE) return List.of();
         Piece piece = board.getPiece(square);
@@ -261,6 +298,11 @@ public class BoardPanel extends JPanel {
                 .toList();
     }
 
+    /**
+     * Wczytuje pozycję FEN i aktualizuje obrót oraz oznaczenie szacha.
+     *
+     * @param fen zapis pozycji szachowej w formacie FEN
+     */
     public void loadFromFenAndUpdate(String fen) {
         board.loadFromFen(fen);
         state.setFlipped(board.getSideToMove() == Side.BLACK); // Obrót jeśli grają czarne
@@ -271,6 +313,11 @@ public class BoardPanel extends JPanel {
         }
     }
 
+    /**
+     * Zleca odroczoną analizę pozycji, resetując licznik opóźnienia debounce.
+     *
+     * @param fenToAnalyze pozycja FEN przeznaczona do analizy po upływie opóźnienia
+     */
     public void updateBestMovesAsync(String fenToAnalyze) {
         // Debouncing: jeśli timer już odlicza, to resetujemy go od nowa.
         // Silnik wystartuje dopiero, gdy użytkownik przestanie szybko zmieniać pozycję na planszy.
@@ -281,6 +328,11 @@ public class BoardPanel extends JPanel {
         engineUpdateTimer.restart();
     }
 
+    /**
+     * Uruchamia analizę silnika dla wskazanej pozycji i aktualizuje podpowiedzi.
+     *
+     * @param fenToAnalyze pozycja FEN przekazywana do workera silnika
+     */
     private void startEngineAnalysis(String fenToAnalyze) {
         if (currentWorker != null && !currentWorker.isDone()) {
             // Zamiast niszczyć wątek (i potok), prosimy silnik o łagodne przerwanie pracy
