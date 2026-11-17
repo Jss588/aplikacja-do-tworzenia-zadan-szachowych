@@ -7,11 +7,21 @@ import javax.swing.*;
 import java.awt.*;
 
 @Getter
+/**
+ * Modalne okno konfiguracji generowania zadań szachowych.
+ * Pozwala określić liczbę zadań i wątków używanych przez generator.
+ */
 public class PuzzleGenerationDialog extends JDialog {
     private int numberOfPuzzles = 10;
     private int numberOfThreads = 2;
     private boolean confirmed = false;
 
+    /**
+     * Tworzy okno ustawień generatora zadań.
+     *
+     * @param parent rodzic okna dialogowego, względem którego okno jest
+     *               pozycjonowane
+     */
     public PuzzleGenerationDialog(Frame parent) {
         super(parent, "Generator Zadań Szachowych", true);
         setLayout(new BorderLayout(15, 15));
@@ -61,6 +71,11 @@ public class PuzzleGenerationDialog extends JDialog {
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
+    /**
+     * Ustawia czcionkę pola tekstowego kontrolki spinnera.
+     *
+     * @param spinner kontrolka spinnera, której edytor ma zostać ostylowany
+     */
     private void styleSpinner(JSpinner spinner) {
         JComponent editor = spinner.getEditor();
         if (editor instanceof JSpinner.DefaultEditor defaultEditor) {
