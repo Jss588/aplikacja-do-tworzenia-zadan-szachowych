@@ -13,6 +13,9 @@ import java.io.*;
 @Getter
 @Setter
 
+/**
+ * Klient uruchamiający silnik Stockfish i obsługujący jego komunikację przez UCI.
+ */
 public class StockfishClient {
     public static final int STOCKFISH_ARROW_LIMIT = 5;
     private Process engineProcess;
@@ -20,10 +23,18 @@ public class StockfishClient {
     private BufferedWriter writer;
     private String enginePath = System.getenv("STOCKFISH_PATH");
 
+    /**
+     * Uruchamia Stockfish korzystając ze ścieżki zapisanej w zmiennej środowiskowej.
+     */
     public void startEngine() {
         startEngine(enginePath);
     }
 
+    /**
+     * Uruchamia Stockfish z podanej ścieżki i czeka na gotowość silnika.
+     *
+     * @param path ścieżka do pliku wykonywalnego Stockfish
+     */
     public void startEngine(String path) {
         try {
             if (engineProcess != null && engineProcess.isAlive()) {
@@ -56,6 +67,9 @@ public class StockfishClient {
         }
     }
 
+    /**
+     * Przerywa aktualnie wykonywane wyszukiwanie ruchu.
+     */
     public void stopSearch() {
         try {
             if (writer != null) {
@@ -67,6 +81,14 @@ public class StockfishClient {
     }
 
 
+    /**
+     * Pobiera najlepsze ruchy dla pozycji, korzystając z analizy MultiPV.
+     *
+     * @param fen pozycja szachowa w formacie FEN
+     * @param depth maksymalna głębokość analizy
+     * @param numberOfMoves liczba wariantów żądanych od silnika
+     * @return tablica opisów ruchów, ograniczona do {@link #STOCKFISH_ARROW_LIMIT}
+     */
     public synchronized MoveInfo[] getBestMoves(String fen, int depth, int numberOfMoves) {
         try {
             sendCommand("ucinewgame");
@@ -94,6 +116,13 @@ public class StockfishClient {
         }
     }
 
+    /**
+     * Pobiera dwa najlepsze ruchy oraz pierwsze odpowiedzi przeciwnika.
+     *
+     * @param fen pozycja szachowa w formacie FEN
+     * @param depth maksymalna głębokość analizy
+     * @return dwa analizowane warianty lub {@code null} w przypadku błędu komunikacji
+     */
     public synchronized MoveInfoAndResponse[] getTwoBestMovesWithResponses(String fen, int depth) {
         try {
             sendCommand("ucinewgame");
@@ -138,6 +167,14 @@ public class StockfishClient {
     }
 
     @SuppressWarnings("unused")
+    /**
+     * Odczytuje przewagę pozycji w centypionach albo koduje wynik mata jako skrajną
+     * wartość typu {@code int}.
+     *
+     * @param fen pozycja szachowa w formacie FEN
+     * @param depth maksymalna głębokość analizy
+     * @return bezwzględna wartość oceny lub {@code null} po błędzie komunikacji
+     */
     public Integer getCentipawnAdvantage(String fen, int depth) {
         try {
             sendCommand("ucinewgame");
@@ -171,6 +208,13 @@ public class StockfishClient {
         }
     }
 
+    /**
+     * Parsuje linię informacyjną UCI i tworzy opis pierwszego ruchu wariantu głównego.
+     *
+     * @param line linia odpowiedzi silnika
+     * @param fen pozycja, z której rozpoczyna się analizowany wariant
+     * @return opis ruchu albo {@code null}, jeśli linia jest niepoprawna
+     */
     private MoveInfo parseLine(String line, String fen) {
         try {
             int pvIndex = line.lastIndexOf(" pv ");
@@ -199,6 +243,12 @@ public class StockfishClient {
         }
     }
 
+    /**
+     * Wysyła polecenie tekstowe do Stockfish.
+     *
+     * @param command polecenie zgodne z protokołem UCI
+     * @throws IOException gdy zapis do procesu silnika się nie powiedzie
+     */
     private void sendCommand(String command) throws IOException {
         if (writer != null) {
             writer.write(command);

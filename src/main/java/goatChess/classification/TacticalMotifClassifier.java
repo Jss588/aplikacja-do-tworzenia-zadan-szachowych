@@ -10,8 +10,14 @@ import static goatChess.classification.ChessUtils.*;
 
 /** Detectors for tactical material and piece-placement motifs. */
 public final class TacticalMotifClassifier {
+    /**
+     * Prevents instantiation because all motif checks are static utilities.
+     */
     private TacticalMotifClassifier() {}
 
+    /**
+     * Checks whether an opponent piece is lured onto a square where the sequence exploits it.
+     */
     public static boolean isAttractionPuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -64,6 +70,9 @@ public final class TacticalMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks for a capture or promotion that diverts a defender from a tactical square.
+     */
     public static boolean isDeflectionPuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = getAllBoardsToCheck(puzzleSequence);
         List<Move> moves = puzzleSequence.moveSequence();
@@ -118,10 +127,16 @@ public final class TacticalMotifClassifier {
         return false;
     }
 
+    /**
+     * Reserved detector for overloaded-piece motifs; it currently reports no matches.
+     */
     public static boolean isOverloadingPuzzle(@SuppressWarnings("unused") PuzzleSequence puzzleSequence){
         return false;
     }
 
+    /**
+     * Checks for a significant material drop not explained by a promotion.
+     */
     public static boolean isSacrifice(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -152,6 +167,9 @@ public final class TacticalMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a moved non-king piece attacks at least two valuable opposing targets.
+     */
     public static boolean isForkPuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -185,6 +203,9 @@ public final class TacticalMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether the first move captures or attacks an undefended non-pawn piece profitably.
+     */
     public static boolean isHangingPiecePuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -216,6 +237,9 @@ public final class TacticalMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a non-pawn piece involved in the line is trapped in a bad position.
+     */
     public static boolean isTrappedPiecePuzzle(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -238,6 +262,9 @@ public final class TacticalMotifClassifier {
         return false;
     }
 
+    /**
+     * Checks whether a move captures a hanging piece that was defending a tactical target.
+     */
     public static boolean isCapturingDefender(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();

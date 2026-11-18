@@ -12,10 +12,22 @@ import java.util.List;
 import static goatChess.Gra.pieceImages;
 import static goatChess.Gra.BOARD_SIZE;
 
+/**
+ * Rysuje planszę szachową, figury, zaznaczenia, możliwe ruchy oraz podpowiedzi.
+ */
 public class BoardPainter {
     private static final char[] FILE_LABELS = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'};
     private static final char[] RANK_LABELS = {'8', '7', '6', '5', '4', '3', '2', '1'};
 
+    /**
+     * Renderuje aktualny wygląd planszy w przekazanym kontekście graficznym.
+     *
+     * @param g kontekst graficzny komponentu, w którym ma zostać narysowana plansza
+     * @param board obiekt zawierający aktualne położenie figur i stan partii
+     * @param state stan interfejsu, w tym zaznaczenie, animację, obrót i podpowiedzi
+     * @param panel panel używany jako obserwator przy rysowaniu obrazów figur
+     * @param tileSize długość boku pojedynczego pola planszy w pikselach
+     */
     public void paint(Graphics g, Board board, BoardState state, BoardPanel panel, int tileSize) {
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -132,6 +144,19 @@ public class BoardPainter {
         }
     }
 
+    /**
+     * Rysuje odcinek strzałki pomiędzy środkami dwóch pól, z odsunięciem od ich krawędzi.
+     *
+     * @param g2 kontekst graficzny używany do rysowania
+     * @param x1 współrzędna X początku strzałki
+     * @param y1 współrzędna Y początku strzałki
+     * @param x2 współrzędna X końca strzałki
+     * @param y2 współrzędna Y końca strzałki
+     * @param arrowLength długość grotu strzałki w pikselach
+     * @param arrowWidth połowa szerokości grotu strzałki w pikselach
+     * @param thickness grubość linii strzałki
+     * @param tileSize długość boku pola, używana do wyznaczenia marginesu
+     */
     private void drawParametricArrow(Graphics2D g2, int x1, int y1, int x2, int y2, int arrowLength, @SuppressWarnings("unused") int arrowWidth, float thickness, int tileSize) {
         double dx = x2 - x1;
         double dy = y2 - y1;

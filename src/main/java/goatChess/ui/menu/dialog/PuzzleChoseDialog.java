@@ -14,6 +14,11 @@ import java.util.stream.Collectors;
 
 import static goatChess.engine.MaiaClient.NUM_MAIA_ENGINES;
 
+/**
+ * Modalne okno wyszukiwania i wyboru zadania szachowego.
+ * Umożliwia filtrowanie zadań według motywu taktycznego i szacowanego
+ * rankingu ELO, a następnie załadowanie wybranego zadania do gry.
+ */
 public class PuzzleChoseDialog extends JDialog {
     private final Gra graParent;
     private final List<Puzzle> allPuzzles;
@@ -25,6 +30,12 @@ public class PuzzleChoseDialog extends JDialog {
     private JList<String> resultsList;
     private List<Puzzle> filteredPuzzles;
 
+    /**
+     * Tworzy okno wyszukiwarki zadań i ładuje dostępne zadania z pliku CSV.
+     *
+     * @param parent główne okno gry, do którego zostanie załadowane wybrane
+     *               zadanie i względem którego pozycjonowane jest okno
+     */
     public PuzzleChoseDialog(Gra parent) {
         super(parent, "Wyszukiwarka zadań", true);
         this.graParent = parent;
@@ -38,6 +49,12 @@ public class PuzzleChoseDialog extends JDialog {
         setLocationRelativeTo(parent);
     }
 
+    /**
+     * Buduje kontrolki interfejsu wyszukiwarki i podłącza ich obsługę zdarzeń.
+     *
+     * Metoda nie przyjmuje parametrów ani nie zwraca wartości; przygotowuje
+     * komponenty używane przez to okno dialogowe.
+     */
     private void initComponents() {
         JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
         mainPanel.setBorder(new EmptyBorder(12, 12, 12, 12));
@@ -78,6 +95,11 @@ public class PuzzleChoseDialog extends JDialog {
         selectButton.addActionListener(e -> loadSelectedPuzzle());
 
         resultsList.addMouseListener(new java.awt.event.MouseAdapter() {
+            /**
+             * Obsługuje podwójne kliknięcie elementu listy.
+             *
+             * @param evt zdarzenie myszy zawierające informacje o kliknięciu
+             */
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (evt.getClickCount() == 2) {
                     loadSelectedPuzzle();
@@ -92,6 +114,13 @@ public class PuzzleChoseDialog extends JDialog {
         add(mainPanel);
     }
 
+    /**
+     * Filtruje i sortuje zadania według bieżących ustawień kontrolek,
+     * a następnie odświeża listę wyników.
+     *
+     * Metoda nie przyjmuje parametrów ani nie zwraca wartości; jej wynikiem
+     * ubocznym jest aktualizacja listy zadań widocznej w oknie.
+     */
     private void applyFilters() {
         PuzzleType selectedType = (PuzzleType) typeComboBox.getSelectedItem();
         int minRating = minRatingSlider.getSelectedElo();
@@ -120,6 +149,12 @@ public class PuzzleChoseDialog extends JDialog {
         }
     }
 
+    /**
+     * Ładuje zadanie zaznaczone na liście do głównego okna gry.
+     *
+     * Metoda nie przyjmuje parametrów ani nie zwraca wartości. Gdy zaznaczenie
+     * jest nieprawidłowe, wyświetla użytkownikowi ostrzeżenie.
+     */
     private void loadSelectedPuzzle() {
         int selectedIndex = resultsList.getSelectedIndex();
         if (selectedIndex >= 0 && selectedIndex < filteredPuzzles.size()) {

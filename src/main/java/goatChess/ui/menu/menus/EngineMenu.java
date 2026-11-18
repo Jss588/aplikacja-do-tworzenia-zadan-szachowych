@@ -5,7 +5,22 @@ import goatChess.ui.menu.dialog.EngineSettingsDialog;
 
 import javax.swing.*;
 
+import static goatChess.Gra.stockfish;
+
+/**
+ * Menu sterujące funkcjami silnika szachowego, w tym wyświetlaniem
+ * najlepszych posunięć i zmianą parametrów silnika.
+ */
 public class EngineMenu extends JMenu {
+    /**
+     * Tworzy menu silnika i przypisuje działania wyświetlające analizę
+     * najlepszych ruchów oraz otwierające okno ustawień silnika.
+     *
+     * @param parent główne okno gry, które udostępnia panel planszy
+     *               i zarządza widocznością panelu silnika
+     * @param board plansza szachowa używana do pobrania bieżącej pozycji
+     *              w notacji FEN i rozpoczęcia analizy najlepszych ruchów
+     */
     public EngineMenu(Gra parent){
         super("Silnik");
         JMenuItem bestMoves = new JMenuItem("Najlepsze posunięcia");

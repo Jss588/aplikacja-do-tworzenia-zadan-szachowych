@@ -9,10 +9,20 @@ import java.awt.*;
 import java.util.Map;
 
 @Getter
+/**
+ * Modalne okno wyboru istniejącego profilu gracza albo utworzenia nowego.
+ * Po wyborze udostępnia nazwę profilu oraz zapisany dla niego wynik.
+ */
 public class ProfileSelectionDialog extends JDialog {
     private String selectedProfile = null;
     private int selectedScore = 1000;
 
+    /**
+     * Tworzy okno wyboru profilu i ładuje profile zapisane przez menedżera.
+     *
+     * @param parent rodzic okna dialogowego, względem którego okno jest
+     *               pozycjonowane
+     */
     public ProfileSelectionDialog(Frame parent) {
         super(parent, "Wybór profilu gracza", true);
         setLayout(new BorderLayout(15, 15));

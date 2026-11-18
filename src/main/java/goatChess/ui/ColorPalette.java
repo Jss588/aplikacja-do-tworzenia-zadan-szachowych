@@ -5,6 +5,13 @@ import lombok.Setter;
 
 import java.awt.Color;
 
+/**
+ * Zawiera stałą paletę kolorów używaną w interfejsie aplikacji i na szachownicy.
+ *
+ * <p>Adnotacje Lombok {@code @Getter} i {@code @Setter} są zachowane dla
+ * zgodności z istniejącą konfiguracją projektu. Kolory są udostępniane jako
+ * stałe, dlatego nie wymagają tworzenia instancji tej klasy.</p>
+ */
 @Getter
 @Setter
 public class ColorPalette {
@@ -34,10 +41,27 @@ public class ColorPalette {
 
 
 
+    /**
+     * Zwraca kolor pola szachownicy dla podanego wiersza i kolumny.
+     *
+     * @param row indeks wiersza pola, liczony od zera
+     * @param col indeks kolumny pola, liczony od zera
+     * @return jasny kolor dla pól, dla których suma indeksów jest parzysta,
+     *         albo ciemny kolor w przeciwnym przypadku
+     */
     public static Color getSquareColor(int row, int col) {
         return (row + col) % 2 == 0 ? LIGHT_SQUARE_COLOR : DARK_SQUARE_COLOR;
     }
 
+    /**
+     * Zwraca kolor pola szachownicy przeciwny do koloru wynikającego
+     * ze standardowego układu pól.
+     *
+     * @param row indeks wiersza pola, liczony od zera
+     * @param col indeks kolumny pola, liczony od zera
+     * @return ciemny kolor dla pól, dla których suma indeksów jest parzysta,
+     *         albo jasny kolor w przeciwnym przypadku
+     */
     public static Color getReverseSquareColor(int row, int col){
         return (row + col) % 2 == 0 ? DARK_SQUARE_COLOR : LIGHT_SQUARE_COLOR;
     }
