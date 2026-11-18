@@ -9,7 +9,7 @@ import java.io.IOException;
  */
 public class MaiaClientProxy implements MaiaInterface{
     private MaiaClient maiaClient;
-    private int elo;
+    private final int elo;
 
     /**
      * Tworzy proxy dla określonego poziomu Elo.

@@ -13,7 +13,7 @@ import goatChess.ui.menu.menus.VisualMenu;
  * Pasek głównego menu aplikacji z opcjami dotyczącymi planszy, silnika,
  * zadań szachowych oraz cofania ruchów.
  */
-public class PasekMenu extends JMenuBar {
+public class MenuBar extends JMenuBar {
     /**
      * Tworzy pasek menu i dodaje do niego wszystkie dostępne podmenu.
      *
@@ -23,14 +23,12 @@ public class PasekMenu extends JMenuBar {
      *              jest przekazywana do menu potrzebujących informacji o FEN
      *              lub wykonywanych ruchach
      */
-    public PasekMenu(Gra parent, Board board) {
-        VisualMenu visualMenu = new VisualMenu(parent,board);
+    public MenuBar(Gra parent, Board board) {
+        VisualMenu visualMenu = new VisualMenu(parent);
         FENMenu fenMenu = new FENMenu(parent,board);
-        EngineMenu engineMenu = new EngineMenu(parent, board);
+        EngineMenu engineMenu = new EngineMenu(parent);
         PuzzleMenu puzzlesMenu = new PuzzleMenu(parent);
         UndoButton undobutton = new UndoButton(parent,board);
-
-
 
         add(fenMenu);
         add(visualMenu);

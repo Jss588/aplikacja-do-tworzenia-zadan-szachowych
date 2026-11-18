@@ -102,21 +102,9 @@ public enum PuzzleType {
     private final String displayName;
     private final String description;
 
-    private static final List<PuzzleType> VALUES = List.of(values());
-    private static final int SIZE = VALUES.size();
-    private static final Random random = new Random();
-
     PuzzleType(String displayName, String description) {
         this.displayName = displayName;
         this.description = description;
-    }
-
-    public static PuzzleType randomPuzzleType()  {
-        return VALUES.get(random.nextInt(SIZE));
-    }
-
-    public static List<PuzzleType> getAllPuzzleTypes() {
-        return VALUES;
     }
 
     @Override

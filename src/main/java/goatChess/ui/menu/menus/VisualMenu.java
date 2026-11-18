@@ -19,7 +19,7 @@ public class VisualMenu extends JMenu {
      *              ustawienia menu; nie jest bezpośrednio modyfikowana
      *              przez tę klasę
      */
-    public VisualMenu(Gra parent, Board board) {
+    public VisualMenu(Gra parent) {
         super("Wygląd");
         JCheckBoxMenuItem toggleArrows = new JCheckBoxMenuItem("Pokaż strzałki najlepszych ruchów", true);
         toggleArrows.setSelected(parent.getBoardPanel().getState().isShowArrows());

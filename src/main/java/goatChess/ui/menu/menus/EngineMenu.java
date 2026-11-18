@@ -1,8 +1,6 @@
 package goatChess.ui.menu.menus;
 
-import com.github.bhlangonijr.chesslib.Board;
 import goatChess.Gra;
-import goatChess.data.MoveInfo;
 import goatChess.ui.menu.dialog.EngineSettingsDialog;
 
 import javax.swing.*;
@@ -23,7 +21,7 @@ public class EngineMenu extends JMenu {
      * @param board plansza szachowa używana do pobrania bieżącej pozycji
      *              w notacji FEN i rozpoczęcia analizy najlepszych ruchów
      */
-    public EngineMenu(Gra parent, Board board){
+    public EngineMenu(Gra parent){
         super("Silnik");
         JMenuItem bestMoves = new JMenuItem("Najlepsze posunięcia");
         JMenuItem engineParameters = new JMenuItem("Zmien parametry silnika"); //TODO Wymyśleć lepszą nazwę na to
@@ -31,7 +29,7 @@ public class EngineMenu extends JMenu {
         bestMoves.addActionListener(e -> {
             parent.toggleEnginePanel();
             if (parent.isEnginePanelVisible()) {
-                parent.getBoardPanel().updateBestMovesAsync(board.getFen());
+                parent.getBoardPanel().updateBestMovesAsync();
             }
         });
         engineParameters.addActionListener(e->{

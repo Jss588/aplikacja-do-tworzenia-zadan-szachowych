@@ -11,10 +11,10 @@ import java.util.Random;
 import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
 
-@SuppressWarnings("unused")
 /**
  * Udostępnia narzędzia do losowania pozycji FEN i tworzenia na ich podstawie zadań.
  */
+@SuppressWarnings("unused")
 public class RandomFenGenerator {
     //genetical algorithm parameters
     private static final int POPULATION = 20;

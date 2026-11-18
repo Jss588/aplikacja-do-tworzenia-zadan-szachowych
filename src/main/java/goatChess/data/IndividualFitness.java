@@ -10,11 +10,4 @@ package goatChess.data;
  * niemutowalnych wersji osobnika po mutacji lub ponownej ocenie.</p>
  */
 public record IndividualFitness(String individual, float fitness) {
-    public IndividualFitness newScore(int newScore) {
-        return new IndividualFitness(this.individual, newScore);
-    }
-
-    public IndividualFitness newText(String newText) {
-        return new IndividualFitness(newText, this.fitness);
-    }
 }
