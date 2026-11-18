@@ -15,13 +15,34 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Udostępnia operacje zapisu i odczytu zadań szachowych w formacie CSV.
+ *
+ * <p>Każdy wiersz pliku zawiera kolejno pozycję FEN, sekwencję ruchów,
+ * typy zadania oraz szacowany ranking ELO. W przypadku braku pliku lub
+ * błędu odczytu klasa tworzy losową poprawną pozycję szachową.</p>
+ */
 public class CsvParser {
+    /** Domyślna nazwa pliku, w którym przechowywane są wygenerowane zadania. */
     private static final String GENERATED_PUZZLE_CSV = "generated_puzzles.csv";
 
+    /**
+     * Zapisuje zadanie szachowe w domyślnym pliku CSV.
+     *
+     * @param puzzle zadanie szachowe zawierające pozycję FEN, ruchy, typy
+     *               oraz szacowany ranking ELO
+     */
     public static void saveToFile(Puzzle puzzle){
         saveToFile(puzzle, GENERATED_PUZZLE_CSV);
     }
 
+    /**
+     * Dopisuje zadanie szachowe do wskazanego pliku CSV.
+     *
+     * @param puzzle zadanie szachowe przeznaczone do zapisania
+     * @param filename ścieżka lub nazwa pliku, do którego zostanie dopisany
+     *                 jeden wiersz z zadaniem
+     */
     public static void saveToFile(Puzzle puzzle, String filename) {
         try {
             Path path = Paths.get(filename);
@@ -49,10 +70,25 @@ public class CsvParser {
         }
     }
 
+    /**
+     * Wczytuje wszystkie zadania z domyślnego pliku CSV.
+     *
+     * @return lista poprawnie odczytanych zadań; gdy plik nie istnieje,
+     *         jest pusty albo wystąpi błąd, lista zawiera jedno losowe
+     *         poprawne zadanie
+     */
     public static List<Puzzle> loadAllPuzzles(){
         return loadAllPuzzles(GENERATED_PUZZLE_CSV);
     }
 
+    /**
+     * Wczytuje wszystkie poprawne zadania z określonego pliku CSV.
+     *
+     * @param filename ścieżka lub nazwa pliku zawierającego zadania
+     * @return lista poprawnie odczytanych zadań; gdy plik nie istnieje,
+     *         jest pusty albo wystąpi błąd, lista zawiera jedno losowe
+     *         poprawne zadanie
+     */
     public static List<Puzzle> loadAllPuzzles(String filename){
         try {
             Path path = Paths.get(filename);
@@ -87,10 +123,23 @@ public class CsvParser {
         }
     }
 
+    /**
+     * Wczytuje i usuwa pierwsze zadanie z domyślnego pliku CSV.
+     *
+     * @return pierwsze zadanie zapisane w pliku albo losowe poprawne zadanie,
+     *         gdy plik nie istnieje, jest pusty lub wystąpi błąd
+     */
     public static Puzzle loadPuzzleFromFile(){
         return loadPuzzleFromFile(GENERATED_PUZZLE_CSV);
     }
 
+    /**
+     * Wczytuje i usuwa pierwsze zadanie z określonego pliku CSV.
+     *
+     * @param filename ścieżka lub nazwa pliku zawierającego zadania
+     * @return pierwsze zadanie zapisane w pliku albo losowe poprawne zadanie,
+     *         gdy plik nie istnieje, jest pusty lub wystąpi błąd
+     */
     public static Puzzle loadPuzzleFromFile(String filename) {
         try {
             Path path = Paths.get(filename);
@@ -118,6 +167,14 @@ public class CsvParser {
         }
     }
 
+    /**
+     * Konwertuje pojedynczy wiersz CSV na obiekt zadania szachowego.
+     *
+     * @param csvLine tekst jednego wiersza zawierającego FEN, ruchy, typy
+     *                zadania i ranking ELO rozdzielone średnikami
+     * @return zadanie utworzone z wiersza albo {@code null}, jeżeli wiersz
+     *         ma niepoprawną strukturę
+     */
     private static Puzzle parsePuzzleCsv(String csvLine) {
         String[] parts = csvLine.trim().split(";");
 

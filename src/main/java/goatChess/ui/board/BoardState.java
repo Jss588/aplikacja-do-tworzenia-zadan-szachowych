@@ -10,6 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
 
+/**
+ * Przechowuje stan prezentacji i interakcji z planszą szachową.
+ *
+ * <p>Adnotacje Lombok {@code @Getter} i {@code @Setter} generują publiczne
+ * metody dostępowe dla wszystkich pól tej klasy.</p>
+ */
 @Getter @Setter
 public class BoardState {
     private Square selectedSquare = null;

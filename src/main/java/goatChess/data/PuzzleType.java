@@ -5,6 +5,18 @@ import lombok.Getter;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Typ lub motyw taktyczny przypisywany zadaniu szachowemu.
+ *
+ * <p>Wartości tego enuma są dodawane przez klasyfikatory z pakietu
+ * {@code goatChess.classification}, w szczególności przez
+ * {@code PuzzleClassifier} i klasy wykrywające maty, motywy pozycyjne,
+ * ruchy taktyczne oraz końcówki. {@code CsvParser} zapisuje je w plikach CSV
+ * i odtwarza za pomocą {@code valueOf}, {@code PuzzleChoseDialog} filtruje
+ * nimi zadania w interfejsie, a {@code ChessMotifTester} używa ich do
+ * weryfikacji klasyfikacji. {@code RandomFenGenerator} korzysta z nich przy
+ * tworzeniu metadanych losowych zadań.</p>
+ */
 @Getter
 public enum PuzzleType {
     MATE("Mat", "Zadania skupione wokół matowania króla przeciwnika."),
@@ -90,21 +102,9 @@ public enum PuzzleType {
     private final String displayName;
     private final String description;
 
-    private static final List<PuzzleType> VALUES = List.of(values());
-    private static final int SIZE = VALUES.size();
-    private static final Random random = new Random();
-
     PuzzleType(String displayName, String description) {
         this.displayName = displayName;
         this.description = description;
-    }
-
-    public static PuzzleType randomPuzzleType()  {
-        return VALUES.get(random.nextInt(SIZE));
-    }
-
-    public static List<PuzzleType> getAllPuzzleTypes() {
-        return VALUES;
     }
 
     @Override

@@ -12,6 +12,9 @@ import java.io.*;
 @Getter
 @Setter
 
+/**
+ * Klient uruchamiający silnik Maia3 i komunikujący się z nim przez UCI.
+ */
 public class MaiaClient implements MaiaInterface{
     private Process engineProcess;
     private BufferedReader reader;
@@ -25,10 +28,20 @@ public class MaiaClient implements MaiaInterface{
     public final static Integer ELO_STEP = 100;
     public final static Integer NUM_MAIA_ENGINES = (MAX_MAIA_ELO - MIN_MAIA_ELO) / ELO_STEP + 1; //21 maia engines
 
+    /**
+     * Uruchamia silnik Maia z wybranym poziomem Elo.
+     *
+     * @param elo poziom Elo silnika
+     */
     public MaiaClient(int elo){
         startEngine(elo);
     }
 
+    /**
+     * Uruchamia proces Maia3 i czeka na odpowiedź {@code readyok}.
+     *
+     * @param elo poziom Elo używany przez silnik
+     */
     public void startEngine(int elo) {
         try {
             ProcessBuilder pb = new ProcessBuilder(pythonPath, "-m", "maia3.uci", "--model", "maia3-5m");
@@ -67,6 +80,13 @@ public class MaiaClient implements MaiaInterface{
 
 
 
+    /**
+     * Prosi silnik o najlepszy ruch dla pozycji FEN.
+     *
+     * @param fen pozycja szachowa w formacie FEN
+     * @return najlepszy znaleziony ruch albo {@code null}, jeśli silnik nie zwrócił ruchu
+     * @throws IOException gdy odczyt lub zapis komunikacji z silnikiem się nie powiedzie
+     */
     public MoveInfo getTopMove(String fen) throws IOException {
         while (reader.ready()) {
             reader.readLine();
@@ -116,6 +136,13 @@ public class MaiaClient implements MaiaInterface{
 //        }
 //    }
 
+    /**
+     * Tworzy obiekt ruchu na podstawie czteroznakowej notacji UCI.
+     *
+     * @param moveStr ruch w notacji UCI, np. {@code e2e4}
+     * @param score ocena ruchu
+     * @return obiekt zawierający ruch i ocenę
+     */
     public MoveInfo createMoveInfoFromUci(String moveStr, int score) {
         Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
         Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
@@ -123,6 +150,12 @@ public class MaiaClient implements MaiaInterface{
         return new MoveInfo(move, score);
     }
 
+    /**
+     * Wysyła pojedyncze polecenie do procesu silnika.
+     *
+     * @param command polecenie zgodne z protokołem UCI
+     * @throws IOException gdy zapis do procesu się nie powiedzie
+     */
     public void sendCommand(String command) throws IOException {
         if (writer != null) {
             writer.write(command);
@@ -131,6 +164,9 @@ public class MaiaClient implements MaiaInterface{
         }
     }
 
+    /**
+     * Zatrzymuje silnik Maia i zamyka strumienie wejścia oraz wyjścia.
+     */
     public void stopEngine() {
         try {
             if (writer != null) {

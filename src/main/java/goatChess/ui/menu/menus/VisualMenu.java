@@ -5,8 +5,21 @@ import goatChess.Gra;
 
 import javax.swing.*;
 
+/**
+ * Menu „Wygląd" zawierające ustawienia widoczności strzałek oraz
+ * prędkości animacji wykonywanych ruchów.
+ */
 public class VisualMenu extends JMenu {
-    public VisualMenu(Gra parent, Board board) {
+    /**
+     * Tworzy menu wyglądu i inicjalizuje jego elementy oraz reakcje na wybór.
+     *
+     * @param parent główne okno gry, z którego pobierany jest stan planszy
+     *               i na którym wykonywane są operacje odświeżania interfejsu
+     * @param board plansza szachowa przekazywana jako kontekst wizualnego
+     *              ustawienia menu; nie jest bezpośrednio modyfikowana
+     *              przez tę klasę
+     */
+    public VisualMenu(Gra parent) {
         super("Wygląd");
         JCheckBoxMenuItem toggleArrows = new JCheckBoxMenuItem("Pokaż strzałki najlepszych ruchów", true);
         toggleArrows.setSelected(parent.getBoardPanel().getState().isShowArrows());

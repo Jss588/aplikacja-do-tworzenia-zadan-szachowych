@@ -3,7 +3,22 @@ package goatChess.ui.menu.dialog;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Modalne okno prezentujące wynik rozwiązania zadania szachowego.
+ * W zależności od wyniku wyświetla ikonę informacyjną albo błędu
+ * oraz odpowiedni tekst przycisku.
+ */
 public class PuzzleResultDialog extends JDialog {
+    /**
+     * Tworzy i wyświetla zawartość okna z wynikiem zadania.
+     *
+     * @param parent rodzic okna dialogowego, względem którego okno jest
+     *               pozycjonowane
+     * @param title tytuł wyświetlany na pasku okna
+     * @param message komunikat opisujący rezultat rozwiązania zadania
+     * @param success informacja, czy zadanie zostało rozwiązane poprawnie;
+     *                wpływa na ikonę oraz tekst przycisku
+     */
     public PuzzleResultDialog(Frame parent, String title, String message, boolean success) {
         super(parent, title, true);
 

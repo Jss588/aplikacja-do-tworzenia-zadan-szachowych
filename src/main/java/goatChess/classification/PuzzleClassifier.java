@@ -8,17 +8,32 @@ import goatChess.data.PuzzleType;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Builds board states and combines mate, motif, advantage, and length classifications.
+ */
 public class PuzzleClassifier {
+    /**
+     * Builds the sequence context and combines mate, positional, advantage, and length labels.
+     */
     public static List<PuzzleType> classifyPuzzleTypes(Board board, List<Move> bestMoveSequence, int positionEstimation) {
         List<PuzzleType> puzzleTypeList = new ArrayList<>();
 
-        List<Board> boardStates = generatePuzzleBoardStates(board, bestMoveSequence);
+        List<Board> boardStates = generateBoardStates(board, bestMoveSequence);
         PuzzleSequence puzzleSequence = new PuzzleSequence(boardStates, bestMoveSequence);
 
         MatePuzzleClassifier.classifyMatePuzzle(puzzleSequence, puzzleTypeList);
         PositionalMotifPuzzleClassifier.classifyPositionalMotifPuzzle(puzzleSequence, puzzleTypeList);
         classifyAdvantage(puzzleTypeList, positionEstimation);
 
+        classifyPuzzleLength(bestMoveSequence, puzzleTypeList);
+
+        return puzzleTypeList;
+    }
+
+    /**
+     * Adds a result label based on the length of the mainline sequence.
+     */
+    private static void classifyPuzzleLength(List<Move> bestMoveSequence, List<PuzzleType> puzzleTypeList) {
         int mainlineLength = bestMoveSequence.size() + 1;
         if (mainlineLength == 2) {
             puzzleTypeList.add(PuzzleType.ONE_MOVE);
@@ -29,10 +44,11 @@ public class PuzzleClassifier {
         } else {
             puzzleTypeList.add(PuzzleType.LONG);
         }
-
-        return puzzleTypeList;
     }
 
+    /**
+     * Adds a result label based on the numeric position evaluation thresholds.
+     */
     public static void classifyAdvantage(List<PuzzleType> puzzleTypeList, int positionEstimation) {
         if (positionEstimation > 600) {
             puzzleTypeList.add(PuzzleType.CRUSHING);
@@ -44,7 +60,9 @@ public class PuzzleClassifier {
         }
     }
 
-    @SuppressWarnings("unused")
+    /**
+     * Builds cloned board states before each move except the final move in the supplied sequence.
+     */
     public static List<Board> generateBoardStates(Board board, List<Move> bestMoveSequence) {
         List<Board> boardStates = new ArrayList<>();
         Board currentBoard = board.clone();
@@ -56,18 +74,6 @@ public class PuzzleClassifier {
             boardStates.add(currentBoard.clone());
         }
 
-        return boardStates;
-    }
-
-    private static List<Board> generatePuzzleBoardStates(Board board, List<Move> moves) {
-        List<Board> boardStates = new ArrayList<>();
-        Board currentBoard = board.clone();
-        boardStates.add(currentBoard.clone());
-        for (int i = 0; i < moves.size() - 1; i++) {
-            Move move = moves.get(i);
-            currentBoard.doMove(move);
-            boardStates.add(currentBoard.clone());
-        }
         return boardStates;
     }
 }

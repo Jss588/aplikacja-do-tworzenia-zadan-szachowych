@@ -9,7 +9,13 @@ import java.util.List;
 
 import static goatChess.classification.ChessUtils.*;
 
+/**
+ * Classifies mating sequences and recognizes several named mating patterns.
+ */
 public class MatePuzzleClassifier {
+    /**
+     * Adds mate, mate-length, and the first matching named-mate types to the result list.
+     */
     public static void classifyMatePuzzle(PuzzleSequence puzzleSequence, List<PuzzleType> puzzleTypeList) {
         if (isMateMove(puzzleSequence)) {
             puzzleTypeList.add(PuzzleType.MATE);
@@ -34,6 +40,9 @@ public class MatePuzzleClassifier {
         }
     }
 
+    /**
+     * Maps the number of player moves in a sequence to its mate-length category.
+     */
     private static PuzzleType getMateInXMovesPuzzleType(int size) {
         int numberOfMoves = (size + 1) / 2;
         return switch (numberOfMoves) {
@@ -45,6 +54,9 @@ public class MatePuzzleClassifier {
         };
     }
 
+    /**
+     * Checks whether the final move of the sequence checkmates the defending king.
+     */
     public static boolean isMateMove(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -55,6 +67,9 @@ public class MatePuzzleClassifier {
         return lastBoard.isMated();
     }
 
+    /**
+     * Checks for knight checkmate with every adjacent king square occupied or unavailable.
+     */
     public static boolean isSmotheredMate(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -76,14 +91,19 @@ public class MatePuzzleClassifier {
             return false;
         }
         for (Square square : Square.values()) {
-            if (squareDistance(square, kingSquare) == 1
-                    && finalBoard.getPiece(square) == Piece.NONE) {
+            if (squareDistance(square, kingSquare) == 1 &&
+                    finalBoard.getPiece(square) == Piece.NONE &&
+                    square != Square.NONE
+            ) {
                 return false;
             }
         }
         return !getAttackers(finalBoard, kingSquare, finalBoard.getSideToMove()).isEmpty();
     }
 
+    /**
+     * Checks for checkmate on a back-rank king caused by a back-rank attacker.
+     */
     public static boolean isBackRankMate(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -113,6 +133,9 @@ public class MatePuzzleClassifier {
         return false;
     }
 
+    /**
+     * Checks for the rook-or-queen and knight arrangement characteristic of Anastasia mate.
+     */
     public static boolean isAnastasiaMate(PuzzleSequence puzzleSequence){
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -163,6 +186,9 @@ public class MatePuzzleClassifier {
         return false;
     }
 
+    /**
+     * Checks for a mating rook supported by a nearby knight and pawn hook.
+     */
     public static boolean isHookMate(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -197,6 +223,9 @@ public class MatePuzzleClassifier {
         return false;
     }
 
+    /**
+     * Checks for a mating rook supported by a knight at the characteristic diagonal distance.
+     */
     public static boolean isArabianMate(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -229,6 +258,9 @@ public class MatePuzzleClassifier {
         return false;
     }
 
+    /**
+     * Checks for a two-bishop mating net, optionally allowing the supporting king.
+     */
     public static boolean isBodenMate(PuzzleSequence puzzleSequence, boolean checkForTwoBishopsMate) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();
@@ -287,6 +319,9 @@ public class MatePuzzleClassifier {
         return (b1LeftOfKing && b2NotRightOfKing) || (b1NotLeftOfKing && b2RightOfKing) || (b1RightOfKing && b2NotLeftOfKing) || (b1NotRightOfKing && b2LeftOfKing);
     }
 
+    /**
+     * Checks for the queen-based dovetail mating pattern around a centrally placed king.
+     */
     public static boolean isDoveTailMate(PuzzleSequence puzzleSequence) {
         List<Board> boards = puzzleSequence.boardStates();
         List<Move> moves = puzzleSequence.moveSequence();

@@ -1,5 +1,14 @@
 package goatChess.data;
 
+/**
+ * Statystyki skuteczności rozpoznawania jednego typu zadania szachowego.
+ *
+ * <p>Obiekty są tworzone i aktualizowane przez
+ * {@link goatChess.classification.ChessMotifTester} podczas porównywania
+ * oczekiwanych tagów z wynikami klasyfikacji. Następnie tester wykorzystuje
+ * je do sortowania i drukowania raportu, a metody procentowe służą do
+ * prezentacji skuteczności oraz liczby błędnych klasyfikacji.</p>
+ */
 public record PuzzleTypeStatistic(
         PuzzleType puzzleType,
         int properlyClassified,
@@ -30,7 +39,4 @@ public record PuzzleTypeStatistic(
         return String.format("%.2f%%", calculatePercentage());
     }
 
-    public int getMisclassified() {
-        return allOccurrences - properlyClassified;
-    }
 }

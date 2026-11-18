@@ -12,16 +12,26 @@ import java.util.Random;
 
 import static goatChess.engine.RandomFenGenerator.generateRandomFen;
 
+/**
+ * Wyszukuje pozycję FEN o pożądanych cechach za pomocą algorytmu genetycznego.
+ */
 public class GeneticAlghoritm {
-    private ArrayList<IndividualFitness> population = new ArrayList<>();
-    private ArrayList<String> newPopulation = new ArrayList<>();
+    private final ArrayList<IndividualFitness> population = new ArrayList<>();
+    private final ArrayList<String> newPopulation = new ArrayList<>();
     private final int POPULATION_SIZE = 20;
+    @SuppressWarnings("FieldCanBeLocal")
     private final float MUTATION_CHANCE = 0.15F;
     private final int NEW_POPULATION = 5;
     private final StockfishClient stockfishClient;
+    @SuppressWarnings("FieldCanBeLocal")
     private final int ACCEPTABLE_FITNESS = 10;
     private final Random rand = new Random();
 
+    /**
+     * Tworzy algorytm i inicjalizuje początkową populację losowych pozycji.
+     *
+     * @param stockfishClient klient Stockfish używany do obliczania dopasowania
+     */
     public GeneticAlghoritm(StockfishClient stockfishClient) {
         this.stockfishClient = stockfishClient;
         for (int i = 0; i < POPULATION_SIZE; i++) {
@@ -30,7 +40,12 @@ public class GeneticAlghoritm {
         }
     }
 
-    public String StartAlghoritm() {
+    /**
+     * Wykonuje kolejne generacje aż do znalezienia pozycji o akceptowalnym dopasowaniu.
+     *
+     * @return najlepsza znaleziona pozycja FEN
+     */
+    public String StartAlgorithm() {
         int generation = 0;
         while (true) {
             population.sort(Comparator.comparingDouble(IndividualFitness::fitness));
@@ -49,18 +64,37 @@ public class GeneticAlghoritm {
         }
     }
 
+    /**
+     * Sprawdza, czy zapis FEN zawiera dokładnie jednego białego i jednego czarnego króla.
+     *
+     * @param fen pozycja FEN
+     * @return {@code true}, jeśli pozycja ma dokładnie dwóch królów
+     */
     boolean hasTwoKings(String fen) {
         String p = fen.split(" ")[0];
         return p.length() - p.replace("K", "").length() == 1 &&
                 p.length() - p.replace("k", "").length() == 1; // 1 + 1 = 2
     }
 
+    /**
+     * Oblicza wartość dopasowania na podstawie ocen dwóch najlepszych ruchów.
+     *
+     * @param move0 ocena najlepszego ruchu
+     * @param move1 ocena drugiego ruchu
+     * @return wartość dopasowania; mniejsza oznacza lepszą pozycję
+     */
     public static float fitnessFromLegalPosition(int move0, int move1){
         return Math.min(600.0F,
                 Math.max(move1, 0.0F) +
                         Math.abs(Math.min(0.0F,move0) + Math.abs(1000.0F / (move0 - move1))));
     }
 
+    /**
+     * Ocenia jakość pozycji FEN pod kątem wykorzystania jej w zadaniu szachowym.
+     *
+     * @param fen analizowana pozycja FEN
+     * @return wartość dopasowania pozycji
+     */
     public float FenToFitness(String fen) {
         if (!fen.contains("K") || !fen.contains("k") || !hasTwoKings(fen)) {
             return 1100.0F;
@@ -109,6 +143,13 @@ public class GeneticAlghoritm {
 //        }
     }
 
+    /**
+     * Tworzy potomną pozycję, łącząc losowy fragment planszy dwóch rodziców.
+     *
+     * @param parent1Fen pierwsza pozycja rodzicielska
+     * @param parent2Fen druga pozycja rodzicielska
+     * @return potomna pozycja FEN
+     */
     public String crossoverFen(String parent1Fen, String parent2Fen) {
         String[] ranks1 = parent1Fen.trim().split(" ")[0].split("/");
         String[] ranks2 = parent2Fen.trim().split(" ")[0].split("/");
@@ -135,6 +176,9 @@ public class GeneticAlghoritm {
         return childBoard + " " + activeColor + " - - 0 1";
     }
 
+    /**
+     * Tworzy nową populację potomną na podstawie aktualnej populacji.
+     */
     public void crossOver() {
         newPopulation.clear();
         newPopulation.add(population.get(0).individual());
@@ -151,6 +195,11 @@ public class GeneticAlghoritm {
     }
 
     // wybieram 3 losowych ziutkow z czego najlepszy z nich staje sie rodzicem
+    /**
+     * Wybiera rodzica metodą turniejową spośród losowych osobników.
+     *
+     * @return indeks wybranego osobnika
+     */
     private int selectParent() {
         int tournamentSize = 3;
         int bestIdx = rand.nextInt(POPULATION_SIZE);
@@ -164,6 +213,9 @@ public class GeneticAlghoritm {
         return bestIdx;
     }
 
+    /**
+     * Mutuje część osobników nowej populacji zgodnie z prawdopodobieństwem mutacji.
+     */
     private void mutation() {
         for (int i = 1; i < POPULATION_SIZE - NEW_POPULATION; i++) { //skip index 0 specjalnie
             if (rand.nextFloat() < MUTATION_CHANCE) {
@@ -173,6 +225,12 @@ public class GeneticAlghoritm {
         }
     }
 
+    /**
+     * Losowo zmienia jedno pole planszy, nie zastępując znajdującego się na nim króla.
+     *
+     * @param fen pozycja poddawana mutacji
+     * @return zmodyfikowana pozycja FEN
+     */
     private String mutateFenBoard(String fen) {
         String[] parts = fen.split(" ");
         char[] board = fenToBoard64(parts[0]);
@@ -186,6 +244,12 @@ public class GeneticAlghoritm {
         return board64ToFen(board) + " " + parts[1] + " - - 0 1";
     }
 
+    /**
+     * Rozwija zapis planszy FEN do tablicy 64 pól.
+     *
+     * @param fenBoard część FEN opisująca planszę
+     * @return tablica znaków reprezentująca pola planszy
+     */
     private char[] fenToBoard64(String fenBoard) {
         char[] board = new char[64];
         int idx = 0;
@@ -201,6 +265,12 @@ public class GeneticAlghoritm {
         return board;
     }
 
+    /**
+     * Kompresuje tablicę 64 pól do planszowej części zapisu FEN.
+     *
+     * @param board tablica znaków reprezentująca planszę
+     * @return planszowa część pozycji FEN
+     */
     private String board64ToFen(char[] board) {
         StringBuilder fen = new StringBuilder();
         for (int rank = 0; rank < 8; rank++) {
@@ -223,6 +293,9 @@ public class GeneticAlghoritm {
         return fen.toString();
     }
 
+    /**
+     * Przelicza dopasowanie potomków i uzupełnia populację nowymi losowymi osobnikami.
+     */
     private void nextPopulation() {
         for (int i = 0; i < POPULATION_SIZE - NEW_POPULATION; i++) {
             population.set(i, new IndividualFitness(newPopulation.get(i), FenToFitness(newPopulation.get(i))));

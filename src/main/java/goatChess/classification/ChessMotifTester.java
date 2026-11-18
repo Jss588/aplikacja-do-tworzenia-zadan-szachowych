@@ -1,9 +1,6 @@
 package goatChess.classification;
 
 import com.github.bhlangonijr.chesslib.Board;
-import com.github.bhlangonijr.chesslib.Piece;
-import com.github.bhlangonijr.chesslib.PieceType;
-import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.PuzzleType;
 import goatChess.data.PuzzleTypeStatistic;
@@ -23,16 +20,25 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Loads a tagged puzzle dataset, classifies its positions, and reports classification statistics.
+ */
 public class ChessMotifTester {
     private final String testDatasetPath = System.getenv("TEST_DATASET_PATH");
 
     @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
     private final Map<PuzzleType, String> firstFalsePositiveFenMap = new HashMap<>();
 
+    /**
+     * Starts dataset loading and classification for the configured test dataset.
+     */
     public static void main(String[] args) throws IOException {
         new ChessMotifTester().loadData();
     }
 
+    /**
+     * Validates the dataset configuration, runs classification, and prints aggregate results.
+     */
     public void loadData() throws IOException {
         if (testDatasetPath == null || testDatasetPath.isBlank()) {
             System.out.println("TEST_DATASET_PATH environment variable is not set.");
@@ -52,16 +58,25 @@ public class ChessMotifTester {
         printResults(statistics, summary);
     }
 
+    /**
+     * Reads all dataset rows from the path supplied through the environment.
+     */
     private List<String> readDataset() throws IOException {
         Path path = Paths.get(testDatasetPath);
         return Files.readAllLines(path);
     }
 
+    /**
+     * Starts the Stockfish client used during puzzle classification.
+     */
     private void startStockfish() {
         StockfishClient stockfishClient = new StockfishClient();
         stockfishClient.startEngine();
     }
 
+    /**
+     * Processes up to the configured dataset limit and aggregates row-level outcomes.
+     */
     private ProcessingSummary processDataset(List<String> lines, Map<PuzzleType, PuzzleTypeStatistic> statistics) {
         int testedPuzzles = 0;
         int skippedRows = 0;
@@ -81,6 +96,9 @@ public class ChessMotifTester {
         return new ProcessingSummary(testedPuzzles, skippedRows, unknownTags);
     }
 
+    /**
+     * Parses one dataset row, builds its position, classifies it, and updates statistics.
+     */
     private LineResult processLine(String line, Map<PuzzleType, PuzzleTypeStatistic> statistics) {
         String[] parts = line.split(",", -1);
         if (parts.length < 8 || parts[1].isBlank() || parts[2].isBlank()) {
@@ -120,10 +138,16 @@ public class ChessMotifTester {
         return new LineResult(1, 0, tagResult.unknownTags());
     }
 
+    /**
+     * Splits a whitespace-separated move sequence into non-empty move strings.
+     */
     private List<String> splitMoves(String moveSequence) {
         return Arrays.stream(moveSequence.trim().split("\\s+")).filter(move -> !move.isBlank()).toList();
     }
 
+    /**
+     * Converts dataset motif tags into expected puzzle types and counts unknown tags.
+     */
     private TagResult parseExpectedPuzzleTypes(String puzzleMotifs) {
         Set<PuzzleType> expectedPuzzleTypes = EnumSet.noneOf(PuzzleType.class);
         int unknownTags = 0;
@@ -140,6 +164,9 @@ public class ChessMotifTester {
         return new TagResult(expectedPuzzleTypes, unknownTags);
     }
 
+    /**
+     * Parses and validates a complete legal move sequence from a FEN position.
+     */
     private List<Move> parseMoves(String fen, List<String> moveStrings) {
         Board board = new Board();
         board.loadFromFen(fen);
@@ -157,29 +184,20 @@ public class ChessMotifTester {
         return moves;
     }
 
+    /**
+     * Builds a chess move from UCI coordinates, including an optional promotion piece.
+     */
     private Move parseMove(Board board, String moveString) {
         if (moveString.length() < 4) {
             throw new IllegalArgumentException("Invalid UCI move");
         }
 
-        Square from = Square.fromValue(moveString.substring(0, 2).toUpperCase());
-        Square to = Square.fromValue(moveString.substring(2, 4).toUpperCase());
-        Piece promotion = Piece.NONE;
-
-        if (moveString.length() >= 5) {
-            PieceType promotionType = switch (Character.toLowerCase(moveString.charAt(4))) {
-                case 'q' -> PieceType.QUEEN;
-                case 'r' -> PieceType.ROOK;
-                case 'b' -> PieceType.BISHOP;
-                case 'n' -> PieceType.KNIGHT;
-                default -> throw new IllegalArgumentException("Invalid promotion piece");
-            };
-            promotion = Piece.make(board.getSideToMove(), promotionType);
-        }
-
-        return new Move(from, to, promotion);
+        return ChessUtils.getMoveFromString(moveString, board.getFen());
     }
 
+    /**
+     * Loads a position and applies the first opponent move before classification.
+     */
     private Board createBoardAfterOpponentMove(String fen, Move opponentMove) {
         Board board = new Board();
         board.loadFromFen(fen);
@@ -187,6 +205,9 @@ public class ChessMotifTester {
         return board;
     }
 
+    /**
+     * Updates occurrence, correct classification, and false-positive counters for one puzzle.
+     */
     private void updateStatistics(
             Map<PuzzleType, PuzzleTypeStatistic> statistics,
             Set<PuzzleType> expectedPuzzleTypes,
@@ -230,21 +251,31 @@ public class ChessMotifTester {
         }
     }
 
+    /**
+     * Returns the existing statistic for a type or creates an empty one.
+     */
     private PuzzleTypeStatistic getStatistic(Map<PuzzleType, PuzzleTypeStatistic> statistics, PuzzleType puzzleType) {
         return statistics.computeIfAbsent(puzzleType, type -> new PuzzleTypeStatistic(type, 0, 0, 0, null, null));
     }
 
+    /**
+     * Keeps the first observed FEN while ignoring later occurrences.
+     */
     private String firstFen(String currentFen, String fen) {
         return currentFen == null ? fen : currentFen;
     }
 
+    /**
+     * Prints sorted classification percentages for puzzle types found in the dataset.
+     */
     private void printResults(Map<PuzzleType, PuzzleTypeStatistic> statistics, ProcessingSummary summary) {
         List<PuzzleTypeStatistic> sortedStatistics = statistics.values().stream().sorted(Comparator.comparing(statistic -> statistic.puzzleType().name())).toList();
 
         System.out.println("\nResults for dataset: " + testDatasetPath);
         System.out.println("Przetestowano: " + summary.testedPuzzles() + " | Pominięto: " + summary.skippedRows() + " | Nieznane tagi: " + summary.unknownTags());
 
-        for (PuzzleTypeStatistic statistic : sortedStatistics) {
+        for (PuzzleTypeStatistic statistic : sortedStatistics) //noinspection CommentedOutCode
+        {
             if (statistic.allOccurrences() == 0) continue;
             //if (statistic.getPercentageString().equals("100,00%")) continue; // W celu sprawdzania jakie nie działają
 
@@ -259,15 +290,21 @@ public class ChessMotifTester {
         }
     }
 
+    /** Holds the parsed expected puzzle types and the number of unrecognized dataset tags. */
     private record TagResult(Set<PuzzleType> expectedPuzzleTypes, int unknownTags) {
     }
 
+    /** Summarizes the classification outcome for one processed dataset row. */
     private record LineResult(int testedPuzzles, int skippedRows, int unknownTags) {
+        /**
+         * Creates a line result representing one skipped dataset row.
+         */
         private static LineResult skipped() {
             return new LineResult(0, 1, 0);
         }
     }
 
+    /** Aggregates processed, skipped, and unknown-tag counts for the dataset run. */
     private record ProcessingSummary(int testedPuzzles, int skippedRows, int unknownTags) {
     }
 }

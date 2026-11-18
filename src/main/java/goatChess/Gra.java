@@ -12,7 +12,7 @@ import goatChess.engine.StockfishClient;
 import goatChess.io.CsvParser;
 import goatChess.ui.ColorPalette;
 import goatChess.ui.board.BoardPanel;
-import goatChess.ui.menu.PasekMenu;
+import goatChess.ui.menu.MenuBar;
 import goatChess.ui.menu.dialog.ProfileSelectionDialog;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,6 +28,13 @@ import java.util.Objects;
 
 import static goatChess.engine.MaiaClient.NUM_MAIA_ENGINES;
 
+/**
+ * Główne okno aplikacji Goat Chess oraz koordynator interfejsu gry.
+ *
+ * <p>Klasa tworzy szachownicę, panele interfejsu, menu i połączenie
+ * z silnikiem Stockfish. Udostępnia także operacje związane z prezentacją
+ * analizy silnika oraz ładowaniem zadań szachowych.</p>
+ */
 @Getter
 @Setter
 public class Gra extends JFrame {
@@ -51,6 +58,10 @@ public class Gra extends JFrame {
     private JTextArea engineTextArea;
     private String currentProfileName = "Gracz";
 
+    /**
+     * Tworzy i konfiguruje główne okno aplikacji, uruchamia silnik Stockfish
+     * oraz przygotowuje interfejs użytkownika.
+     */
     public Gra() {
         super("Goat Chess");
 
@@ -67,7 +78,7 @@ public class Gra extends JFrame {
         add(createEnginePanel(), BorderLayout.EAST);
         add(createBottomPanel(), BorderLayout.SOUTH);
 
-        setJMenuBar(new PasekMenu(this, board));
+        setJMenuBar(new MenuBar(this, board));
         configureWindow();
         setVisible(true);
 
@@ -91,6 +102,12 @@ public class Gra extends JFrame {
         }
     }
 
+    /**
+     * Ustawia systemowy wygląd komponentów Swing.
+     *
+     * <p>Jeżeli ustawienie wyglądu zakończy się błędem, wyjątek jest
+     * wypisywany na standardowe wyjście błędów.</p>
+     */
     private static void configureLookAndFeel() {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -98,6 +115,12 @@ public class Gra extends JFrame {
             e.printStackTrace();
         }
     }
+    /**
+     * Tworzy górny panel zawierający informację o stronie wykonującej ruch
+     * oraz aktualną liczbę punktów.
+     *
+     * @return skonfigurowany panel górny
+     */
     private JPanel createTopPanel() {
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setBackground(Color.WHITE);
@@ -120,6 +143,12 @@ public class Gra extends JFrame {
         return topPanel;
     }
 
+    /**
+     * Tworzy panel zawierający szachownicę i umieszcza go w elastycznym
+     * kontenerze korzystającym z układu {@link GridBagLayout}.
+     *
+     * @return panel opakowujący szachownicę
+     */
     private JPanel createBoardPanel() {
         this.boardPanel = new BoardPanel(board, this);
         GridBagConstraints constraints = new GridBagConstraints();
@@ -133,6 +162,11 @@ public class Gra extends JFrame {
         return boardWrapper;
     }
 
+    /**
+     * Tworzy panel wyświetlający analizę silnika Stockfish.
+     *
+     * @return skonfigurowany panel analizy silnika, początkowo niewidoczny
+     */
     private JPanel createEnginePanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setPreferredSize(new Dimension(300, 0));
@@ -164,6 +198,11 @@ public class Gra extends JFrame {
         return panel;
     }
 
+    /**
+     * Tworzy dolny panel z przyciskiem ładowania następnego zadania.
+     *
+     * @return skonfigurowany panel dolny
+     */
     private JPanel createBottomPanel() {
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         bottomPanel.setBackground(ColorPalette.TOP_PANEL_BACKGROUND_COLOR);
@@ -182,6 +221,9 @@ public class Gra extends JFrame {
         return bottomPanel;
     }
 
+    /**
+     * Ustawia rozmiar, minimalny rozmiar, położenie i operację zamknięcia okna.
+     */
     private void configureWindow() {
         pack();
         setSize(850, 850);
@@ -190,6 +232,10 @@ public class Gra extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
+    /**
+     * Odświeża informację o stronie wykonującej ruch oraz wyświetlany wynik
+     * profilu użytkownika.
+     */
     public void updateInfoPanel() {
         Side side = board.getSideToMove();
         infoLabel.setText("Ruch: " + (side == Side.WHITE ? "Białe" : "Czarne"));
@@ -208,16 +254,31 @@ public class Gra extends JFrame {
         }
     }
 
+    /**
+     * Przełącza widoczność panelu analizy silnika i odświeża układ okna.
+     */
     public void toggleEnginePanel() {
         enginePanel.setVisible(!enginePanel.isVisible());
         revalidate();
         repaint();
     }
 
+    /**
+     * Sprawdza, czy panel analizy silnika jest aktualnie widoczny.
+     *
+     * @return {@code true}, gdy panel istnieje i jest widoczny;
+     *         w przeciwnym razie {@code false}
+     */
     public boolean isEnginePanelVisible() {
         return enginePanel != null && enginePanel.isVisible();
     }
 
+    /**
+     * Wyświetla w panelu analizę ruchów zwróconą przez silnik.
+     *
+     * @param infos lista informacji o ruchach; każdy element może zawierać
+     *              ruch oraz jego ocenę w centypionach, a element pusty jest pomijany
+     */
     public void updateEnginePanel(java.util.List<goatChess.data.MoveInfo> infos) {
         if (!isEnginePanelVisible()) return;
         StringBuilder sb = new StringBuilder();
@@ -240,6 +301,14 @@ public class Gra extends JFrame {
     }
 
 
+    /**
+     * Formatuje ocenę silnika do postaci wyniku pozycyjnego albo mata.
+     *
+     * @param eval ocena pozycji zwrócona przez silnik, wyrażona w centypionach
+     *             lub w specjalnym zakresie wartości oznaczającym mata
+     * @return tekstowa reprezentacja oceny, na przykład {@code "0.35"}
+     *         dla oceny pozycyjnej albo {@code "#3"} dla mata
+     */
     public static String formatEngineEval(int eval) {
         if (eval > Integer.MAX_VALUE - 1000) {
             int movesToMate = Integer.MAX_VALUE - eval;
@@ -252,6 +321,16 @@ public class Gra extends JFrame {
         }
     }
 
+    /**
+     * Zamienia ruch biblioteki chesslib na uproszczoną notację szachową
+     * używaną w panelu analizy.
+     *
+     * @param board aktualna pozycja szachowa, potrzebna do rozpoznania figury
+     *              i możliwych konfliktów notacji
+     * @param move ruch, który ma zostać zapisany w notacji
+     * @return tekst ruchu w uproszczonej notacji algebraicznej albo pusty tekst,
+     *         gdy parametr {@code move} ma wartość {@code null}
+     */
     public static String fixNotation(Board board, Move move) {
         if (move == null) return "";
 
@@ -308,6 +387,10 @@ public class Gra extends JFrame {
 
         return sb.toString();
     }
+    /**
+     * Uruchamia domyślną generację zadań szachowych z użyciem jednego
+     * pomocniczego silnika Stockfish.
+     */
     public static void generateMultiplePuzzles() {
         if (START_MAIA_ENGINES) {
             startMaiaEngines();
@@ -319,6 +402,13 @@ public class Gra extends JFrame {
         }
     }
 
+    /**
+     * Uruchamia równoległą generację określonej liczby zadań szachowych.
+     *
+     * @param threadCount maksymalna liczba używanych silników i zadań roboczych;
+     *                    wartość jest ograniczana do liczby dostępnych klientów
+     * @param puzzleCount całkowita liczba zadań do wygenerowania
+     */
     public static void generateMultiplePuzzles(int threadCount, int puzzleCount) {
         if (START_MAIA_ENGINES) {
             startMaiaEngines();
@@ -340,6 +430,9 @@ public class Gra extends JFrame {
         }
     }
 
+    /**
+     * Tworzy klientów silnika Maia dla kolejnych poziomów rankingowych.
+     */
     private static void startMaiaEngines() {
         for (int i = 0; i < NUM_MAIA_ENGINES; i++) {
             int rating = 600 + (i * 100);
@@ -347,10 +440,20 @@ public class Gra extends JFrame {
         }
     }
 
+    /**
+     * Uruchamia tworzenie głównego okna na wątku obsługi zdarzeń Swing.
+     *
+     * @param args argumenty przekazane do programu z wiersza poleceń;
+     *             nie są używane
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(Gra::new);
     }
 
+    /**
+     * Ładuje obrazy wszystkich białych i czarnych figur z zasobów aplikacji
+     * i zapisuje je w mapie używanej przez interfejs.
+     */
     private static void loadPiecesImages() {
         try {
             String[] pieces = {"wp", "bp", "wr", "br", "wn", "bn", "wb", "bb", "wq", "bq", "wk", "bk"};
@@ -366,6 +469,12 @@ public class Gra extends JFrame {
         }
     }
 
+    /**
+     * Ładuje zadanie do panelu szachownicy i resetuje stan rozwiązywania.
+     *
+     * @param puzzle zadanie zawierające pozycję początkową w formacie FEN
+     *               oraz dane potrzebne do jego rozwiązania
+     */
     public void loadPuzzle(Puzzle puzzle) {
         this.boardPanel.getState().setSelectedSquare(null);
         this.boardPanel.getState().setCheckSquare(null);
@@ -378,7 +487,7 @@ public class Gra extends JFrame {
         this.boardPanel.getState().setCurrentPuzzle(puzzle);
         this.boardPanel.loadFromFenAndUpdate(puzzle.FEN());
         updateInfoPanel();
-        this.boardPanel.updateBestMovesAsync(puzzle.FEN());
+        this.boardPanel.updateBestMovesAsync();
         this.boardPanel.repaint();
     }
 }

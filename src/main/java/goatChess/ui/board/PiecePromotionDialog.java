@@ -10,9 +10,18 @@ import javax.swing.border.Border;
 import java.awt.*;
 
 @Getter
+/**
+ * Modalne okno wyboru figury, na którą ma zostać zamieniony promowany pionek.
+ */
 public class PiecePromotionDialog extends JDialog {
     private Piece promotedPiece = null;
 
+    /**
+     * Tworzy dialog z figurami dostępnymi dla wskazanej strony.
+     *
+     * @param parent okno nadrzędne, względem którego dialog zostanie wyśrodkowany
+     * @param side strona wykonująca promocję; decyduje o kolorze prezentowanych figur
+     */
     public PiecePromotionDialog(Frame parent, Side side) {
         super(parent, "Promocja pionka", true);
         JPanel panel = new JPanel(new GridLayout(1, 4, 10, 10));

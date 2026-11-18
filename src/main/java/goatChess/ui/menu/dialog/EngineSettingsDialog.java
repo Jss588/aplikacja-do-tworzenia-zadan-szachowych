@@ -5,10 +5,22 @@ import goatChess.ui.board.BoardPanel;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Modalne okno konfiguracji parametrów analizy silnika szachowego.
+ * Pozwala ustawić głębokość analizy oraz liczbę najlepszych linii ruchów.
+ */
 public class EngineSettingsDialog extends JDialog {
     private final BoardPanel boardPanel;
     private final JSpinner depthSpinner;
     private final JSpinner movesSpinner;
+    /**
+     * Tworzy okno ustawień silnika na podstawie bieżącego panelu szachownicy.
+     *
+     * @param parent rodzic okna dialogowego, względem którego okno jest
+     *               pozycjonowane
+     * @param boardPanel panel szachownicy, którego ustawienia silnika zostaną
+     *                   zmodyfikowane po zapisaniu formularza
+     */
     public EngineSettingsDialog(Frame parent, BoardPanel boardPanel) {
         super(parent, "Ustawienia silnika", true);
         this.boardPanel = boardPanel;
@@ -55,6 +67,13 @@ public class EngineSettingsDialog extends JDialog {
         setResizable(false);
     }
 
+    /**
+     * Odczytuje wartości z formularza, zapisuje je w panelu szachownicy
+     * i uruchamia asynchroniczną aktualizację najlepszych ruchów.
+     *
+     * Metoda nie przyjmuje parametrów ani nie zwraca wartości; jej wynikiem
+     * jest zapis ustawień silnika i zamknięcie okna dialogowego.
+     */
     private void saveSettings() {
         int newDepth = (int) depthSpinner.getValue();
         int newMovesCount = (int) movesSpinner.getValue();
@@ -62,7 +81,7 @@ public class EngineSettingsDialog extends JDialog {
         boardPanel.setENGINE_DEPTH(newDepth);
         boardPanel.setNUMBER_OF_BEST_MOVES(newMovesCount);
 
-        boardPanel.updateBestMovesAsync(boardPanel.getBoard().getFen());
+        boardPanel.updateBestMovesAsync();
 
         dispose();
     }

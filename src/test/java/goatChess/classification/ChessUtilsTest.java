@@ -1,6 +1,7 @@
 package goatChess.classification;
 
 import com.github.bhlangonijr.chesslib.Board;
+import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.Square;
 import org.junit.jupiter.api.Test;
 
@@ -38,5 +39,14 @@ class ChessUtilsTest {
         assertTrue(opponentAttackedSquares.contains(Square.F5));
         assertFalse(opponentAttackedSquares.contains(Square.D3));
         assertFalse(opponentAttackedSquares.contains(Square.F3));
+    }
+
+    @Test
+    void testGetSideFromFen() {
+        String fenWhite = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+        String fenBlack = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1";
+
+        assertEquals(Side.WHITE, ChessUtils.getSideFromFen(fenWhite));
+        assertEquals(Side.BLACK, ChessUtils.getSideFromFen(fenBlack));
     }
 }

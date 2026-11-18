@@ -3,21 +3,23 @@ package goatChess.engine;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
-import goatChess.classification.PuzzleClassifier;
 import goatChess.data.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
 import static goatChess.engine.MaiaClient.*;
 
+/**
+ * Udostępnia narzędzia do losowania pozycji FEN i tworzenia na ich podstawie zadań.
+ */
+@SuppressWarnings("unused")
 public class RandomFenGenerator {
     //genetical algorithm parameters
     private static final int POPULATION = 20;
     private static final double MUTATION_PROBABILITY = 0.9;
-    private static double CROSS_OVER_PROBABILITY = 0.85;
+    private static final double CROSS_OVER_PROBABILITY = 0.85;
 
     //FEN generation parameters
     private static final String[] pieces = {"P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"};
@@ -34,11 +36,19 @@ public class RandomFenGenerator {
     private static final int MINIMUM_PUZZLE_MOVES = 2;
     private static final String[] PIECES_EXCEPT_KINGS = {"Q", "R", "B", "N", "P", "q", "r", "b", "n", "p"};
 
+    /**
+     * Resetuje znaczniki używane podczas rozmieszczania królów w losowanej pozycji.
+     */
     public static void resetKingPlacement() {
         blackKingPlaced = false;
         whiteKingPlaced = false;
     }
 
+    /**
+     * Rozgrywa losową liczbę legalnych ruchów od pozycji początkowej.
+     *
+     * @return pozycja końcowa losowej partii w formacie FEN
+     */
     public static String generateFenListFromGame(){
         Board board = new Board();
         Random random = new Random();
@@ -54,6 +64,11 @@ public class RandomFenGenerator {
        return board.getFen();
     }
 
+    /**
+     * Tworzy losową pozycję FEN z losowo rozmieszczonymi figurami.
+     *
+     * @return wygenerowana pozycja FEN
+     */
     public static String generateRandomFen() {
         Random rand = new Random();
         StringBuilder fen = new StringBuilder();
@@ -95,11 +110,17 @@ public class RandomFenGenerator {
 
 
 
+    /**
+     * Losuje i filtruje pozycje, aż znajdzie legalną pozycję zawierającą zadanie szachowe.
+     *
+     * @param stockfish klient Stockfish używany do oceny ruchów
+     * @return wygenerowane zadanie wraz z rozwiązaniem, typem i szacowanym Elo
+     */
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
         Board board = new Board();
         while(true){
             GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
-            String fen = alghoritm.StartAlghoritm();
+            String fen = alghoritm.StartAlgorithm();
             try {
                 board.loadFromFen(fen);
 
@@ -125,7 +146,6 @@ public class RandomFenGenerator {
                 List<Move> correctMoveSequence = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.sequence() : null;
                 int positionEstimation = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.positionEstimation() : 0;
 
-
                 if (correctMoveSequence == null) continue;
                 int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
 
@@ -138,11 +158,19 @@ public class RandomFenGenerator {
         }
     }
 
+    /**
+     * Analizuje pozycję i buduje sekwencję najlepszych ruchów tworzących zadanie.
+     *
+     * @param stockfish klient silnika używany do analizy
+     * @param board plansza z analizowaną pozycją
+     * @return sekwencja ruchów i ocena pozycji albo {@code null}, gdy pozycja nie jest zadaniem
+     */
     private static MoveSequenceAndEstimation isAPuzzle(StockfishClient stockfish, Board board) {
         Board tempBoard = board.clone();
         List<Move> correctMoveSequence = new java.util.ArrayList<>();
         boolean endOfPuzzle = false;
         int positionAdvantage = 0;
+        //noinspection ConstantValue
         while (!endOfPuzzle) {
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
             if (moves == null || moves[0] == null || moves[1] == null) {
@@ -156,15 +184,10 @@ public class RandomFenGenerator {
                 int score1 = moves[0].score();
                 int score2 = moves[1].score();
                 //TODO zobaczyc o co chodzi czy jest w ogole potrzebne?
-                if ((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100)) {
-                } else {
+                if (!((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100))) {
                     if (Math.abs(score1 - score2) < MOVES_CP_DIFFERENCE) {
                         endOfPuzzle = true;
                     }
-
-//                    if (score2 > MIN_SECOND_MOVE_CP_VALUE) {
-//                        endOfPuzzle = true;
-//                    }
                 }
             }
             if (endOfPuzzle) {
@@ -179,7 +202,7 @@ public class RandomFenGenerator {
 
             Move opponentMove = moves[0].responseMove();
             if (opponentMove == null) {
-                return correctMoveSequence.subList(0, correctMoveSequence.size());
+                return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size()), positionAdvantage);
             }
 
             correctMoveSequence.add(opponentMove);
@@ -189,11 +212,19 @@ public class RandomFenGenerator {
         return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
     }
 
+    /**
+     * Szacuje poziom Elo zadania na podstawie pierwszego poprawnego ruchu i klientów Maia.
+     *
+     * @param fen pozycja początkowa zadania
+     * @param correctMoveSequence poprawna sekwencja ruchów
+     * @return szacowany poziom Elo
+     */
     private static int estimatePuzzleRating(String fen, List<Move> correctMoveSequence) { //TODO: Add more sophisticated rating estimation based on Maia3 engine analysis of the entire move sequence, not just the first move
         if (Gra.maiaClients == null || Gra.maiaClients.length == 0) {
             return MIN_MAIA_ELO;
         }
 
+        //noinspection SynchronizeOnNonFinalField
         synchronized (Gra.maiaClients) {
             try {
                 for (int i = 0; i < Gra.maiaClients.length; i++) {
