@@ -10,7 +10,20 @@ import goatChess.ui.menu.dialog.PuzzleChoseDialog;
 
 import javax.swing.*;
 
+/**
+ * Menu operacji związanych z zapisem FEN, pozycjami szachowymi
+ * oraz wyborem i prezentacją zadań.
+ */
 public class FENMenu extends JMenu {
+    /**
+     * Tworzy menu FEN i zarejestrowane działania do wczytywania pozycji,
+     * wyświetlania notacji, losowania zadania oraz wyboru parametrów.
+     *
+     * @param parent główne okno gry pełniące rolę rodzica dialogów
+     *               i dostępu do bieżącego stanu panelu planszy
+     * @param board plansza szachowa, na której wczytywana jest pozycja FEN
+     *              oraz z której odczytywana jest aktualna pozycja i materiał
+     */
     public FENMenu(Gra parent, Board board){
         super("FEN");
         JMenuItem loadFEN = new JMenuItem("Wczytaj pozycję FEN");
