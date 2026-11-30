@@ -28,8 +28,8 @@ out/
 #Generated_puzzles
 generated_puzzles.csv
 #Benchmark
-benchmark/results/
-benchmark/cp.txt
-benchmark_puzzles.csv
+benchmark
 #Profiles
 profiles.txt
+
+diagrams
