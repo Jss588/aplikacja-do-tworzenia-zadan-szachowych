@@ -1,5 +1,6 @@
 package goatChess.engine;
 
+import goatChess.benchmark.MetricsContext;
 import goatChess.data.MoveInfo;
 
 import java.io.IOException;
@@ -25,6 +26,7 @@ public class MaiaClientProxy implements MaiaInterface{
      */
     private void initialization(){
         if(maiaClient == null){
+            MetricsContext.current().markMaiaColdStart();
             maiaClient = new MaiaClient(elo);
         }
     }

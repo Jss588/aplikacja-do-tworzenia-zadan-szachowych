@@ -3,6 +3,11 @@ package goatChess.engine;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
+import goatChess.benchmark.MetricsContext;
+import goatChess.benchmark.PipelineStage;
+import goatChess.benchmark.PuzzleMetrics;
+import goatChess.benchmark.RejectReason;
+import goatChess.benchmark.StageTimer;
 import goatChess.data.*;
 
 import java.util.List;
@@ -117,45 +122,74 @@ public class RandomFenGenerator {
      * @return wygenerowane zadanie wraz z rozwiązaniem, typem i szacowanym Elo
      */
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
-        Board board = new Board();
-        while(true){
-            GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
-            String fen = alghoritm.StartAlgorithm();
-            try {
-                board.loadFromFen(fen);
+        PuzzleMetrics metrics = MetricsContext.current();
+        long totalStart = StageTimer.start();
+        try {
+            Board board = new Board();
+            while(true){
+                metrics.checkDeadline();
+                long gaStart = StageTimer.start();
+                GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
+                String fen = alghoritm.StartAlgorithm();
+                StageTimer.stop(PipelineStage.GA, gaStart);
+                metrics.incrementGaRuns();
+                long validationStart = StageTimer.start();
+                try {
+                    board.loadFromFen(fen);
 
-                if (!fen.contains("K") || !fen.contains("k")) continue;
+                    if (!fen.contains("K") || !fen.contains("k")) { reject(RejectReason.NO_KING, validationStart); continue; }
 
-                boolean sideToMoveChecked = board.isKingAttacked();
+                    boolean sideToMoveChecked = board.isKingAttacked();
 
-                board.setSideToMove(board.getSideToMove().flip());
-                boolean opponentChecked = board.isKingAttacked();
-                board.setSideToMove(board.getSideToMove().flip());
+                    board.setSideToMove(board.getSideToMove().flip());
+                    boolean opponentChecked = board.isKingAttacked();
+                    board.setSideToMove(board.getSideToMove().flip());
 
-                if (sideToMoveChecked && opponentChecked) continue;
-                if (opponentChecked) continue;
+                    if (sideToMoveChecked && opponentChecked) { reject(RejectReason.OPPONENT_IN_CHECK, validationStart); continue; }
+                    if (opponentChecked) { reject(RejectReason.OPPONENT_IN_CHECK, validationStart); continue; }
 
-                List<Move> legalMoves = board.legalMoves();
-                if (legalMoves.size() < MINIMUM_PUZZLE_MOVES) continue;
-                boolean hasLegalMoves = !board.legalMoves().isEmpty();
+                    List<Move> legalMoves = board.legalMoves();
+                    if (legalMoves.size() < MINIMUM_PUZZLE_MOVES) { reject(RejectReason.TOO_FEW_MOVES, validationStart); continue; }
+                    boolean hasLegalMoves = !board.legalMoves().isEmpty();
 
-                if (sideToMoveChecked && !hasLegalMoves) continue;
-                if (!sideToMoveChecked && !hasLegalMoves) continue;
+                    if (sideToMoveChecked && !hasLegalMoves) { reject(RejectReason.NO_LEGAL_MOVES, validationStart); continue; }
+                    if (!sideToMoveChecked && !hasLegalMoves) { reject(RejectReason.NO_LEGAL_MOVES, validationStart); continue; }
+                    StageTimer.stop(PipelineStage.VALIDATION, validationStart);
+                    validationStart = 0;
 
-                MoveSequenceAndEstimation moveSequenceAndEstimation = isAPuzzle(stockfish, board);
-                List<Move> correctMoveSequence = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.sequence() : null;
-                int positionEstimation = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.positionEstimation() : 0;
+                    long isAPuzzleStart = StageTimer.start();
+                    MoveSequenceAndEstimation moveSequenceAndEstimation = isAPuzzle(stockfish, board);
+                    StageTimer.stop(PipelineStage.IS_A_PUZZLE, isAPuzzleStart);
+                    List<Move> correctMoveSequence = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.sequence() : null;
+                    int positionEstimation = moveSequenceAndEstimation != null ? moveSequenceAndEstimation.positionEstimation() : 0;
 
-                if (correctMoveSequence == null) continue;
-                int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
+                    if (correctMoveSequence == null) { metrics.reject(RejectReason.NOT_A_PUZZLE); continue; }
+                    int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
 
-                List<PuzzleType> puzzleTypeList = classifyPuzzleTypes(board, correctMoveSequence, positionEstimation);
-                System.out.println(new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo));
-                return new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
+                    List<PuzzleType> puzzleTypeList = classifyPuzzleTypes(board, correctMoveSequence, positionEstimation);
+                    Puzzle puzzle = new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
+                    System.out.println(puzzle);
+                    metrics.recordPuzzle(puzzle);
+                    return puzzle;
 
-            } catch (Exception ignored) {
+                } catch (Exception ignored) {
+                    if (validationStart != 0) {
+                        StageTimer.stop(PipelineStage.VALIDATION, validationStart);
+                    }
+                    metrics.reject(RejectReason.EXCEPTION);
+                }
             }
+        } finally {
+            StageTimer.stop(PipelineStage.TOTAL, totalStart);
         }
+    }
+
+    /**
+     * Zamyka pomiar walidacji i zlicza odrzucenie kandydata (benchmark).
+     */
+    private static void reject(RejectReason reason, long validationStart) {
+        StageTimer.stop(PipelineStage.VALIDATION, validationStart);
+        MetricsContext.current().reject(reason);
     }
 
     /**
@@ -172,6 +206,7 @@ public class RandomFenGenerator {
         int positionAdvantage = 0;
         //noinspection ConstantValue
         while (!endOfPuzzle) {
+            MetricsContext.current().incrementIsAPuzzleEngineCalls();
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
             if (moves == null || moves[0] == null || moves[1] == null) {
                 endOfPuzzle = true;
@@ -224,11 +259,17 @@ public class RandomFenGenerator {
             return MIN_MAIA_ELO;
         }
 
+        PuzzleMetrics metrics = MetricsContext.current();
+        long lockWaitStart = StageTimer.start();
         //noinspection SynchronizeOnNonFinalField
         synchronized (Gra.maiaClients) {
+            StageTimer.stop(PipelineStage.MAIA_LOCK_WAIT, lockWaitStart);
+            long ratingStart = StageTimer.start();
+            int queries = 0;
             try {
                 for (int i = 0; i < Gra.maiaClients.length; i++) {
                     if (Gra.maiaClients[i] != null) {
+                        queries = i + 1;
                         MoveInfo maiaMove = Gra.maiaClients[i].getTopMove(fen);
 
                         if (maiaMove != null && maiaMove.move().equals(correctMoveSequence.get(0))) {
@@ -238,6 +279,11 @@ public class RandomFenGenerator {
                 }
             } catch (Exception e) {
                 System.err.println("Error while communicating with Maia3 engine: " + e.getMessage());
+                // Elo 2700 z powodu awarii Maii nie jest prawdziwym wynikiem; benchmark odfiltruje ten wiersz
+                metrics.setStatus("maia_error");
+            } finally {
+                StageTimer.stop(PipelineStage.MAIA_RATING, ratingStart);
+                metrics.setMaiaQueries(queries);
             }
         }
 

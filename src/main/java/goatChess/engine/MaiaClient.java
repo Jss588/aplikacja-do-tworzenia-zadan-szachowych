@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 
 @Getter
 @Setter
@@ -47,9 +48,13 @@ public class MaiaClient implements MaiaInterface{
             ProcessBuilder pb = new ProcessBuilder(pythonPath, "-m", "maia3.uci", "--model", "maia3-5m");
             pb.redirectErrorStream(true);
 
+            // proces Pythona ma pisać w UTF-8 niezależnie od strony kodowej konsoli Windows
+            pb.environment().put("PYTHONUTF8", "1");
+            pb.environment().put("PYTHONIOENCODING", "utf-8");
+
             engineProcess = pb.start();
-            reader = new BufferedReader(new InputStreamReader(engineProcess.getInputStream()));
-            writer = new BufferedWriter(new OutputStreamWriter(engineProcess.getOutputStream()));
+            reader = new BufferedReader(new InputStreamReader(engineProcess.getInputStream(), StandardCharsets.UTF_8));
+            writer = new BufferedWriter(new OutputStreamWriter(engineProcess.getOutputStream(), StandardCharsets.UTF_8));
 
             sendCommand("uci");
             sendCommand("setoption name Elo value " + elo);
@@ -73,9 +78,17 @@ public class MaiaClient implements MaiaInterface{
                 throw new IOException("Maia engine did not respond with 'readyok' during startup.");
             }
         }
-        catch (IOException e){
-            System.out.println("Error starting Maia engine: " + e.getMessage());
+        catch (IOException | RuntimeException e){
+            System.out.println("Error starting Maia engine (PYTHON_PATH=" + pythonPath + "): " + e.getMessage());
+            reader = null;
         }
+    }
+
+    /**
+     * @return {@code true}, jeśli proces Maia wystartował i odpowiedział {@code readyok}
+     */
+    public boolean isRunning() {
+        return reader != null && engineProcess != null && engineProcess.isAlive();
     }
 
 
@@ -88,6 +101,9 @@ public class MaiaClient implements MaiaInterface{
      * @throws IOException gdy odczyt lub zapis komunikacji z silnikiem się nie powiedzie
      */
     public MoveInfo getTopMove(String fen) throws IOException {
+        if (reader == null) {
+            throw new IOException("Silnik Maia nie został uruchomiony (sprawdź zmienną PYTHON_PATH)");
+        }
         while (reader.ready()) {
             reader.readLine();
         }
