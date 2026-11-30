@@ -2,6 +2,8 @@ package goatChess.classification;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.benchmark.PipelineStage;
+import goatChess.benchmark.StageTimer;
 import goatChess.data.PuzzleSequence;
 import goatChess.data.PuzzleType;
 
@@ -16,17 +18,28 @@ public class PuzzleClassifier {
      * Builds the sequence context and combines mate, positional, advantage, and length labels.
      */
     public static List<PuzzleType> classifyPuzzleTypes(Board board, List<Move> bestMoveSequence, int positionEstimation) {
+        long totalStart = StageTimer.start();
         List<PuzzleType> puzzleTypeList = new ArrayList<>();
 
+        long otherStart = StageTimer.start();
         List<Board> boardStates = generateBoardStates(board, bestMoveSequence);
         PuzzleSequence puzzleSequence = new PuzzleSequence(boardStates, bestMoveSequence);
+        StageTimer.stop(PipelineStage.CLASSIFICATION_OTHER, otherStart);
 
+        long mateStart = StageTimer.start();
         MatePuzzleClassifier.classifyMatePuzzle(puzzleSequence, puzzleTypeList);
+        StageTimer.stop(PipelineStage.CLASSIFICATION_MATE, mateStart);
+
+        long positionalStart = StageTimer.start();
         PositionalMotifPuzzleClassifier.classifyPositionalMotifPuzzle(puzzleSequence, puzzleTypeList);
+        StageTimer.stop(PipelineStage.CLASSIFICATION_POSITIONAL, positionalStart);
+
+        otherStart = StageTimer.start();
         classifyAdvantage(puzzleTypeList, positionEstimation);
-
         classifyPuzzleLength(bestMoveSequence, puzzleTypeList);
+        StageTimer.stop(PipelineStage.CLASSIFICATION_OTHER, otherStart);
 
+        StageTimer.stop(PipelineStage.CLASSIFICATION, totalStart);
         return puzzleTypeList;
     }
 

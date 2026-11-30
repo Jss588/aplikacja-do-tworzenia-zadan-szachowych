@@ -1,5 +1,7 @@
 package goatChess.engine;
 
+import goatChess.benchmark.PipelineStage;
+import goatChess.benchmark.StageTimer;
 import goatChess.data.Puzzle;
 import goatChess.io.CsvParser;
 
@@ -38,7 +40,7 @@ public class PuzzleWorker extends SwingWorker<List<Puzzle>, String> {
             Puzzle puzzle = RandomFenGenerator.generateRandomValidFen(stockfish);
 
             generatedFens.add(puzzle);
-            CsvParser.saveToFile(puzzle);
+            StageTimer.time(PipelineStage.CSV_SAVE, () -> CsvParser.saveToFile(puzzle));
 
             System.out.println("Wygenerowano " + (i + 1) + "/" + numberOfFens);
         }
