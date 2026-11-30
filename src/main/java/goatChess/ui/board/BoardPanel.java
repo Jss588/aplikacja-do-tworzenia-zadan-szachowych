@@ -317,12 +317,8 @@ public class BoardPanel extends JPanel {
 
     /**
      * Zleca odroczoną analizę pozycji, resetując licznik opóźnienia debounce.
-     *
-     * @param fenToAnalyze pozycja FEN przeznaczona do analizy po upływie opóźnienia
      */
     public void updateBestMovesAsync() {
-        // Debouncing: jeśli timer już odlicza, to resetujemy go od nowa.
-        // Silnik wystartuje dopiero, gdy użytkownik przestanie szybko zmieniać pozycję na planszy.
         if (engineUpdateTimer == null) {
             engineUpdateTimer = new Timer(250, e -> startEngineAnalysis(board.getFen()));
             engineUpdateTimer.setRepeats(false);
@@ -337,9 +333,7 @@ public class BoardPanel extends JPanel {
      */
     private void startEngineAnalysis(String fenToAnalyze) {
         if (currentWorker != null && !currentWorker.isDone()) {
-            // Zamiast niszczyć wątek (i potok), prosimy silnik o łagodne przerwanie pracy
             goatChess.Gra.stockfish.stopSearch();
-            // Przez to używamy 'false', żeby nie rzucać brutalnego Thread.interrupt()
             currentWorker.cancel(false);
         }
 

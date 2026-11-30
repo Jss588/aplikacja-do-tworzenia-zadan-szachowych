@@ -9,10 +9,10 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
 
-@Getter
 /**
  * Modalne okno wyboru figury, na którą ma zostać zamieniony promowany pionek.
  */
+@Getter
 public class PiecePromotionDialog extends JDialog {
     private Piece promotedPiece = null;
 

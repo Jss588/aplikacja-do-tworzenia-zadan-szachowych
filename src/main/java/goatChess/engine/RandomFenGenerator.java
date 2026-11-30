@@ -269,14 +269,12 @@ public class RandomFenGenerator {
                 }
             } catch (Exception e) {
                 System.err.println("Error while communicating with Maia3 engine: " + e.getMessage());
-                // Elo 2700 z powodu awarii Maii nie jest prawdziwym wynikiem; benchmark odfiltruje ten wiersz
                 metrics.setStatus("maia_error");
             } finally {
                 StageTimer.stop(PipelineStage.MAIA_RATING, ratingStart);
                 metrics.setMaiaQueries(queries);
             }
         }
-
         return COMPUTER_PUZZLE_ELO; // Default rating if no Maia3 engine found the correct move
     }
 }

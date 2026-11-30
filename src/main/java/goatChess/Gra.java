@@ -65,7 +65,6 @@ public class Gra extends JFrame {
     public Gra() {
         super("Goat Chess");
 
-
         configureLookAndFeel();
         stockfish.startEngine();
         loadPiecesImages();
@@ -82,7 +81,6 @@ public class Gra extends JFrame {
         configureWindow();
         setVisible(true);
 
-
         ProfileSelectionDialog dialog = new ProfileSelectionDialog(null);
         dialog.setVisible(true);
 
@@ -95,7 +93,6 @@ public class Gra extends JFrame {
         currentProfileName = profileName;
         boardPanel.getState().setScore(profileScore);
         updateInfoPanel();
-
 
         if (GENERATE_PUZZLES) {
             generateMultiplePuzzles();

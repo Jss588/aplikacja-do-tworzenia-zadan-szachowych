@@ -12,6 +12,7 @@ import java.awt.*;
  * Pozwala określić liczbę zadań i wątków używanych przez generator.
  */
 public class PuzzleGenerationDialog extends JDialog {
+    public static final int DEFAULT_THREADS = 4;
     private int numberOfPuzzles = 10;
     private int numberOfThreads = 2;
     private boolean confirmed = false;
@@ -41,8 +42,7 @@ public class PuzzleGenerationDialog extends JDialog {
         JLabel threadsLabel = new JLabel("Liczba wątków:");
         threadsLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
 
-        int availableCores = Math.max(1, Runtime.getRuntime().availableProcessors() - 1);
-        JSpinner threadsSpinner = new JSpinner(new SpinnerNumberModel(availableCores, 1, 32, 1));
+        JSpinner threadsSpinner = new JSpinner(new SpinnerNumberModel(DEFAULT_THREADS, 1, 32, 1));
         styleSpinner(threadsSpinner);
 
         formPanel.add(puzzlesLabel);

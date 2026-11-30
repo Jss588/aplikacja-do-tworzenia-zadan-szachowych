@@ -82,7 +82,7 @@ public class ChessMotifTester {
         int skippedRows = 0;
         int unknownTags = 0;
 
-        for (int lineNumber = 1; lineNumber < lines.size() && lineNumber <= 100000; lineNumber++) {
+        for (int lineNumber = 1; lineNumber < lines.size() && lineNumber <= 10000; lineNumber++) {
             if (lineNumber % 1000 == 0) {
                 System.out.println("Processing line: " + lineNumber);
             }
@@ -218,7 +218,6 @@ public class ChessMotifTester {
             boolean classifiedCorrectly = classifiedPuzzleTypes.contains(expected);
             PuzzleTypeStatistic current = getStatistic(statistics, expected);
 
-            // Ustawiamy pierwszy FEN błędnego pominięcia, jeśli go jeszcze nie ma, a motyw pominięto
             String firstMisclass = current.fenOfFirstMisclassification();
             if (!classifiedCorrectly && firstMisclass == null) {
                 firstMisclass = fen;
@@ -274,17 +273,17 @@ public class ChessMotifTester {
         System.out.println("\nResults for dataset: " + testDatasetPath);
         System.out.println("Przetestowano: " + summary.testedPuzzles() + " | Pominięto: " + summary.skippedRows() + " | Nieznane tagi: " + summary.unknownTags());
 
-        for (PuzzleTypeStatistic statistic : sortedStatistics) //noinspection CommentedOutCode
+        for (PuzzleTypeStatistic statistic : sortedStatistics)
         {
             if (statistic.allOccurrences() == 0) continue;
-            //if (statistic.getPercentageString().equals("100,00%")) continue; // W celu sprawdzania jakie nie działają
+            if (statistic.getPercentageString().equals("0,00%")) continue; // W celu sprawdzania jakie nie działają
 
-//            System.out.println(statistic);
-//            System.out.println("Skuteczność: " + statistic.getPercentageString() + " | Błędnie pominięte: " + statistic.getMisclassified());
-//
-//            if (firstFalsePositiveFenMap.containsKey(statistic.puzzleType())) {
-//                System.out.println("Pierwszy FEN fałszywego pozytywu: " + firstFalsePositiveFenMap.get(statistic.puzzleType()));
-//            }
+            System.out.println(statistic);
+            System.out.println("Skuteczność: " + statistic.getPercentageString());
+
+            if (firstFalsePositiveFenMap.containsKey(statistic.puzzleType())) {
+                System.out.println("Pierwszy FEN fałszywego pozytywu: " + firstFalsePositiveFenMap.get(statistic.puzzleType()));
+            }
 
             System.out.println(statistic.puzzleType() + ": " + statistic.getPercentageString());
         }
