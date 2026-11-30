@@ -119,21 +119,14 @@ public class GeneticAlghoritm {
         if (!fen.contains("K") || !fen.contains("k") || !hasTwoKings(fen)) {
             return 1100.0F;
         }
-        // pionki na ostatniej linii i pierwszej
         String[] ranks = fen.trim().split(" ")[0].split("/");
         if (ranks[0].contains("P") || ranks[0].contains("p") ||
                 ranks[7].contains("P") || ranks[7].contains("p")) {
             return 1100.0F;
         }
 
-       // try {
             Board board = new Board();
             board.loadFromFen(fen);
-
-            //TODO jest duzo zadan gdzie jestesmy szachowani czy my sie tym przejmujemy?
-//            if (board.isKingAttacked()) {
-//                return 1000.0F;
-//            }
 
             board.setSideToMove(board.getSideToMove().flip());
             boolean opponentChecked = board.isKingAttacked();
@@ -148,19 +141,12 @@ public class GeneticAlghoritm {
             if (legalMoves.size() == 1) return 800.0F;
 
             MoveInfo[] moves = stockfishClient.getBestMoves(fen, FITNESS_DEPTH, 2);
-          //  if (moves == null || moves.length < 2) return 1100.0F;
 
             if (moves[0].score().equals(moves[1].score())) {
                 return 700.0F;
             }
 
             return fitnessFromLegalPosition(moves[0].score(), moves[1].score());
-//            return Math.min(600.0F,
-//                    Math.max(moves[1].score(), 0.0F) +
-//                            Math.abs(Math.min(0.0F, moves[0].score()) + Math.abs(1000.0F / (moves[0].score() - moves[1].score()))));
-//        } catch (Exception e) {
-//            return 1100.0F;
-//        }
     }
 
     /**
