@@ -2,6 +2,8 @@ package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.benchmark.MetricsContext;
+import goatChess.benchmark.PuzzleMetrics;
 import goatChess.data.IndividualFitness;
 import goatChess.data.MoveInfo;
 
@@ -18,13 +20,14 @@ import static goatChess.engine.RandomFenGenerator.generateRandomFen;
 public class GeneticAlghoritm {
     private final ArrayList<IndividualFitness> population = new ArrayList<>();
     private final ArrayList<String> newPopulation = new ArrayList<>();
-    private final int POPULATION_SIZE = 20;
-    @SuppressWarnings("FieldCanBeLocal")
-    private final float MUTATION_CHANCE = 0.15F;
-    private final int NEW_POPULATION = 5;
+    private static final int POPULATION_SIZE = 20;
+    private static final float MUTATION_CHANCE = 0.15F;
+    private static final int NEW_POPULATION = 5;
     private final StockfishClient stockfishClient;
-    @SuppressWarnings("FieldCanBeLocal")
-    private final int ACCEPTABLE_FITNESS = 10;
+    private static final int ACCEPTABLE_FITNESS = 10;
+    private static final int FITNESS_DEPTH = 8;
+    /** Wyłącza wypisywanie każdej generacji (benchmark), bo {@code println} zawyża czas AG. */
+    private static volatile boolean quiet = false;
     private final Random rand = new Random();
 
     /**
@@ -46,14 +49,21 @@ public class GeneticAlghoritm {
      * @return najlepsza znaleziona pozycja FEN
      */
     public String StartAlgorithm() {
+        PuzzleMetrics metrics = MetricsContext.current();
         int generation = 0;
         while (true) {
+            metrics.checkDeadline();
             population.sort(Comparator.comparingDouble(IndividualFitness::fitness));
-            System.out.println("Generacja " + generation + " | Najlepszy fitness: " + population.get(0).fitness());
+            if (!quiet) {
+                System.out.println("Generacja " + generation + " | Najlepszy fitness: " + population.get(0).fitness());
+            }
 
             if (population.get(0).fitness() < ACCEPTABLE_FITNESS) {
-                System.out.println(population.get(0).individual());
+                if (!quiet) {
+                    System.out.println(population.get(0).individual());
+                }
               //  return "7N/3b3B/8/4K3/8/3R1Pnk/1n4b1/2q2R2 w - - 0 1";
+                metrics.recordGaGenerations(generation);
                 return population.get(0).individual();
             }
 
@@ -62,6 +72,15 @@ public class GeneticAlghoritm {
             nextPopulation();
             generation++;
         }
+    }
+
+    /**
+     * Włącza lub wyłącza wypisywanie postępu algorytmu na konsolę.
+     *
+     * @param quiet {@code true}, aby nie wypisywać generacji
+     */
+    public static void setQuiet(boolean quiet) {
+        GeneticAlghoritm.quiet = quiet;
     }
 
     /**
@@ -96,6 +115,7 @@ public class GeneticAlghoritm {
      * @return wartość dopasowania pozycji
      */
     public float FenToFitness(String fen) {
+        MetricsContext.current().incrementFitnessEvaluations();
         if (!fen.contains("K") || !fen.contains("k") || !hasTwoKings(fen)) {
             return 1100.0F;
         }
@@ -127,7 +147,7 @@ public class GeneticAlghoritm {
             if (legalMoves.isEmpty()) return 900.0F;
             if (legalMoves.size() == 1) return 800.0F;
 
-            MoveInfo[] moves = stockfishClient.getBestMoves(fen, 8, 2);
+            MoveInfo[] moves = stockfishClient.getBestMoves(fen, FITNESS_DEPTH, 2);
           //  if (moves == null || moves.length < 2) return 1100.0F;
 
             if (moves[0].score().equals(moves[1].score())) {
