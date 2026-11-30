@@ -86,6 +86,26 @@ public class RandomFenGenerator {
         return fen.toString();
     }
 
+    public static Puzzle generateRandomValidCustomFen(StockfishClient stockfish, Map<Piece, Integer> pieceConfig) {
+        Board board = new Board();
+        while (true) {
+            GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish, pieceConfig);
+            String fen = alghoritm.StartAlghoritm();
+            board.loadFromFen(fen);
+            List<Move> correctMoveSequence = isAPuzzle(stockfish, board);
+
+            if (correctMoveSequence == null) {
+                continue;
+            }
+            int estimatedElo = estimatePuzzleRating(fen, correctMoveSequence);
+
+            List<PuzzleType> puzzleTypeList = PuzzleClassifier.classifyPuzzleTypes(board, correctMoveSequence, 100);
+            Puzzle result = new Puzzle(fen, correctMoveSequence, puzzleTypeList, estimatedElo);
+            System.out.println(result);
+            return result;
+        }
+    }
+
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
         Board board = new Board();
         while(true){

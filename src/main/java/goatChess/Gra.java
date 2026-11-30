@@ -5,10 +5,7 @@ import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.Puzzle;
-import goatChess.engine.MaiaClientProxy;
-import goatChess.engine.MaiaInterface;
-import goatChess.engine.PuzzleWorker;
-import goatChess.engine.StockfishClient;
+import goatChess.engine.*;
 import goatChess.io.CsvParser;
 import goatChess.ui.ColorPalette;
 import goatChess.ui.board.BoardPanel;
@@ -32,7 +29,7 @@ import static goatChess.engine.MaiaClient.NUM_MAIA_ENGINES;
 @Setter
 public class Gra extends JFrame {
     public static final Map<Piece, Image> pieceImages = new HashMap<>();
-    public static final Map<Piece, Integer> customPieces = new HashMap<>();
+    public static Map<Piece, Integer> customPieces = new HashMap<>();
 
     public Board board;
     private BoardPanel boardPanel;
@@ -321,12 +318,13 @@ public class Gra extends JFrame {
         }
     }
 
-    public static void generateMultiplePuzzles(int threadCount, int puzzleCount) {
+    public static void generateMultiplePuzzles(int threadCount, int puzzleCount, Map<Piece, Integer> customConfig, CustomPositionGenerator.EndgamePreset preset) {
         if (START_MAIA_ENGINES) {
             startMaiaEngines();
         }
-        int actualThreads = Math.min(threadCount, puzzleStockfish.length);
+        Gra.customPieces = customConfig;
 
+        int actualThreads = Math.min(threadCount, puzzleStockfish.length);
         int basePuzzlesPerThread = puzzleCount / actualThreads;
         int remainder = puzzleCount % actualThreads;
 
@@ -335,9 +333,8 @@ public class Gra extends JFrame {
             puzzleStockfish[i].startEngine();
 
             int countForThisThread = basePuzzlesPerThread + (i < remainder ? 1 : 0);
-
             if (countForThisThread > 0) {
-                new PuzzleWorker(puzzleStockfish[i], countForThisThread).execute();
+                new PuzzleWorker(puzzleStockfish[i], countForThisThread, customConfig, preset).execute();
             }
         }
     }

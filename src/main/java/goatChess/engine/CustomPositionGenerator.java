@@ -5,7 +5,55 @@ import java.util.*;
 
 public class CustomPositionGenerator {
 
+    public enum EndgamePreset {
+        NONE("Brak"),
+        PAWN("Pionkówka"),
+        KNIGHT("Skoczkówka"),
+        BISHOP("Gońcówka"),
+        ROOK("Wieżówka"),
+        QUEEN("Hetmanówka");
 
+        private final String label;
+
+        EndgamePreset(String label) {
+            this.label = label;
+        }
+
+        public String getLabel() {
+            return label;
+        }
+    }
+
+
+    public static Map<Piece, Integer> generatePresetConfig(EndgamePreset preset) {
+        Random rand = new Random();
+        Map<Piece, Integer> config = new HashMap<>();
+
+        config.put(Piece.WHITE_PAWN, rand.nextInt(8) + 1);
+        config.put(Piece.BLACK_PAWN, rand.nextInt(8) + 1);
+
+        switch (preset) {
+            case KNIGHT -> {
+                config.put(Piece.WHITE_KNIGHT, rand.nextInt(2) + 1);
+                config.put(Piece.BLACK_KNIGHT, rand.nextInt(2) + 1);
+            }
+            case BISHOP -> {
+                config.put(Piece.WHITE_BISHOP, rand.nextInt(2) + 1);
+                config.put(Piece.BLACK_BISHOP, rand.nextInt(2) + 1);
+            }
+            case ROOK -> {
+                config.put(Piece.WHITE_ROOK, rand.nextInt(2) + 1);
+                config.put(Piece.BLACK_ROOK, rand.nextInt(2) + 1);
+            }
+            case QUEEN -> {
+                config.put(Piece.WHITE_QUEEN, 1);
+                config.put(Piece.BLACK_QUEEN, 1);
+            }
+            case PAWN, NONE -> {
+            }
+        }
+        return config;
+    }
     public static String generateCustomFen(Map<Piece, Integer> config) {
         Random rand = new Random();
 

@@ -2,6 +2,7 @@ package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Piece;
 import goatChess.data.Puzzle;
+import goatChess.engine.CustomPositionGenerator.EndgamePreset;
 import goatChess.io.CsvParser;
 
 import javax.swing.SwingWorker;
@@ -12,9 +13,18 @@ import java.util.Map;
 public class PuzzleWorker extends SwingWorker<List<Puzzle>, String> {
     private final StockfishClient stockfish;
     private final int numberOfFens;
+    private final Map<Piece, Integer> customConfig;
+    private final EndgamePreset preset;
+
     public PuzzleWorker(StockfishClient stockfish, int numberOfFens) {
+        this(stockfish, numberOfFens, null, EndgamePreset.NONE);
+    }
+
+    public PuzzleWorker(StockfishClient stockfish, int numberOfFens, Map<Piece, Integer> customConfig, EndgamePreset preset) {
         this.stockfish = stockfish;
         this.numberOfFens = numberOfFens;
+        this.customConfig = customConfig;
+        this.preset = preset != null ? preset : EndgamePreset.NONE;
     }
 
     @Override
@@ -22,7 +32,16 @@ public class PuzzleWorker extends SwingWorker<List<Puzzle>, String> {
         List<Puzzle> generatedFens = new ArrayList<>();
 
         for (int i = 0; i < numberOfFens; i++) {
-            Puzzle puzzle = RandomFenGenerator.generateRandomValidCustomFen(stockfish);
+            Puzzle puzzle;
+
+            if (preset != EndgamePreset.NONE) {
+                Map<Piece, Integer> presetConfig = CustomPositionGenerator.generatePresetConfig(preset);
+                puzzle = RandomFenGenerator.generateRandomValidCustomFen(stockfish, presetConfig);
+            } else if (customConfig != null) {
+                puzzle = RandomFenGenerator.generateRandomValidCustomFen(stockfish, customConfig);
+            } else {
+                puzzle = RandomFenGenerator.generateRandomValidFen(stockfish);
+            }
 
             generatedFens.add(puzzle);
             CsvParser.saveToFile(puzzle);
