@@ -254,7 +254,7 @@ public class RandomFenGenerator {
      * @param correctMoveSequence poprawna sekwencja ruchów
      * @return szacowany poziom Elo
      */
-    private static int estimatePuzzleRating(String fen, List<Move> correctMoveSequence) { //TODO: Add more sophisticated rating estimation based on Maia3 engine analysis of the entire move sequence, not just the first move
+    private static int estimatePuzzleRating(String fen, List<Move> correctMoveSequence) {
         if (Gra.maiaClients == null || Gra.maiaClients.length == 0) {
             return MIN_MAIA_ELO;
         }
