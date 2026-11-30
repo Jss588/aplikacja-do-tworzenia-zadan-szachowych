@@ -1,6 +1,7 @@
 package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Board;
+import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.benchmark.MetricsContext;
 import goatChess.benchmark.PuzzleMetrics;
@@ -10,8 +11,10 @@ import goatChess.data.MoveInfo;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
+import static goatChess.engine.CustomPositionGenerator.generateCustomFen;
 import static goatChess.engine.RandomFenGenerator.generateRandomFen;
 
 /**
@@ -29,6 +32,11 @@ public class GeneticAlghoritm {
     /** Wyłącza wypisywanie każdej generacji (benchmark), bo {@code println} zawyża czas AG. */
     private static volatile boolean quiet = false;
     private final Random rand = new Random();
+    /**
+     * Konfiguracja figur dla nowych losowych osobników albo {@code null},
+     * gdy pozycje mają być losowane bez ograniczeń.
+     */
+    private final Map<Piece, Integer> pieceConfig;
 
     /**
      * Tworzy algorytm i inicjalizuje początkową populację losowych pozycji.
@@ -36,11 +44,33 @@ public class GeneticAlghoritm {
      * @param stockfishClient klient Stockfish używany do obliczania dopasowania
      */
     public GeneticAlghoritm(StockfishClient stockfishClient) {
+        this(stockfishClient, null);
+    }
+
+    /**
+     * Tworzy algorytm, którego populacja początkowa (oraz osobniki dolosowywane
+     * w kolejnych generacjach) zawiera zadany zestaw figur.
+     *
+     * @param stockfishClient klient Stockfish używany do obliczania dopasowania
+     * @param pieceConfig liczba figur każdego rodzaju (bez królów, które są dodawane zawsze);
+     *                    {@code null} oznacza pozycje w pełni losowe
+     */
+    public GeneticAlghoritm(StockfishClient stockfishClient, Map<Piece, Integer> pieceConfig) {
         this.stockfishClient = stockfishClient;
+        this.pieceConfig = pieceConfig;
         for (int i = 0; i < POPULATION_SIZE; i++) {
-            String randomFen = generateRandomFen();
+            String randomFen = newRandomIndividual();
             population.add(new IndividualFitness(randomFen, FenToFitness(randomFen)));
         }
+    }
+
+    /**
+     * Losuje nowego osobnika zgodnie z trybem algorytmu.
+     *
+     * @return pozycja FEN z zadanym zestawem figur albo w pełni losowa
+     */
+    private String newRandomIndividual() {
+        return pieceConfig != null ? generateCustomFen(pieceConfig) : generateRandomFen();
     }
 
     /**
@@ -307,7 +337,7 @@ public class GeneticAlghoritm {
             population.set(i, new IndividualFitness(newPopulation.get(i), FenToFitness(newPopulation.get(i))));
         }
         for (int i = POPULATION_SIZE - NEW_POPULATION; i < POPULATION_SIZE; i++){
-            String fen = generateRandomFen();
+            String fen = newRandomIndividual();
             population.set(i, new IndividualFitness(fen, FenToFitness(fen)));
         }
     }

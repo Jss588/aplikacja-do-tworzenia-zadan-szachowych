@@ -1,6 +1,7 @@
 package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Board;
+import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
 import goatChess.benchmark.MetricsContext;
@@ -12,6 +13,7 @@ import goatChess.data.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import static goatChess.classification.PuzzleClassifier.classifyPuzzleTypes;
@@ -123,6 +125,18 @@ public class RandomFenGenerator {
      * @return wygenerowane zadanie wraz z rozwiązaniem, typem i szacowanym Elo
      */
     public static Puzzle generateRandomValidFen(StockfishClient stockfish) {
+        return generateRandomValidFen(stockfish, null);
+    }
+
+    /**
+     * Generuje zadanie, którego pozycja startowa jest budowana z zadanego zestawu figur.
+     * Pozycja przechodzi tę samą walidację i weryfikację co w trybie losowym.
+     *
+     * @param stockfish klient Stockfish używany do oceny ruchów
+     * @param pieceConfig liczba figur każdego rodzaju (bez królów); {@code null} oznacza pozycje w pełni losowe
+     * @return wygenerowane zadanie wraz z rozwiązaniem, typem i szacowanym Elo
+     */
+    public static Puzzle generateRandomValidFen(StockfishClient stockfish, Map<Piece, Integer> pieceConfig) {
         PuzzleMetrics metrics = MetricsContext.current();
         long totalStart = StageTimer.start();
         try {
@@ -130,7 +144,7 @@ public class RandomFenGenerator {
             while(true){
                 metrics.checkDeadline();
                 long gaStart = StageTimer.start();
-                GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish);
+                GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish, pieceConfig);
                 String fen = alghoritm.StartAlgorithm();
                 StageTimer.stop(PipelineStage.GA, gaStart);
                 metrics.incrementGaRuns();

@@ -5,16 +5,15 @@ import goatChess.ui.menu.dialog.PuzzleGenerationDialog;
 
 import javax.swing.*;
 
-import static goatChess.Gra.generateMultiplePuzzles;
-
 /**
  * Menu obsługujące generowanie nowych zadań szachowych.
  */
 public class PuzzleMenu extends JMenu {
     /**
      * Tworzy menu zadań i uruchamia dialog konfiguracyjny generowania.
-     * Po potwierdzeniu wygenerowane zostanie wskazana liczba zadań
-     * przy użyciu zadanej liczby wątków.
+     * Po potwierdzeniu wygenerowana zostanie wskazana liczba zadań
+     * przy użyciu zadanej liczby wątków, z wybranym zestawem figur
+     * lub presetem końcówki.
      *
      * @param parent główne okno gry pełniące rolę rodzica dialogu
      *               oraz kontekstu generowania zadań
@@ -28,15 +27,12 @@ public class PuzzleMenu extends JMenu {
             dialog.setVisible(true);
 
             if (dialog.isConfirmed()) {
-                int puzzlesCount = dialog.getNumberOfPuzzles();
-                int threadsCount = dialog.getNumberOfThreads();
-
-                JOptionPane.showMessageDialog(parent,
-                        "Rozpoczęto generowanie " + puzzlesCount + " zadań przy użyciu " + threadsCount + " wątków.",
-                        "Generator",
-                        JOptionPane.INFORMATION_MESSAGE);
-
-                generateMultiplePuzzles(threadsCount, puzzlesCount);
+                Gra.generateMultiplePuzzles(
+                        dialog.getNumberOfThreads(),
+                        dialog.getNumberOfPuzzles(),
+                        dialog.getCustomPieceConfig(),
+                        dialog.getSelectedPreset()
+                );
             }
         });
 

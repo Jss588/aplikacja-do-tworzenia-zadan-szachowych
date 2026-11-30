@@ -5,10 +5,7 @@ import com.github.bhlangonijr.chesslib.Piece;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.data.Puzzle;
-import goatChess.engine.MaiaClientProxy;
-import goatChess.engine.MaiaInterface;
-import goatChess.engine.PuzzleWorker;
-import goatChess.engine.StockfishClient;
+import goatChess.engine.*;
 import goatChess.io.CsvParser;
 import goatChess.ui.ColorPalette;
 import goatChess.ui.board.BoardPanel;
@@ -39,6 +36,7 @@ import static goatChess.engine.MaiaClient.NUM_MAIA_ENGINES;
 @Setter
 public class Gra extends JFrame {
     public static final Map<Piece, Image> pieceImages = new HashMap<>();
+
     public Board board;
     private BoardPanel boardPanel;
     public static final int BOARD_SIZE = 8;
@@ -309,10 +307,10 @@ public class Gra extends JFrame {
     public static String formatEngineEval(int eval) {
         if (eval > Integer.MAX_VALUE - 1000) {
             int movesToMate = Integer.MAX_VALUE - eval;
-            return "#" + movesToMate;
+            return "#" + Math.max(1,movesToMate);
         } else if (eval < Integer.MIN_VALUE + 1000) {
             int movesToMate = Integer.MIN_VALUE +eval;
-            return "#" + movesToMate;
+            return "#" + Math.max(1,movesToMate);
         } else {
             return String.format("%.2f", eval / 100.0);
         }
@@ -400,18 +398,33 @@ public class Gra extends JFrame {
     }
 
     /**
-     * Uruchamia równoległą generację określonej liczby zadań szachowych.
+     * Uruchamia równoległą generację określonej liczby zadań szachowych
+     * z w pełni losowych pozycji.
      *
      * @param threadCount maksymalna liczba używanych silników i zadań roboczych;
      *                    wartość jest ograniczana do liczby dostępnych klientów
      * @param puzzleCount całkowita liczba zadań do wygenerowania
      */
     public static void generateMultiplePuzzles(int threadCount, int puzzleCount) {
+        generateMultiplePuzzles(threadCount, puzzleCount, null, CustomPositionGenerator.EndgamePreset.NONE);
+    }
+
+    /**
+     * Uruchamia równoległą generację określonej liczby zadań szachowych
+     * z zadanym zestawem figur albo presetem końcówki.
+     *
+     * @param threadCount maksymalna liczba używanych silników i zadań roboczych;
+     *                    wartość jest ograniczana do liczby dostępnych klientów
+     * @param puzzleCount całkowita liczba zadań do wygenerowania
+     * @param customConfig własny zestaw figur (bez królów) albo {@code null}, gdy pozycje mają być losowe
+     * @param preset preset końcówki; ma pierwszeństwo przed {@code customConfig}
+     */
+    public static void generateMultiplePuzzles(int threadCount, int puzzleCount, Map<Piece, Integer> customConfig, CustomPositionGenerator.EndgamePreset preset) {
         if (START_MAIA_ENGINES) {
             startMaiaEngines();
         }
-        int actualThreads = Math.min(threadCount, puzzleStockfish.length);
 
+        int actualThreads = Math.min(threadCount, puzzleStockfish.length);
         int basePuzzlesPerThread = puzzleCount / actualThreads;
         int remainder = puzzleCount % actualThreads;
 
@@ -420,9 +433,8 @@ public class Gra extends JFrame {
             puzzleStockfish[i].startEngine();
 
             int countForThisThread = basePuzzlesPerThread + (i < remainder ? 1 : 0);
-
             if (countForThisThread > 0) {
-                new PuzzleWorker(puzzleStockfish[i], countForThisThread).execute();
+                new PuzzleWorker(puzzleStockfish[i], countForThisThread, customConfig, preset).execute();
             }
         }
     }
