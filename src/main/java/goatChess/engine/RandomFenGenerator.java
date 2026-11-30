@@ -10,6 +10,7 @@ import goatChess.benchmark.RejectReason;
 import goatChess.benchmark.StageTimer;
 import goatChess.data.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -201,50 +202,39 @@ public class RandomFenGenerator {
      */
     private static MoveSequenceAndEstimation isAPuzzle(StockfishClient stockfish, Board board) {
         Board tempBoard = board.clone();
-        List<Move> correctMoveSequence = new java.util.ArrayList<>();
-        boolean endOfPuzzle = false;
+        List<Move> correctMoveSequence = new ArrayList<>();
         int positionAdvantage = 0;
-        //noinspection ConstantValue
-        while (!endOfPuzzle) {
+        while (true) {
             MetricsContext.current().incrementIsAPuzzleEngineCalls();
             MoveInfoAndResponse[] moves = stockfish.getTwoBestMovesWithResponses(tempBoard.getFen(), DEPTH);
-            if (moves == null || moves[0] == null || moves[1] == null) {
-                endOfPuzzle = true;
-            } else {
-                positionAdvantage = moves[0].score();
-                if (moves[0].score() == Integer.MAX_VALUE && moves[1].score() == Integer.MAX_VALUE) {
-                    endOfPuzzle = true;
-                }
+            boolean hasTwoMoves = moves != null && moves[0] != null && moves[1] != null;
+            if (hasTwoMoves) positionAdvantage = moves[0].score();
 
-                int score1 = moves[0].score();
-                int score2 = moves[1].score();
-
-                if (!((score2 < -10000 && score1 > -100) || (score1 > 10000 && score2 < 100))) {
-                    if (Math.abs(score1 - score2) < MOVES_CP_DIFFERENCE) {
-                        endOfPuzzle = true;
-                    }
-                }
-            }
-            if (endOfPuzzle) {
-                if (!correctMoveSequence.isEmpty()) {
-                    return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
-                }
-                return null;
+            if (!hasTwoMoves || !hasUniqueBestMove(moves[0].score(), moves[1].score())) {
+                if (correctMoveSequence.isEmpty()) return null;
+                // ostatnia odpowiedź przeciwnika nie ma już jednoznacznej kontynuacji, więc nie należy do rozwiązania
+                correctMoveSequence.remove(correctMoveSequence.size() - 1);
+                return new MoveSequenceAndEstimation(correctMoveSequence, positionAdvantage);
             }
 
             correctMoveSequence.add(moves[0].move());
             tempBoard.doMove(moves[0].move());
 
             Move opponentMove = moves[0].responseMove();
-            if (opponentMove == null) {
-                return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size()), positionAdvantage);
-            }
-
+            if (opponentMove == null) return new MoveSequenceAndEstimation(correctMoveSequence, positionAdvantage);
             correctMoveSequence.add(opponentMove);
             tempBoard.doMove(opponentMove);
         }
+    }
 
-        return new MoveSequenceAndEstimation(correctMoveSequence.subList(0, correctMoveSequence.size() - 1), positionAdvantage);
+    /**
+     * Sprawdza, czy najlepszy ruch jest wyraźnie lepszy od drugiego (jedyny ruch matujący,
+     * jedyna obrona przed matem albo różnica co najmniej {@link #MOVES_CP_DIFFERENCE} cp).
+     */
+    private static boolean hasUniqueBestMove(int score1, int score2) {
+        boolean onlyMoveAvoidsMate = score2 < -10000 && score1 > -100;
+        boolean onlyMoveMates = score1 > 10000 && score2 < 100;
+        return onlyMoveAvoidsMate || onlyMoveMates || Math.abs(score1 - score2) >= MOVES_CP_DIFFERENCE;
     }
 
     /**
