@@ -3,6 +3,7 @@ package goatChess.io;
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
 import goatChess.Gra;
+import goatChess.classification.ChessUtils;
 import goatChess.data.Puzzle;
 import goatChess.data.PuzzleType;
 import goatChess.engine.RandomFenGenerator;
@@ -194,10 +195,7 @@ public class CsvParser {
         for (String moveStr : moveParts) {
             if (moveStr.trim().isEmpty()) continue;
             try {
-                Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
-                Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
-                Move move = new Move(from, to);
-                moveSequence.add(move);
+                moveSequence.add(ChessUtils.getMoveFromString(moveStr, fen));
             } catch (Exception e) {
                 System.err.println("Skipped invalid move: " + moveStr);
             }
