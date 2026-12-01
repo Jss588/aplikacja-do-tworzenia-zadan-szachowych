@@ -224,9 +224,8 @@ public class RandomFenGenerator {
             boolean hasTwoMoves = moves != null && moves[0] != null && moves[1] != null;
             if (hasTwoMoves) positionAdvantage = moves[0].score();
 
-            if (!hasTwoMoves || !hasUniqueBestMove(moves[0].score(), moves[1].score())) {
+            if (!hasTwoMoves || hasUniqueBestMove(moves[0].score(), moves[1].score())) {
                 if (correctMoveSequence.isEmpty()) return null;
-                // ostatnia odpowiedź przeciwnika nie ma już jednoznacznej kontynuacji, więc nie należy do rozwiązania
                 correctMoveSequence.remove(correctMoveSequence.size() - 1);
                 return new MoveSequenceAndEstimation(correctMoveSequence, positionAdvantage);
             }
@@ -242,13 +241,10 @@ public class RandomFenGenerator {
     }
 
     /**
-     * Sprawdza, czy najlepszy ruch jest wyraźnie lepszy od drugiego (jedyny ruch matujący,
-     * jedyna obrona przed matem albo różnica co najmniej {@link #MOVES_CP_DIFFERENCE} cp).
+     * Sprawdza, czy najlepszy ruch jest wyraźnie lepszy od drugiego najlepszego ruchu
      */
     private static boolean hasUniqueBestMove(int score1, int score2) {
-        boolean onlyMoveAvoidsMate = score2 < -10000 && score1 > -100;
-        boolean onlyMoveMates = score1 > 10000 && score2 < 100;
-        return onlyMoveAvoidsMate || onlyMoveMates || Math.abs(score1 - score2) >= MOVES_CP_DIFFERENCE;
+        return GeneticAlghoritm.fitnessFromLegalPosition(score1, score2) < 10;
     }
 
     /**
