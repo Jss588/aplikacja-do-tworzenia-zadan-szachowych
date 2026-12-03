@@ -20,7 +20,7 @@ import static goatChess.engine.RandomFenGenerator.generateRandomFen;
 /**
  * Wyszukuje pozycję FEN o pożądanych cechach za pomocą algorytmu genetycznego.
  */
-public class GeneticAlghoritm {
+public class GeneticAlgorithm {
     private final ArrayList<IndividualFitness> population = new ArrayList<>();
     private final ArrayList<String> newPopulation = new ArrayList<>();
     private static final int POPULATION_SIZE = 20;
@@ -43,7 +43,7 @@ public class GeneticAlghoritm {
      *
      * @param stockfishClient klient Stockfish używany do obliczania dopasowania
      */
-    public GeneticAlghoritm(StockfishClient stockfishClient) {
+    public GeneticAlgorithm(StockfishClient stockfishClient) {
         this(stockfishClient, null);
     }
 
@@ -55,7 +55,7 @@ public class GeneticAlghoritm {
      * @param pieceConfig liczba figur każdego rodzaju (bez królów, które są dodawane zawsze);
      *                    {@code null} oznacza pozycje w pełni losowe
      */
-    public GeneticAlghoritm(StockfishClient stockfishClient, Map<Piece, Integer> pieceConfig) {
+    public GeneticAlgorithm(StockfishClient stockfishClient, Map<Piece, Integer> pieceConfig) {
         this.stockfishClient = stockfishClient;
         this.pieceConfig = pieceConfig;
         for (int i = 0; i < POPULATION_SIZE; i++) {
@@ -110,7 +110,7 @@ public class GeneticAlghoritm {
      * @param quiet {@code true}, aby nie wypisywać generacji
      */
     public static void setQuiet(boolean quiet) {
-        GeneticAlghoritm.quiet = quiet;
+        GeneticAlgorithm.quiet = quiet;
     }
 
     /**

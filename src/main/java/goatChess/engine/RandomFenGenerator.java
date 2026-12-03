@@ -144,7 +144,7 @@ public class RandomFenGenerator {
             while(true){
                 metrics.checkDeadline();
                 long gaStart = StageTimer.start();
-                GeneticAlghoritm alghoritm = new GeneticAlghoritm(stockfish, pieceConfig);
+                GeneticAlgorithm alghoritm = new GeneticAlgorithm(stockfish, pieceConfig);
                 String fen = alghoritm.StartAlgorithm();
                 StageTimer.stop(PipelineStage.GA, gaStart);
                 metrics.incrementGaRuns();
@@ -244,7 +244,7 @@ public class RandomFenGenerator {
      * Sprawdza, czy najlepszy ruch jest wyraźnie lepszy od drugiego najlepszego ruchu
      */
     private static boolean hasUniqueBestMove(int score1, int score2) {
-        return GeneticAlghoritm.fitnessFromLegalPosition(score1, score2) < 10;
+        return GeneticAlgorithm.fitnessFromLegalPosition(score1, score2) < 10;
     }
 
     /**

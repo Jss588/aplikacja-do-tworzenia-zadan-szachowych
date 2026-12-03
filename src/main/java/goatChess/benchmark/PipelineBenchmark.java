@@ -2,7 +2,7 @@ package goatChess.benchmark;
 
 import goatChess.Gra;
 import goatChess.data.Puzzle;
-import goatChess.engine.GeneticAlghoritm;
+import goatChess.engine.GeneticAlgorithm;
 import goatChess.engine.MaiaClient;
 import goatChess.engine.MaiaClientProxy;
 import goatChess.engine.MaiaInterface;
@@ -68,7 +68,7 @@ public class PipelineBenchmark {
         }
         Files.createDirectories(config.outputDir());
         BenchmarkEnvironment.writeEnvironmentJson(config.outputDir(), config);
-        GeneticAlghoritm.setQuiet(config.quietGa());
+        GeneticAlgorithm.setQuiet(config.quietGa());
 
         startMaia();
 

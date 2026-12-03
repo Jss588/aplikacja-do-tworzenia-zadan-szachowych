@@ -1,6 +1,6 @@
 package goatChess.benchmark;
 
-import goatChess.engine.GeneticAlghoritm;
+import goatChess.engine.GeneticAlgorithm;
 import goatChess.engine.RandomFenGenerator;
 
 import java.io.BufferedReader;
@@ -99,11 +99,11 @@ public final class BenchmarkEnvironment {
         env.put("java_vm", System.getProperty("java.vm.name"));
         env.put("stockfish_path", System.getenv("STOCKFISH_PATH"));
         env.put("python_path", System.getenv("PYTHON_PATH"));
-        env.put("ga_population", readStatic(GeneticAlghoritm.class, "POPULATION_SIZE"));
-        env.put("ga_new_population", readStatic(GeneticAlghoritm.class, "NEW_POPULATION"));
-        env.put("ga_mutation_chance", readStatic(GeneticAlghoritm.class, "MUTATION_CHANCE"));
-        env.put("ga_acceptable_fitness", readStatic(GeneticAlghoritm.class, "ACCEPTABLE_FITNESS"));
-        env.put("ga_fitness_depth", readStatic(GeneticAlghoritm.class, "FITNESS_DEPTH"));
+        env.put("ga_population", readStatic(GeneticAlgorithm.class, "POPULATION_SIZE"));
+        env.put("ga_new_population", readStatic(GeneticAlgorithm.class, "NEW_POPULATION"));
+        env.put("ga_mutation_chance", readStatic(GeneticAlgorithm.class, "MUTATION_CHANCE"));
+        env.put("ga_acceptable_fitness", readStatic(GeneticAlgorithm.class, "ACCEPTABLE_FITNESS"));
+        env.put("ga_fitness_depth", readStatic(GeneticAlgorithm.class, "FITNESS_DEPTH"));
         env.put("is_a_puzzle_depth", readStatic(RandomFenGenerator.class, "DEPTH"));
         env.put("config_puzzles", config.puzzles());
         env.put("config_threads", config.threads());
