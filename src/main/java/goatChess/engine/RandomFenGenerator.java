@@ -224,7 +224,7 @@ public class RandomFenGenerator {
             boolean hasTwoMoves = moves != null && moves[0] != null && moves[1] != null;
             if (hasTwoMoves) positionAdvantage = moves[0].score();
 
-            if (!hasTwoMoves || hasUniqueBestMove(moves[0].score(), moves[1].score())) {
+            if (!hasTwoMoves || !hasUniqueBestMove(moves[0].score(), moves[1].score())) {
                 if (correctMoveSequence.isEmpty()) return null;
                 correctMoveSequence.remove(correctMoveSequence.size() - 1);
                 return new MoveSequenceAndEstimation(correctMoveSequence, positionAdvantage);
