@@ -143,7 +143,7 @@ public class StockfishClient {
                             score = Integer.parseInt(line.split(" cp ")[1].split(" ")[0]);
                         } else if (line.contains(" mate ")) {
                             int mateVal = Integer.parseInt(line.split(" mate ")[1].split(" ")[0]);
-                            score = (mateVal > 0) ? (Integer.MAX_VALUE - mateVal) : (Integer.MIN_VALUE + mateVal);
+                            score = (mateVal > 0) ? (Integer.MAX_VALUE - mateVal) : (Integer.MIN_VALUE - mateVal);
                         }
 
                         String pvPart = line.split(" pv ")[1];
