@@ -2,6 +2,7 @@ package goatChess.engine;
 
 import com.github.bhlangonijr.chesslib.Square;
 import com.github.bhlangonijr.chesslib.move.Move;
+import goatChess.classification.ChessUtils;
 import goatChess.data.MoveInfo;
 
 import lombok.Getter;
@@ -123,7 +124,7 @@ public class MaiaClient implements MaiaInterface{
             if (line.startsWith("bestmove")) {
                 String[] parts = line.split(" ");
                 if (parts.length > 1) {
-                    bestMoveInfo = createMoveInfoFromUci(parts[1], 0);
+                    bestMoveInfo = createMoveInfoFromUci(parts[1], fen, 0);
                 }
                 break;
             }
@@ -159,10 +160,8 @@ public class MaiaClient implements MaiaInterface{
      * @param score ocena ruchu
      * @return obiekt zawierający ruch i ocenę
      */
-    public MoveInfo createMoveInfoFromUci(String moveStr, int score) {
-        Square from = Square.fromValue(moveStr.substring(0, 2).toUpperCase());
-        Square to = Square.fromValue(moveStr.substring(2, 4).toUpperCase());
-        Move move = new Move(from, to);
+    public MoveInfo createMoveInfoFromUci(String moveStr, String fen, int score) {
+        Move move = ChessUtils.getMoveFromString(moveStr, fen);
         return new MoveInfo(move, score);
     }
 

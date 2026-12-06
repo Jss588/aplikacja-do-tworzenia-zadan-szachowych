@@ -31,7 +31,7 @@ public interface MaiaInterface {
      * @param score ocena ruchu
      * @return obiekt opisujący ruch i jego ocenę
      */
-    MoveInfo createMoveInfoFromUci(String moveStr, int score);
+    MoveInfo createMoveInfoFromUci(String moveStr, String fen, int score);;
 
     /**
      * Wysyła polecenie tekstowe do silnika.

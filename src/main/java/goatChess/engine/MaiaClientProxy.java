@@ -62,9 +62,9 @@ public class MaiaClientProxy implements MaiaInterface{
      * @return obiekt opisujący ruch
      */
     @Override
-    public MoveInfo createMoveInfoFromUci(String moveStr, int score) {
+    public MoveInfo createMoveInfoFromUci(String moveStr,String fen, int score) {
         initialization();
-        return maiaClient.createMoveInfoFromUci(moveStr, score);
+        return maiaClient.createMoveInfoFromUci(moveStr, fen, score);
     }
 
     /**
