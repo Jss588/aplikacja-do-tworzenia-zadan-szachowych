@@ -28,7 +28,7 @@ public class FENMenu extends JMenu {
         super("FEN");
         JMenuItem loadFEN = new JMenuItem("Wczytaj pozycję FEN");
         JMenuItem showFEN = new JMenuItem("Pokaż pozycję FEN");
-        JMenuItem generateRandomFen = new JMenuItem("Wygeneruj losową pozycję");
+        JMenuItem generateRandomFen = new JMenuItem("Wczytaj losowe zadanie");
         JMenuItem loadPuzzleSelect = new JMenuItem("Wybierz parametry zadania");
         JMenuItem showPuzzleInfo = new JMenuItem("Pokaż informacje o zadaniu");
 

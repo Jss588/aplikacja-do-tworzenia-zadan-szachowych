@@ -18,8 +18,6 @@ public class EngineMenu extends JMenu {
      *
      * @param parent główne okno gry, które udostępnia panel planszy
      *               i zarządza widocznością panelu silnika
-     * @param board plansza szachowa używana do pobrania bieżącej pozycji
-     *              w notacji FEN i rozpoczęcia analizy najlepszych ruchów
      */
     public EngineMenu(Gra parent){
         super("Silnik");

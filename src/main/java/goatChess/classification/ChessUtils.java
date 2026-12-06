@@ -330,7 +330,7 @@ public class ChessUtils {
 
         for (Square sq : Square.values()) {
             Piece piece = board.getPiece(sq);
-            if (piece != Piece.NONE && piece.getPieceSide() == attackingSide) {
+            if (piece != Piece.NONE && piece.getPieceSide() == attackingSide) { //TODO check if this is correct, maybe it should be the opposite side
                 if (pieceAttacksSquare(board, sq, targetSquare, piece)) {
                     attackers.add(sq);
                 }
