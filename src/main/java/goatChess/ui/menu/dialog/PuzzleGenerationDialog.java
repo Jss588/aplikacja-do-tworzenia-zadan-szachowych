@@ -22,9 +22,9 @@ public class PuzzleGenerationDialog extends JDialog {
     /** Domyślna liczba zadań do wygenerowania. */
     public static final int DEFAULT_PUZZLES = 100;
     /** Maksymalna łączna liczba bierek (z królami) dla własnego zestawu figur. */
-    private static final int MAX_TOTAL_PIECES = 40;
+    private static final int MAX_TOTAL_PIECES = 32;
     /** Liczba bierek, od której wyświetlane jest ostrzeżenie o długim generowaniu. */
-    private static final int WARNING_TOTAL_PIECES = 30;
+    private static final int WARNING_TOTAL_PIECES = 24;
 
     private int numberOfPuzzles = DEFAULT_PUZZLES;
     private int numberOfThreads = DEFAULT_THREADS;
