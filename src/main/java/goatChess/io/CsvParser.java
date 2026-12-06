@@ -49,7 +49,7 @@ public class CsvParser {
             Path path = Paths.get(filename);
 
             String moveSequence = String.join(",", puzzle.moveSequence().stream()
-                    .map(move -> move.getFrom().name().toLowerCase() + move.getTo().name().toLowerCase())
+                    .map(Move::toString)
                     .toList());
             String puzzleTypes = String.join(",", puzzle.puzzleTypes().stream().map(Enum::name).toList());
 
