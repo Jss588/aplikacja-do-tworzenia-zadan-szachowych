@@ -135,7 +135,7 @@ public class GeneticAlgorithm {
     public static float fitnessFromLegalPosition(int move0, int move1){
         return Math.min(600.0F,
                 Math.max(move1, 0.0F) +
-                        Math.abs(Math.min(0.0F,move0) + Math.abs(1000.0F / (move0 - move1))));
+                        Math.abs(Math.min(0.0F,move0)) + Math.abs(1000.0F / (move0 - move1)));
     }
 
     /**
